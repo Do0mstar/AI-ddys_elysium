@@ -154,6 +154,9 @@ kbd{border-color:var(--brass2)}
 #touch .crank i::after{content:"";position:absolute;left:7.5cqw;top:-2.2cqw;width:4.4cqw;height:4.4cqw;min-width:22px;min-height:22px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a0,#b8862e 60%,#5a3a12)}
 #touch .crank span{position:absolute;left:0;right:0;bottom:-2.6em;text-align:center;color:#f3e6d0;font:400 clamp(7px,1.3cqw,11px) "Press Start 2P",monospace;text-shadow:1px 1px 0 #000}
 #touch .crank.on{box-shadow:inset 0 0 0 .4cqw rgba(255,230,160,.3),0 0 2cqw rgba(242,193,78,.6)}
+#touch .brake{pointer-events:auto;touch-action:none;position:relative;width:12cqw;height:24cqw;min-width:56px;min-height:110px;align-self:flex-end;border-radius:6cqw;border:.6cqw solid #b8862e;background:linear-gradient(#1a120a,#3a1a10);box-shadow:inset 0 0 0 .4cqw rgba(255,230,160,.25);display:block}
+#touch .brake b{position:absolute;left:50%;top:0;width:9cqw;height:9cqw;min-width:42px;min-height:42px;margin-left:calc(max(9cqw,42px)/-2);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffc8a0,#c8703a 60%,#5a2a10);box-shadow:0 .3cqw 0 #000}
+#touch .brake span{position:absolute;left:-50%;right:-50%;top:-2.2em;text-align:center;color:#f3e6d0;font:400 clamp(7px,1.3cqw,11px) "Press Start 2P",monospace;text-shadow:1px 1px 0 #000}
 </style>
 </head>
 <body>
@@ -490,8 +493,8 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;if(mode==='bike'||mode=
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='bike'||mode==='drone'||mode==='fly'))pause()});
 scr.addEventListener('pointerdown',e=>{if(mode==='story'&&!e.target.closest('button')){storyNext();e.preventDefault()}});
 function setTouch(m){touch.className=m?'on':'';const btn=(k,t)=>`<button data-k="${k}">${t}</button>`;
- touch.innerHTML=m==='bike'?`<div>${btn('left','Bremse')}</div><div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${btn('up','Schub')}</div>`:m==='fly'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${R&&R.k=='heli'?btn('up','Steigen'):''}</div>`:'';
- touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike')bindCrank()}
+ touch.innerHTML=m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div><div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${btn('up','Schub')}</div>`:m==='fly'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${R&&R.k=='heli'?btn('up','Steigen'):''}</div>`:'';
+ touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike'){bindCrank();bindBrake()}}
 const CR={w:0,thr:0,id:null,a:0,t:0,used:false};
 function bindCrank(){const el=document.getElementById('crank');if(!el)return;CR.w=0;CR.thr=0;CR.id=null;const knob=el.querySelector('i');let rot=0;
  const ang=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
@@ -499,6 +502,12 @@ function bindCrank(){const el=document.getElementById('crank');if(!el)return;CR.
  el.addEventListener('pointermove',e=>{if(e.pointerId!==CR.id)return;const a=ang(e),n=performance.now();let d=a-CR.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;const dt=Math.max(8,n-CR.t)/1000;CR.a=a;CR.t=n;
   if(d>0){CR.w=Math.min(30,CR.w*.6+(d/dt)*.4);rot+=d}else CR.w*=.8;knob.style.transform=`rotate(${rot}rad)`;e.preventDefault()});
  const up=e=>{if(e.pointerId===CR.id)CR.id=null};['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,up))}
+const BRK={v:0,id:null};
+function bindBrake(){const el=document.getElementById('brake');if(!el)return;const kn=el.querySelector('b');BRK.v=0;BRK.id=null;
+ const set=e=>{const r=el.getBoundingClientRect(),k=kn.getBoundingClientRect().height;BRK.v=clamp((e.clientY-r.top-k/2)/(r.height-k),0,1);kn.style.top=`calc(${BRK.v} * (100% - ${k}px))`};
+ el.addEventListener('pointerdown',e=>{BRK.id=e.pointerId;el.setPointerCapture(e.pointerId);BRK.y0=e.clientY;e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(e.pointerId===BRK.id){set(e);e.preventDefault()}});
+ const up=e=>{if(e.pointerId===BRK.id){BRK.id=null;BRK.v=0;kn.style.top='0'}};['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,up))}
 function crankTick(dt){const el=document.getElementById('crank');CR.w*=Math.exp(-dt*(CR.id==null?6:2.2));CR.thr=clamp(CR.w/11,0,1);if(el)el.classList.toggle('on',CR.thr>.15)}
 
 /* ---------- UI ---------- */
@@ -706,7 +715,7 @@ function bar(x,y,w,f,c,label){f=clamp(f,0,1);const gx=x+6,gy_=y+5;
  if(label)TX(label,x,y+13,'#f3e6d0','left',8)}
 
 /* ---------- Fahrrad ---------- */
-const GRAV=280;let WG=8,WB=4;
+const GRAV=280;let WG=7.2,WB=3.6;
 function pMax(){return 26+11*uv('puste')}
 function startBike(tr){const T_=TR[tr];
  R={k:'bike',tr,T:T_,t:0,over:0,endMsg:'',coins:0,flips:0,puste:pMax(),pm:pMax(),air:0,rot:0,lastA:0,wa:0,crank:0,stall:0,msg:{s:T_.n,t:2},cs:[],bars:[],oil:[],feat:[],signs:[],gen:200,lastBar:0,parts:[],cam:{x:0,y:0},dist:0,gr:[false,false],goal:false,bonus:0};
@@ -739,19 +748,19 @@ function collide(p,r,b){const s=gs(p.x),l=Math.hypot(1,s),nx=s/l,ny=-1/l,d=(gy(p
 function rot(pts,cx,cy,a){const c=Math.cos(a),s=Math.sin(a);for(const p of pts){const dx=p.x-cx,dy=p.y-cy;p.x=cx+dx*c-dy*s;p.y=cy+dx*s+dy*c}}
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
 function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.msg=null}
- crankTick(dt);const kg=K.right||K.up,gf=kg?1:CR.thr;const[Rw,Fw,Hd]=b.pts,live=!b.over,wantGas=live&&gf>.05,gas=wantGas&&b.puste>0,brk=live&&(K.left||K.down);
+ crankTick(dt);const kg=K.right||K.up,gf=kg?1:CR.thr;const[Rw,Fw,Hd]=b.pts,live=!b.over,wantGas=live&&gf>.05,gas=wantGas&&b.puste>0,kb=K.left||K.down,bf=kb?1:BRK.v,brk=live&&bf>.05;
  for(const p of b.pts){const vx=(p.x-p.px)*.9996,vy=(p.y-p.py)*.9996;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+GRAV*dt*dt}
  const g0=b.gr[0],anyG=b.gr[0]||b.gr[1];
  if(gas&&g0){const s=gs(Rw.x),l=Math.hypot(1,s),tx=1/l,ty=s/l,vt=((Rw.x-Rw.px)*tx+(Rw.y-Rw.py)*ty)/dt;
   let a=480+90*uv('kette');if(onOil(Rw.x))a*=.3+.22*uv('reifen');else a*=1+Math.min(.6,Math.abs(s))*.45*uv('reifen');
   a*=gf;if(vt<(105+18*uv('kette'))*(.35+.65*gf)){Rw.x+=tx*a*dt*dt;Rw.y+=ty*a*dt*dt}}
- if(brk&&anyG)for(let i=0;i<2;i++)if(b.gr[i]){const p=b.pts[i];p.px+=(p.x-p.px)*2.5*dt;p.py+=(p.y-p.py)*2.5*dt}
+ if(brk&&anyG)for(let i=0;i<2;i++)if(b.gr[i]){const p=b.pts[i];p.px+=(p.x-p.px)*2.5*bf*dt;p.py+=(p.y-p.py)*2.5*bf*dt}
  const ang=Math.atan2(Fw.y-Rw.y,Fw.x-Rw.x),pang=Math.atan2(Fw.py-Rw.py,Fw.px-Rw.px),w=angD(ang,pang)/dt;
- let al=0,pv=null;const ra=12+4*uv('rahmen');
- if(!anyG&&live){if(wantGas)al=-ra*gf;else if(brk)al=ra}
- else if(live&&anyG){if(gas&&b.gr[0]){al=-WG*gf*Math.max(.35,1+Math.min(0,gs(Rw.x))*1.6);pv=Rw}else if(brk&&b.gr[1]&&!b.gr[0]){al=WB;pv=Fw}else if(brk&&b.gr[0]&&b.gr[1]){al=WB*.5;pv=Fw}}
- if(live&&b.gr[0]&&!b.gr[1]){if(!gas)al+=brk?WB*2:3;al-=w*3;pv=Rw}
- if(al&&Math.abs(w+al*dt)<(pv?2.2:7))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
+ let al=0,pv=null;const ra=10.5+3.5*uv('rahmen');
+ if(!anyG&&live){if(wantGas)al=-ra*gf;else if(brk)al=ra*bf}
+ else if(live&&anyG){if(gas&&b.gr[0]){al=-WG*gf*Math.max(.35,1+Math.min(0,gs(Rw.x))*1.6);pv=Rw}else if(brk&&b.gr[1]&&!b.gr[0]){al=WB*bf;pv=Fw}else if(brk&&b.gr[0]&&b.gr[1]){al=WB*.5*bf;pv=Fw}}
+ if(live&&b.gr[0]&&!b.gr[1]){if(!gas)al+=brk?WB*2*bf+3*(1-bf):3;al-=w*3;pv=Rw}
+ if(al&&Math.abs(w+al*dt)<(pv?2:6.2))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
  for(let it=0;it<5;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
  b.gr=[collide(Rw,5),collide(Fw,5)];
  for(let it=0;it<2;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
