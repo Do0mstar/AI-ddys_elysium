@@ -370,7 +370,7 @@ const SCN=[
  {name:'Der Schrottplanet',silent:1,dur:[3.4,3,3,3,3,3],lines:['','','','','','']},
  {name:'Die Werkstatt',silent:1,dur:[2.6,3.4,4.6],lines:['','','']},
  {name:'Die erste Drohne',lines:['Ein Haufen Kabel, vier Propeller und sehr viel Klebeband ...','Sie fliegt! Und sie kann sogar Pakete tragen.','Neuer Job: Lieferdienst. Bring die Pakete heil ans Ziel, dann gibt es richtig Geld.']},
- {name:'Der Gleiter',lines:['Rahmen, Segeltuch und sehr viel Draht. {n} tritt einen Schritt zurück.','Der erste Hüpfer von der Rampe ... immerhin!','Mit jedem Teil geht es weiter und höher. Irgendwann bis nach Elysium. Den Gleitflug findest du jetzt im Menü.']},
+ {name:'Der Gleiter',silent:1,dur:[3,3.2,4],lines:['','','']},
  {name:'Elysium',lines:['Elysium. Von unten sah es aus wie ein Juwel. Von hier oben ist es ... still.','Überwucherte Türme, leere Straßen. Die Leuchtreklame flackert für niemanden.','Ein Logbuch auf der Bank, letzter Eintrag: „Die Generatoren sterben. Wir fliegen zum Mond. Die letzte Rakete steht in Hangar 7.“','{n} schaut nach oben. Der Mond. Warum eigentlich nicht?']},
  {name:'Der Mond',lines:['Die Rakete setzt sanft im grauen Staub auf. Es ist ganz still.','Unten hängt der Schrottplanet, klein wie eine rostige Murmel. Irgendwo dort steht dein altes Rad.','{n} steckt eine Fahne in den Mondstaub. Am Horizont blinkt ein Licht ... ist da jemand?','ENDE. Danke fürs Spielen! Du kannst weiter Rekorde jagen und alles ausbauen.']}
 ];
@@ -441,6 +441,29 @@ function sceneDusk(t,parts){g.drawImage(grad(['#2a1a30','#5a2f3a','#a0503a','#e0
 function sceneDrone(t){sceneDusk(t);avatar(120,150,S.av,t);P(123,138,3,3,'#4a4a58');px(124,137,'#e04848');
  const x=180+Math.sin(t*1.7)*6,y=88+Math.sin(t*3.1)*5;drone(x,y,Math.sin(t*1.7)*.6,t);
  g.globalAlpha=.4;for(let i=0;i<6;i++)P(x-14+((t*40+i*9)%28),146-(i%3),3,1,'#c8a080');g.globalAlpha=1}
+function paperPlane(x,y,a){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(2,2);P(-5,0,10,1,'#f4f0e8');P(-5,1,7,1,'#d8d0c0');px(5,0,'#fff');P(-5,-1,4,1,'#f4f0e8');g.restore()}
+function deckScene(t){g.drawImage(grad(['#2a1a30','#5a2f3a','#a0503a','#e08a4a','#f0b070'],150),0,0);elysium(262,44,t,.7);
+ g.drawImage(hills('#5a3a30','#4a2f28',1.3,80),0,90);P(0,150,W,30,'#4a3020');P(0,150,W,3,'#b0703a');
+ P(96,118,224,4,'#7a5030');P(96,118,224,1,'#9a6a40');for(let i=0;i<8;i++){P(100+i*30,122,3,28,'#5a3a22');L(100+i*30,122,114+i*30,150,'#5a3a22')}}
+function bigGlider(x,y,a,t,cat){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(gliderSprite([1,0,0,0,0],false,t),-28,-13);g.restore();
+ if(cat){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);sleepCat(-22,-6,t);g.restore()}}
+function sceneGliderStory(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.skin]||SKIN[0];
+ if(l==0){g.drawImage(grad(['#1a1430','#3a2a4a','#7a4a4a','#c8784a','#e8a060'],180),0,0);stars(30,t,60);elysium(160,78,t,1.5);
+  g.drawImage(hills('#3a2228','#2a1a20',4,60),0,130);
+  const th=clamp((lt-.3)/.3,0,1);P(20,180-th*26,10,26,sk);P(18,180-th*26-6,14,8,sk);P(19,180-th*26-7,12,2,'#1b1208');
+  if(lt>.6){const f=clamp((lt-.6)/2,0,1.2),x=34+f*300,y=150-f*130-Math.sin(f*Math.PI)*30;paperPlane(x,y,-.5+f*.2)}return}
+ deckScene(t);
+ if(l==1){const f=clamp(lt/2.2,0,1),e=1-(1-f)*(1-f),gx=-70+e*230;bigGlider(gx,111,0,t,true);
+  if(lt<2.4)avatar(gx-62,118,a,t);else avatar(98,118,a,t);
+  const pf=clamp((lt+.2)/1.4,0,1);if(pf<1)paperPlane(80+pf*260,70-pf*90,-.4);
+  if(lt>2.4)TX('!',104,92,'#f3e6d0','left',8);return}
+ // l==2: Windstoss
+ const gust=lt>1;for(let i=0;i<10;i++){if(!gust&&i>2)continue;const s=gust?1:.3,x=((t*240*s+i*61)%(W+80))-40,y=40+hash(i)*100;g.globalAlpha=gust?.5:.2;P(x,y,18+hash(i+3)*20,1,'#fff8e8');g.globalAlpha=1}
+ const f=clamp((lt-1.2)/1.6,0,1.3),gx=160+f*f*240,gy=111-f*110-Math.sin(f*7)*6,ga=-f*.9+Math.sin(f*9)*.3;bigGlider(gx,gy,ga,t,true);
+ const ax=Math.min(132,110+lt*16);avatar(ax,118,a,t);
+ if(lt>1.1&&lt<2.6){L(ax+4,102,ax+12+Math.sin(t*20)*2,90,sk);L(ax+5,102,ax+13+Math.sin(t*20)*2,90,sk)}
+ if(gust)for(let i=0;i<3;i++){const p=((lt*1.3+i*.3)%1);P(ax-6+p*80,108-p*40+Math.sin(p*9)*4,2,2,'#c8a060')}
+ if(lt>2.8)TX('...',ax+2,90,'#f3e6d0','center',8)}
 function sceneHeli(t){g.drawImage(grad(['#3a4a7a','#7a6a8a','#c88a6a','#f0b070'],150),0,0);elysium(236,72,t,1.4);g.drawImage(hills('#6b4630','#5a3a28',3,60),0,100);
  for(let i=0;i<10;i++){const w=260-i*18;P(160-w/2,150-i*2,w,2,i%2?'#7a5030':'#6b4630')}P(0,150,W,30,'#4a3020');
  const sp=Math.min(1,(sceneT)/4);{g.save();g.translate(150,104);g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(gliderSprite([1,0,0,0,0],false,t),0,0);g.restore()}avatar(100,150,S.av,t);
@@ -496,7 +519,7 @@ function sceneIntro(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av;
  const q4=l==4?lt:lt+3,up=Math.max(0,1-q4/.8),sh=q4>.8?Math.round(Math.sin(t*40)):0;
  g.save();g.translate(96+sh,150+up*90);g.scale(5,5);fist(a,t,q4);g.restore();
  if(q4>.9){g.globalAlpha=.5;for(let i=0;i<5;i++){const q=i/5*Math.PI+.2;L(96+Math.cos(q)*48,80-Math.sin(q)*44,96+Math.cos(q)*58,80-Math.sin(q)*54,'#fff3b0')}g.globalAlpha=1}}
-const SCENEDRAW=[sceneIntro,sceneWorkshopIntro,sceneDrone,sceneHeli,sceneElysium,sceneMoon];
+const SCENEDRAW=[sceneIntro,sceneWorkshopIntro,sceneDrone,sceneGliderStory,sceneElysium,sceneMoon];
 let catWob=-9,catTaps=[];
 function sleepCat(x,y,t){const wt=T-catWob,aw=wt<1.2,am=aw?.22*Math.exp(-wt*3):0,ws=Math.sin(wt*22)*am;
  g.save();g.translate(x,y);g.scale(1+ws,1-ws);g.translate(-x,-y);
