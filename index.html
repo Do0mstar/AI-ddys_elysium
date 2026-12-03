@@ -284,7 +284,7 @@ function bolt(x,y,t){const c=(t*6|0)%2?'#9ff':'#3fbfae';P(x-2,y-2,5,5,'#cfd3da')
 
 /* ---------- Szenen ---------- */
 const SCN=[
- {name:'Der Schrottplanet',lines:['Ein ganz normaler Tag auf dem Schrottplaneten. {n} sortiert in Ruhe Schrauben ...','BONK! „Aua! Was zum ...?“ Eine alte Limodose, mitten auf den Kopf.','{n} dreht sich um und schaut nach oben. Da schwebt sie, wie jeden Tag: Elysium.','Die da oben werfen ihren Müll einfach auf uns runter. Seit Jahren.','{n} ballt die Faust und reckt sie Elysium entgegen. „Ich komme da hoch. Und dann gibt es Ärger!“','Der Plan steht: ein Helikopter. Gebaut aus genau dem Schrott, den sie uns runterwerfen.']},
+ {name:'Der Schrottplanet',silent:1,dur:[3.4,1.8,2.4,2.2,2.8,2.6],lines:['','','','','','']},
  {name:'Die Werkstatt',lines:['Für einen Helikopter braucht man Teile. Und für Teile braucht man Münzen.','Zum Glück steht da noch das alte Schrottrad. Es quietscht, aber es fährt.','Erster Job: Lieferfahrten über die Schrotthügel. Halte das Gleichgewicht!']},
  {name:'Die erste Drohne',lines:['Ein Haufen Kabel, vier Propeller und sehr viel Klebeband ...','Sie fliegt! Und sie kann sogar Pakete tragen.','Neuer Job: Lieferdienst. Bring die Pakete heil ans Ziel, dann gibt es richtig Geld.']},
  {name:'Der Helikopter',lines:['Rahmen, Rotoren, Cockpit und dieser riesige Motor. {n} tritt einen Schritt zurück.','Der Rotor dreht sich zum ersten Mal. Hoch über dem Smog wartet Elysium.','Zeit zu starten! Den Flug findest du jetzt im Menü.']},
@@ -368,9 +368,9 @@ function sceneIntro(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av;
   g.save();g.translate(160,180);g.scale(2,2);avatarBack(0,0,a,t);g.restore();return}
  P(0,0,W,H,'#0a0b1c');stars(80,t,180);D(214,74,66,'#e8e4d4');D(190,52,12,'#d0ccbc');D(240,96,16,'#d0ccbc');D(226,38,7,'#d0ccbc');D(180,104,8,'#d0ccbc');
  g.globalAlpha=.9;elysium(214,96,t,1.6);g.globalAlpha=1;
- const up=Math.max(0,1-lt/.8),sh=l==4&&lt>.8?Math.round(Math.sin(t*40)):0;
- g.save();g.translate(96+sh,166+up*90);g.scale(5,5);fist(a,t,lt);g.restore();
- if(l==4&&lt>.9){g.globalAlpha=.5;for(let i=0;i<5;i++){const q=i/5*Math.PI+.2;L(96+Math.cos(q)*48,96-Math.sin(q)*44,96+Math.cos(q)*58,96-Math.sin(q)*54,'#fff3b0')}g.globalAlpha=1}}
+ const q4=l==4?lt:lt+2.8,up=Math.max(0,1-q4/.8),sh=q4>.8?Math.round(Math.sin(t*40)):0;
+ g.save();g.translate(96+sh,150+up*90);g.scale(5,5);fist(a,t,q4);g.restore();
+ if(q4>.9){g.globalAlpha=.5;for(let i=0;i<5;i++){const q=i/5*Math.PI+.2;L(96+Math.cos(q)*48,80-Math.sin(q)*44,96+Math.cos(q)*58,80-Math.sin(q)*54,'#fff3b0')}g.globalAlpha=1}}
 const SCENEDRAW=[sceneIntro,sceneWorkshop,sceneDrone,sceneHeli,sceneElysium,sceneMoon];
 function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(104,40,t);
  g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
@@ -442,8 +442,9 @@ A('edok',()=>{edSel=null;if(!S.started){S.started=true;save();playStories([0,1],
 /* Story */
 let ST=null,sceneT=0;
 function playStories(list,done){if(!list.length)return done();showStory(list[0],()=>playStories(list.slice(1),done))}
-function showStory(i,after){mode='story';setTouch('');sceneT=0;ST={i,l:0,n:0,lt:0,after};setUI(`<div class="panel story" role="button" aria-label="Weiter"><span class="gold">${esc(SCN[i].name)}</span><p id="stx"></p><span class="more">weiter &gt;</span></div>`,'bottom')}
+function showStory(i,after){mode='story';setTouch('');sceneT=0;ST={i,l:0,n:0,lt:0,after};if(SCN[i].silent){setUI(`<button class="pz" data-a="skipStory">überspringen &gt;&gt;</button>`,'top');return}setUI(`<div class="panel story" role="button" aria-label="Weiter"><span class="gold">${esc(SCN[i].name)}</span><p id="stx"></p><span class="more">weiter &gt;</span></div>`,'bottom')}
 function storyLine(){return SCN[ST.i].lines[ST.l].replace('{n}',S.av.name)}
+function skipStory(){if(!ST)return;ST.l=SCN[ST.i].lines.length-1;ST.n=0;storyNext()}
 function storyNext(){if(!ST)return;const s=storyLine();if(ST.n<s.length){ST.n=s.length;return}ST.l++;ST.n=0;ST.lt=0;snd('click');if(ST.l>=SCN[ST.i].lines.length){if(!S.seen.includes(ST.i))S.seen.push(ST.i);save();const f=ST.after;ST=null;f()}}
 
 /* Hub */
@@ -594,14 +595,14 @@ function featOff(x){let o=0;for(const f of R.feat){if(x<f.a||x>=f.b)continue;
  if(f.k=='ramp')o-=(x-f.a)/(f.b-f.a)*f.h;else if(f.k=='gap')o+=400;else if(f.k=='hill')o-=f.h*Math.sin(Math.PI*(x-f.a)/(f.b-f.a));else if(f.k=='bumps'){const q=((x-f.a)%26)/26;o-=f.h*(.5-.5*Math.cos(q*TAU))}}return o}
 const inGap=x=>R.feat.some(f=>f.k=='gap'&&x>=f.a&&x<f.b);
 function gy(x){return gyB(x)+featOff(x)}
-const gs=x=>(gy(x)-gy(x-.5))*2;
+const gs=x=>{const v=(gy(x)-gy(x-.5))*2;return v>4?(gy(x-.5)-gy(x-1))*2:v<-4?(gy(x+.5)-gy(x))*2:v};
 const onOil=x=>R.oil.some(o=>x>o.a&&x<o.b);
 function genAhead(){R.feat=R.feat.filter(f=>f.b>R.cam.x-200);while(R.gen<R.cam.x+700){let x=R.gen;
  const d=Math.min(1,x/6000)*R.T.amp;
  if(x>700&&Math.random()<.55+d*.2){const q=Math.random();
-  if(q<.32){const L=rnd(58,72),hh=rnd(20,28),gw=rnd(26,40)+d*34;R.feat.push({k:'ramp',a:x,b:x+L,h:hh},{k:'gap',a:x+L,b:x+L+gw});R.signs.push(x-70);
+  if(q<.32){const L=rnd(66,76),hh=rnd(20,25),gw=rnd(24,34)+d*10;R.feat.push({k:'ramp',a:x,b:x+L,h:hh},{k:'gap',a:x+L,b:x+L+gw});R.signs.push(x-70);
    for(let i=0;i<5;i++)R.cs.push({x:x+L+gw*i/4,got:0,dy:-hh-18-Math.sin(i/4*Math.PI)*16});R.gen=x+L+gw+rnd(140,220);continue}
-  if(q<.55){const L=rnd(55,75),hh=rnd(18,32);R.feat.push({k:'ramp',a:x,b:x+L,h:hh});for(let i=0;i<4;i++)R.cs.push({x:x+L+20+i*14,got:0,dy:-hh-30});R.gen=x+L+rnd(160,240);continue}
+  if(q<.55){const L=rnd(60,78),hh=rnd(16,26);R.feat.push({k:'ramp',a:x,b:x+L,h:hh});for(let i=0;i<4;i++)R.cs.push({x:x+L+20+i*14,got:0,dy:-hh-30});R.gen=x+L+rnd(160,240);continue}
   if(q<.78){const hh=rnd(30,52)+d*20,L=hh*rnd(5.5,7);R.feat.push({k:'hill',a:x,b:x+L,h:hh});R.gen=x+L+rnd(60,120);continue}
   {const L=rnd(70,130);R.feat.push({k:'bumps',a:x,b:x+Math.round(L/26)*26,h:rnd(3,6)});R.gen=x+L+rnd(80,140);continue}}
  if(x-R.lastBar>850+x*.08&&x>500&&!inGap(x)){R.bars.push({x,got:0});R.lastBar=x}
@@ -846,15 +847,16 @@ function finish(){const r=R,klee=1+.15*uv('klee');let coins,xp,lines=[],rec=fals
  const avail=U.filter(u=>{const st=uv(u.id);return st<u.c.length&&reqs(u,st).every(q=>q[0])&&S.coins>=price(u,st)});if(avail.length)lines.push(`In der Werkstatt kannst du dir jetzt leisten: ${esc(avail.slice(0,3).map(u=>u.n).join(', '))}`);
  save();mode='result';setTouch('');
  setUI(`<div class="panel col" style="max-width:80%"><h2>${esc(r.endMsg)}</h2>${lines.map(l=>`<p>${l}</p>`).join('')}<div class="row" style="margin-top:.6em">${r.after&&r.after.length?`<button class="b" data-a="cont" data-f>Weiter</button>`:`<button class="b ${r.k=='bike'?'r':'t'}" data-a="again" data-f>Nochmal</button>`}<button class="b g" data-a="shop" data-v="${{bike:0,drone:1,heli:2,rocket:4}[r.k]}">Werkstatt</button><button class="b g" data-a="hub">Zurück</button></div></div>`)}
-A('again',()=>{if(!R)return;if(R.k=='bike')startBike(R.tr);else if(R.k=='drone')startDrone();else startFly(R.k)});A('cont',()=>{const l=R&&R.after||[];playStories(l,showHub)});A('heli',()=>startFly('heli'));A('rocket',()=>startFly('rocket'));
+A('again',()=>{if(!R)return;if(R.k=='bike')startBike(R.tr);else if(R.k=='drone')startDrone();else startFly(R.k)});A('skipStory',skipStory);A('cont',()=>{const l=R&&R.after||[];playStories(l,showHub)});A('heli',()=>startFly('heli'));A('rocket',()=>startFly('rocket'));
 
 /* ---------- Hauptschleife ---------- */
 const DT=1/120;let last=0,T=0,acc=0;
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;sceneT+=dt;g=ctx;
  if(mode==='bike'||mode==='drone'||mode==='fly'){acc+=dt;let n=0;while(acc>=DT&&n++<8){(mode==='bike'?stepBike:mode==='drone'?stepDrone:stepFly)(DT);acc-=DT;if(mode!=='bike'&&mode!=='drone'&&mode!=='fly')break}}else acc=0;
+ if(mode==='story'&&ST&&SCN[ST.i].dur&&ST.lt>SCN[ST.i].dur[ST.l])storyNext();
  if(mode==='story'&&ST){ST.n+=dt*40;ST.lt+=dt;const el=document.getElementById('stx');if(el)el.textContent=storyLine().slice(0,Math.floor(ST.n))}
  if(R&&(mode==='bike'||mode==='pause'||mode==='result'||mode==='drone'||mode==='fly'))(R.k=='bike'?drawBike:R.k=='drone'?drawDroneRun:drawFly)();
- else if(mode==='story'&&ST){P(0,0,W,H,'#1a1410');g.save();g.translate(0,-30);SCENEDRAW[ST.i](T);g.restore()}
+ else if(mode==='story'&&ST){P(0,0,W,H,'#1a1410');g.save();g.translate(0,SCN[ST.i].silent?0:-30);SCENEDRAW[ST.i](T);g.restore()}
  else if(mode==='title'){sceneNight(T);TX("AI-DDYS",14,18,'#f2c14e','left',16);TX("ELYSIUM",14,38,'#f2c14e','left',16)}
  else if(mode==='editor'){sceneWorkshop(T,1);P(0,0,W,H,'rgba(0,0,0,.35)');g.save();g.translate(70,160);g.scale(4,4);avatar(0,0,S.av,T);g.restore();TX(S.av.name,70,166,'#f3e6d0','center')}
  else sceneHub(T);
