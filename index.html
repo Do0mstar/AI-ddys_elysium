@@ -653,8 +653,22 @@ function sleepCat(x,y,t){const wt=T-catWob,aw=wt<1.2,am=aw?.22*Math.exp(-wt*3):0
  px(x+11,hy+3,'#e07a8a');
  g.restore();
  if(aw){TX('?',x+18,hy-12,'#f3e6d0','left',8)}else for(let i=0;i<3;i++){const p=((t*.45+i/3)%1);g.globalAlpha=p<.15?p/.15:1-(p-.15)/.85;{const zx=Math.round(x+15+p*6+Math.sin(p*6)*2),zy=Math.round(hy-8-p*16),k=p>.5?5:4;P(zx,zy,k,1,'#f3e6d0');for(let j=1;j<k-1;j++)px(zx+k-1-j,zy+j,'#f3e6d0');P(zx,zy+k-1,k,1,'#f3e6d0')}}g.globalAlpha=1}
+function farPad(t){const m='#5f4038',md='#523530',st='#3a2a2a',rx=134,top=94;
+ // Muellberg
+ for(let i=-30;i<=30;i++){const h=Math.round(22*(1-Math.pow(Math.abs(i)/30,1.6))+hash(i*3.1)*3);P(rx+i,top+22-h+6,1,h+20,m)}
+ for(let i=0;i<9;i++){const x=rx-24+hash(i+40)*48,y=top+10+hash(i+50)*14;P(x,y,2+hash(i)*4|0,1,md)}P(rx-8,top+4,16,2,md);
+ // Startturm
+ P(rx-6,top-22,1,26,st);P(rx+5,top-22,1,26,st);for(let y=top-20;y<top+3;y+=5)L(rx-6,y,rx+5,y+5,st);P(rx-7,top-23,14,1,st);P(rx+5,top-14,4,1,st);
+ // Mini-Rakete
+ const ry=top-17;P(rx-1,ry,2,1,'#b07848');P(rx-2,ry+1,4,2,'#b07848');P(rx-2,ry+3,4,9,'#e0c078');P(rx+1,ry+3,1,9,'#a8783c');px(rx-1,ry+5,'#3fbfae');P(rx-3,ry+9,1,3,'#a86a40');P(rx+2,ry+9,1,3,'#a86a40');
+ // seitliche Startschraege
+ L(rx+10,top+4,rx+28,top-14,st);L(rx+10,top+5,rx+28,top-13,'#4a3434');for(let k=0;k<3;k++){const x=rx+13+k*6;L(x,top+2-k*6,x,top+6,st)}P(rx+26,top-16,4,2,st);
+ // Blinklicht + Dampf
+ if((t*1.5|0)%2)px(rx-1,top-24,'#ff5a3a');if((t*2|0)%3==0){g.globalAlpha=.3;D(rx-4+(t*6%5),top+1,2,'#d8c8c0');g.globalAlpha=1}
+ // leichter Dunst
+ for(let i=0;i<3;i++){g.globalAlpha=.12+i*.03;const ox=(t*3+i*40)%60;P(rx-60+ox-i*10,top+6+i*4,90,3,'#d8a890');g.globalAlpha=1}}
 function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(104,40,t);
- g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
+ g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);if(uv('ely'))farPad(t);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
  P(4,106,64,46,'#5a4a42');for(let x=4;x<68;x+=11)P(x,106,1,46,'#4a3a34');P(0,100,72,7,'#7a3a2a');P(0,100,72,2,'#9a4a3a');P(28,126,16,26,'#2a1f19');P(9,114,12,9,(t*1.2|0)%5?'#ffd27a':'#c8a05a');
  P(0,86,76,12,'#e8e0c8');TX('WERKSTATT',38,88,'#7a3a2a','center',8);
  P(60,76,6,10,'#4a3a34');P(59,75,8,2,'#2a1f19');for(let i=0;i<5;i++){const q=(t*.35+i/5)%1;g.globalAlpha=.45*(1-q);D(63+q*14+Math.sin(q*6+i)*3,72-q*36,2+q*5,'#c8b8a8')}g.globalAlpha=1;
@@ -662,7 +676,7 @@ function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],
  if(uv('drohne'))drone(40,74+Math.sin(t*3)*2,0,t);
  const hp=['h1','h2','h3','h4','h5'].map(uv);const done=hp.every(Boolean);
  if(hp.some(Boolean)){const gx=93,gy=120;for(const sx of[gx+20,gx+38]){P(sx-4,gy+17,9,2,'#5a3a22');L(sx-3,gy+19,sx-6,152,'#5a3a22');L(sx+3,gy+19,sx+6,152,'#5a3a22')}g.drawImage(gliderSprite(hp.map(Boolean),false,t),gx,gy)}else{P(118,146,56,6,'#3a2a22');P(126,140,10,6,'#8a8f98');P(140,142,16,4,'#5a5f70');TX('Bauplatz',146,128,'#f3e6d0','center',8)}
- if(uv("ely")){const rx=162;P(rx-11,96,2,56,'#4a3a34');P(rx+10,96,2,56,'#4a3a34');for(let y=100;y<150;y+=10){L(rx-10,y,rx+10,y+10,'#4a3a34')}P(rx-12,95,25,2,'#5a4a42');rocket(rx,124,t,false);P(rx-12,150,25,3,'#3a2a22');if((t*2|0)%3==0){g.globalAlpha=.35;D(rx-6+(t*8%6),146,3,'#e8e0d8');g.globalAlpha=1}}
+
  sleepCat(17,152,t);
  avatar(88,152,S.av,t);
 }
