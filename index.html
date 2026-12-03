@@ -130,7 +130,7 @@ html.fs,.fs body{background:#000;overscroll-behavior:none;height:100%}
  </div>
 </div>
 <div class="keys">
- <div><b>Fahrrad</b><br><kbd>→</kbd> / <kbd>D</kbd> treten, <kbd>←</kbd> / <kbd>A</kbd> bremsen. In der Luft drehst du damit das Rad. Lande auf den Rädern, nicht auf dem Kopf.</div>
+ <div><b>Fahrrad</b><br><kbd>→</kbd> / <kbd>D</kbd> treten, <kbd>←</kbd> / <kbd>A</kbd> bremsen. Gas kippt das Rad nach hinten: Halte den Wheelie in Balance, sonst überschlägst du dich. Bremsen drückt die Front runter. In der Luft drehst du damit das Rad.</div>
  <div><b>Drohne</b><br><kbd>↑</kbd> / <kbd>W</kbd> Schub, <kbd>←</kbd> <kbd>→</kbd> seitwärts. Über dem Paket schweben hakt es ein. Sanft auf der Zielplattform absetzen.</div>
  <div><b>Allgemein</b><br><kbd>Esc</kbd> Pause, <kbd>M</kbd> Ton an/aus. Am Handy erscheinen Tasten im Bild. Dein Fortschritt wird in diesem Browser gespeichert.</div>
 </div>
@@ -511,7 +511,7 @@ function msgDraw(){if(!R.msg)return;const s=R.msg.s,sz=s.length>16?8:12;const y=
 function bar(x,y,w,f,c,label){P(x,y,w+2,6,'#000');P(x+1,y+1,w*clamp(f,0,1),4,c);if(label)TX(label,x,y+8,'#f3e6d0','left',8)}
 
 /* ---------- Fahrrad ---------- */
-const GRAV=280;
+const GRAV=280;let WG=8,WB=4;
 function pMax(){return 26+11*uv('puste')}
 function startBike(tr){const T_=TR[tr];
  R={k:'bike',tr,T:T_,t:0,over:0,endMsg:'',coins:0,flips:0,puste:pMax(),pm:pMax(),air:0,rot:0,lastA:0,wa:0,crank:0,stall:0,msg:{s:T_.n,t:2},cs:[],bars:[],oil:[],gen:200,lastBar:0,parts:[],cam:{x:0,y:0},dist:0,gr:[false,false],goal:false,bonus:0};
@@ -541,10 +541,11 @@ function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.ms
   if(vt<105+18*uv('kette')){Rw.x+=tx*a*dt*dt;Rw.y+=ty*a*dt*dt}}
  if(brk&&anyG)for(let i=0;i<2;i++)if(b.gr[i]){const p=b.pts[i];p.px+=(p.x-p.px)*2.5*dt;p.py+=(p.y-p.py)*2.5*dt}
  const ang=Math.atan2(Fw.y-Rw.y,Fw.x-Rw.x),pang=Math.atan2(Fw.py-Rw.py,Fw.px-Rw.px),w=angD(ang,pang)/dt;
- let al=0;const ra=12+4*uv('rahmen');
- if(!anyG&&live){if(wantGas)al=-ra;else if(brk)al=ra}else if(gas)al=-2.2;
- if(anyG&&!(b.gr[0]&&b.gr[1])&&uv('feder')&&!al)al=-angD(ang,Math.atan2(gs(Rw.x),1))*3*uv('feder');
- if(al&&Math.abs(w+al*dt)<5.5)rot(b.pts,(Rw.x+Fw.x)/2,(Rw.y+Fw.y)/2,al*dt*dt);
+ let al=0,pv=null;const ra=12+4*uv('rahmen');
+ if(!anyG&&live){if(wantGas)al=-ra;else if(brk)al=ra}
+ else if(live&&anyG){if(gas&&b.gr[0]){al=-WG*Math.max(.35,1+Math.min(0,gs(Rw.x))*1.6);pv=Rw}else if(brk&&b.gr[1]&&!b.gr[0]){al=WB;pv=Fw}else if(brk&&b.gr[0]&&b.gr[1]){al=WB*.5;pv=Fw}}
+ if(live&&b.gr[0]&&!b.gr[1]){if(!gas)al+=brk?WB*2:3;al-=w*3;pv=Rw}
+ if(al&&Math.abs(w+al*dt)<(pv?2.2:5))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
  for(let it=0;it<5;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
  b.gr=[collide(Rw,5),collide(Fw,5)];
  for(let it=0;it<2;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
@@ -554,6 +555,8 @@ function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.ms
  const na=Math.atan2(Fw.y-Rw.y,Fw.x-Rw.x),nowG=b.gr[0]||b.gr[1];
  if(!nowG){b.air+=dt;b.rot+=angD(na,b.lastA)}else{if(b.air>.3&&live){const f=Math.floor((Math.abs(b.rot)+.9)/TAU);if(f>0){b.flips+=f;const bo=f*(5+5*uv('rahmen'));b.coins+=bo;b.msg={s:(f>1?f+'x ':'')+'Salto! +'+bo,t:1.6};snd('flip')}}b.air=0;b.rot=0}
  b.lastA=na;
+ const wh=live&&b.gr[0]&&!b.gr[1],rel=angD(na,Math.atan2(gs(Rw.x),1));b.rel=rel;
+ if(wh&&rel<-.15){b.wh=(b.wh||0)+dt}else if(b.wh){if(b.wh>1.5&&live){const bo=Math.min(20,Math.floor(b.wh*1.5*(1+.5*uv('rahmen'))));b.coins+=bo;b.msg={s:'Wheelie '+b.wh.toFixed(1)+' s! +'+bo,t:1.6};snd('flip')}b.wh=0}
  const sp=(Rw.x-Rw.px+Fw.x-Fw.px)/2/dt;b.wa+=sp*dt/5;if(gas)b.crank+=dt*9;
  b.puste=Math.max(0,b.puste-(gas?dt:dt*.12));
  if(live&&b.puste<=0&&Math.abs(sp)<6&&nowG){b.stall+=dt;if(b.stall>1.4){b.over=1.2;b.endMsg='Puste leer!';b.msg={s:'Puste leer!',t:3};snd('no')}}else b.stall=0;
@@ -581,7 +584,9 @@ function drawBike(){const b=R,T_=b.T,cx=b.cam.x,cy=b.cam.y,yo=clamp(-(cy+20)*.15
  bar(4,4,60,b.puste/b.pm,b.puste<6&&(b.t*4|0)%2?'#e04848':'#3fbfae','Puste');
  TX(b.dist+' m',W/2,4,'#f3e6d0','center');
  coin(W-58,8,b.t);TX(String(b.coins),W-50,4,'#f2c14e');
- if(b.t<5)TX('Gas: → / D   Bremse: ← / A',W/2,H-12,'#f3e6d0','center');
+ if(b.t<6)TX(b.t<3?'Gas: → / D   Bremse: ← / A':'Gas kippt nach hinten: balancieren!',W/2,H-12,'#f3e6d0','center');
+ if(b.wh>.4)TX('Wheelie '+b.wh.toFixed(1)+' s',W/2,26,'#3fbfae','center');
+ if(b.rel<-1.05&&!b.over&&(b.t*6|0)%2)TX('! Zu steil !',W/2,38,'#e04848','center');
  msgDraw()}
 
 /* ---------- Drohne ---------- */
