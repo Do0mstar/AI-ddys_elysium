@@ -372,7 +372,7 @@ const SCN=[
  {name:'Die erste Drohne',lines:['Ein Haufen Kabel, vier Propeller und sehr viel Klebeband ...','Sie fliegt! Und sie kann sogar Pakete tragen.','Neuer Job: Lieferdienst. Bring die Pakete heil ans Ziel, dann gibt es richtig Geld.']},
  {name:'Der Gleiter',silent:1,dur:[3,3.2,4],lines:['','','']},
  {name:'Elysium',silent:1,dur:[4.2,3.4,3.4],lines:['','','']},
- {name:'Der Mond',lines:['Die Rakete setzt sanft im grauen Staub auf. Es ist ganz still.','Unten hängt der Schrottplanet, klein wie eine rostige Murmel. Irgendwo dort steht dein altes Rad.','{n} steckt eine Fahne in den Mondstaub. Am Horizont blinkt ein Licht ... ist da jemand?','ENDE. Danke fürs Spielen! Du kannst weiter Rekorde jagen und alles ausbauen.']}
+ {name:'Der Mond',silent:1,dur:[3.6,3.6,4.6,18],lines:['','','','']},
 ];
 function sceneNight(t){g.drawImage(grad(['#0b0a1a','#1a1430','#2e1f3a','#4a2a3a','#6a3a3a'],180),0,0);stars(70,t,110);elysium(232,52,t);
  g.globalAlpha=.08;for(let i=0;i<3;i++){const x=((t*5*(i+1)+i*140)%480)-80;for(let k=0;k<5;k++)D(x+k*16,74+i*16+Math.sin(k+i)*2,9-Math.abs(k-2)*2,'#e8c0b0')}g.globalAlpha=1;
@@ -529,6 +529,36 @@ function sceneElysium(t){g.drawImage(grad(['#2a3a6a','#6a7ab0','#c8b0c0','#f0d0a
  P(220,108,90,42,'#4a4458');P(226,114,78,36,'#1a1624');g.globalAlpha=.18+.06*Math.sin(t*2);for(let i=0;i<36;i++)P(265-i*.6,114+i,i*1.2,1,'#fff3b0');g.globalAlpha=1;rocket(265,118,t,false);TX('Hangar 7',265,98,'#f3e6d0','center');
  for(let i=0;i<6;i++){const p=(t*.15+i/6)%1;P(W-p*W*1.2,40+i*18+Math.sin(t*2+i)*6,2,1,i%2?'#4f8a3c':'#c8a050')}
  P(70,138,14,10,'#e8e0c8');P(71,139,12,1,'#7a3a2a');avatar(100,150,S.av,t)}
+function statue(x,y,s,a,t){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(s,s);const c='#5fa890',d='#3f7a68',l='#8fd0b8',o='#24483e';
+ // Arm mit Fackel
+ P(9,-34,6,30,o);P(10,-34,4,30,c);P(10,-34,1,30,l);P(7,-40,10,7,o);P(8,-39,8,5,c);P(9,-46,6,7,o);P(10,-45,4,5,c);
+ const fl=Math.sin(t*9)>0;P(10,-52+(fl?0:1),4,6,'#e8b84a');P(11,-55,2,3,'#ffe39a');
+ // Kopf
+ D(0,0,10,o);D(0,0,9,c);P(-6,-2,3,1,d);P(3,-2,3,1,d);P(-1,-1,2,5,d);P(-3,5,6,1,d);D(-3,2,1.5,l);
+ // Krone mit Zacken
+ P(-10,-10,20,4,o);P(-9,-9,18,2,c);for(let i=0;i<7;i++){const q=Math.PI*(1.1+i*.13);L(Math.cos(q)*9,-8+Math.sin(q)*3,Math.cos(q)*19,-8+Math.sin(q)*12,o);L(Math.cos(q)*9+1,-8+Math.sin(q)*3,Math.cos(q)*18+1,-8+Math.sin(q)*11,c)}
+ // Schultern / Gewand
+ P(-16,10,32,14,o);P(-15,11,30,13,c);for(let k=-12;k<14;k+=4)P(k,12,1,12,d);P(-16,10,32,1,l);
+ g.restore()}
+function moonGround(y,off){P(0,y,W,H-y,'#a8a8b4');for(let i=0;i<14;i++){const x=((hash(i)*W*1.5-off)%(W*1.5)+W*1.5)%(W*1.5)-40,w=10+hash(i+3)*24;P(x,y+6+hash(i*2)*(H-y-10),w,3,'#8a8a96');P(x+2,y+5+hash(i*2)*(H-y-10),w-4,1,'#c8c8d0')}P(0,y,W,2,'#c8c8d4')}
+function sceneMoonEnd(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.skin]||SKIN[0];
+ if(l<3){P(0,0,W,H,'#05061a');stars(90,t,140);D(268,40,14,'#6b4630');D(263,36,4,'#5a3a28');g.globalAlpha=.3;O(268,40,16,'#c8946a');g.globalAlpha=1}
+ if(l==0){moonGround(140,0);const f=clamp(lt/2.2,0,1),ry=20+f*94;rocket(120,ry,t,f<1);
+  if(f>.8){g.globalAlpha=.6*(1-clamp((lt-2.2)/1,0,1));for(let i=0;i<10;i++){const q=hash(i)-.5;D(124+q*60*(1+lt-1.7),138-hash(i+3)*6,3+hash(i)*3,'#d8d8e0')}g.globalAlpha=1}
+  if(lt>2.6){const w=clamp((lt-2.6)*20,0,24);avatar(128+w,140,a,t)}return}
+ if(l==1){const pan=lt*22;moonGround(140,pan);rocket(110-pan,114,t,false);
+  avatar(150+Math.min(lt,2.2)*10-Math.min(pan,40)*.2,140,a,t);
+  statue(340-pan,150,1,-.35,t);moonGround(146,pan);P(0,146,W,1,'#c8c8d4');
+  if(lt>2.4)TX('!',170,104,'#f3e6d0','left',8);return}
+ if(l==2){moonGround(128,0);statue(92,170,2.2,-.3,t);P(0,150,W,30,'#a8a8b4');P(0,150,W,2,'#c8c8d4');for(let i=0;i<6;i++)P(hash(i)*W,156+hash(i+1)*18,14,2,'#8a8a96');
+  const kn=clamp((lt-.4)/.4,0,1),bx=228,by=150+kn*14;g.save();g.translate(bx,by);g.scale(2,2);avatar(0,0,a,t);g.restore();P(bx-30,150,60,30,'#a8a8b4');P(bx-30,150,60,2,'#c8c8d4');
+  if(kn>=1){const hit=Math.abs(Math.sin(lt*5)),fy=150-hit*14;for(const s_ of[-1,1]){L(bx+s_*8,by-34,bx+s_*12,fy-3,CLOTH[a.tc]);L(bx+s_*9,by-34,bx+s_*13,fy-3,CLOTH[a.tc]);P(bx+s_*12-2,fy-4,5,5,sk)}if(hit<.15){g.globalAlpha=.6;D(bx-12,151,4,'#d8d8e0');D(bx+12,151,4,'#d8d8e0');g.globalAlpha=1}}
+  if(lt>1.2){for(let i=0;i<3;i++){const p=((lt*.8+i/3)%1);TX('!',bx+(i-1)*14,by-80-p*10,'#f3e6d0','center',8)}}return}
+ // Abspann
+ P(0,0,W,H,'#05061a');stars(60,t,180);
+ const C=['AI-ddys elysium','','Hauptrolle',a.name||'Funke','','Idee & Story','AI-ddy','','Pixel & Code','Claude','','Schlafende Katze','die Katze','','Shiba','sehr Hund, much wow','','Freiheitsstatue','war schon da','','Danke fürs Spielen!'];
+ const sc=lt*16;for(let i=0;i<C.length;i++){const y=H+10+i*14-sc;if(y<-10||y>H+10)continue;const head=i==0||C[i+1]===undefined||['Hauptrolle','Idee & Story','Pixel & Code','Schlafende Katze','Shiba','Freiheitsstatue'].includes(C[i]);TX(C[i],W/2,y,i==0||i==C.length-1?'#f2c14e':head?'#c8a050':'#f3e6d0','center',i==0?16:8)}
+ sleepCat(40,170,t);g.save();g.translate(286,152);g.scale(.8,.8);shiba(0,0,1);g.restore()}
 function sceneMoon(t){P(0,0,W,H,'#05061a');stars(90,t,140);D(250,66,16,'#6b4630');D(245,62,5,'#5a3a28');g.globalAlpha=.3;O(250,66,18,'#c8946a');g.globalAlpha=1;
  P(0,140,W,40,'#a8a8b4');for(let i=0;i<9;i++){const x=hash(i)*W,w=10+hash(i+3)*20;P(x,146+hash(i*2)*24,w,3,'#8a8a96');P(x+2,145+hash(i*2)*24,w-4,1,'#c8c8d0')}
  rocket(110,114,t,false);P(104,138,3,3,'#5a5f70');P(114,138,3,3,'#5a5f70');
@@ -572,7 +602,7 @@ function sceneIntro(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av;
  const q4=l==4?lt:lt+3,up=Math.max(0,1-q4/.8),sh=q4>.8?Math.round(Math.sin(t*40)):0;
  g.save();g.translate(96+sh,150+up*90);g.scale(5,5);fist(a,t,q4);g.restore();
  if(q4>.9){g.globalAlpha=.5;for(let i=0;i<5;i++){const q=i/5*Math.PI+.2;L(96+Math.cos(q)*48,80-Math.sin(q)*44,96+Math.cos(q)*58,80-Math.sin(q)*54,'#fff3b0')}g.globalAlpha=1}}
-const SCENEDRAW=[sceneIntro,sceneWorkshopIntro,sceneDrone,sceneGliderStory,sceneElysiumStory,sceneMoon];
+const SCENEDRAW=[sceneIntro,sceneWorkshopIntro,sceneDrone,sceneGliderStory,sceneElysiumStory,sceneMoonEnd];
 let catWob=-9,catTaps=[];
 function sleepCat(x,y,t){const wt=T-catWob,aw=wt<1.2,am=aw?.22*Math.exp(-wt*3):0,ws=Math.sin(wt*22)*am;
  g.save();g.translate(x,y);g.scale(1+ws,1-ws);g.translate(-x,-y);
