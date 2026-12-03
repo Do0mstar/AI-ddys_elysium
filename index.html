@@ -369,7 +369,7 @@ function bolt(x,y,t){const c=(t*6|0)%2?'#9ff':'#3fbfae';P(x-2,y-2,5,5,'#cfd3da')
 const SCN=[
  {name:'Der Schrottplanet',silent:1,dur:[3.4,3,3,3,3,3],lines:['','','','','','']},
  {name:'Die Werkstatt',silent:1,dur:[2.6,3.4,4.6],lines:['','','']},
- {name:'Die erste Drohne',lines:['Ein Haufen Kabel, vier Propeller und sehr viel Klebeband ...','Sie fliegt! Und sie kann sogar Pakete tragen.','Neuer Job: Lieferdienst. Bring die Pakete heil ans Ziel, dann gibt es richtig Geld.']},
+ {name:'Die erste Drohne',silent:1,dur:[3.6,5.2],lines:['','']},
  {name:'Der Gleiter',silent:1,dur:[3,3.2,4],lines:['','','']},
  {name:'Elysium',silent:1,dur:[4.2,3.4,3.4],lines:['','','']},
  {name:'Der Mond',silent:1,dur:[3.6,3.6,4.6,18],lines:['','','','']},
@@ -438,9 +438,24 @@ function sceneWorkshop(t,noAv){P(0,0,W,H,'#3a2a22');for(let x=0;x<W;x+=32){P(x,0
 }
 function sceneDusk(t,parts){g.drawImage(grad(['#2a1a30','#5a2f3a','#a0503a','#e08a4a','#f0b070'],150),0,0);elysium(240,50,t);
  g.drawImage(hills('#5a3a30','#4a2f28',2,70),0,82);g.drawImage(hills('#6b4630','#5a3a28',5,50),0,112);junkGround(150,0,'#7a5030','#4a3020');}
-function sceneDrone(t){sceneDusk(t);avatar(120,150,S.av,t);P(123,138,3,3,'#4a4a58');px(124,137,'#e04848');
- const x=180+Math.sin(t*1.7)*6,y=88+Math.sin(t*3.1)*5;drone(x,y,Math.sin(t*1.7)*.6,t);
- g.globalAlpha=.4;for(let i=0;i<6;i++)P(x-14+((t*40+i*9)%28),146-(i%3),3,1,'#c8a080');g.globalAlpha=1}
+function sceneDrone(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.skin]||SKIN[0];wsBG(t);
+ P(60,140,120,5,'#7a5030');P(60,140,120,1,'#9a6a40');P(66,145,4,21,'#5a3a22');P(170,145,4,21,'#5a3a22');P(76,134,10,6,'#6a6a78');P(150,136,14,4,'#a8582a');
+ const big=(x,y,tl)=>{g.save();g.translate(Math.round(x),Math.round(y));g.scale(2,2);drone(0,0,tl,t);g.restore()};
+ const tape=(x,y,n)=>{for(let k=0;k<n;k++)P(x+k*4,y-6,2,5,'#c8c8b8')};
+ if(l==0){big(118,130,0);const n=Math.min(4,Math.floor(lt*1.4));tape(124,130,n);tape(98,130,Math.min(3,Math.floor(lt*.9)));
+  const q=t*9,rx=128+n*4+Math.cos(q)*5,ry=125+Math.sin(q)*4;O(rx,ry,3,'#9a9a90');D(rx,ry,1.5,'#d8d8c8');
+  g.save();g.translate(190,172);g.scale(-2,2);avatar(0,0,a,t);g.restore();L(178,136,rx+3,ry,sk);L(178,137,rx+3,ry+1,sk);P(rx+1,ry-1,4,4,sk);
+  if(hash(Math.floor(t*16))>.4)for(let i=0;i<4;i++){const s=hash(Math.floor(t*16)+i*7);P(110+s*6+(i-2)*4,122-hash(i+Math.floor(t*16))*10,1,1,i%2?'#ffe39a':'#f2a040')}
+  if(lt>2.7)TX("!",186,94,'#f3e6d0','left',12);return}
+ // l==1: Testflug, Katze wird rasiert
+ const f=clamp((lt-.4)/1.8,0,1),p=lt-2.2;let x,y;
+ if(p<0){x=118+f*167+Math.sin(lt*7)*8*f;y=130-Math.sin(f*Math.PI)*50+f*4+Math.sin(lt*11)*5*f}else{x=285-p*70+Math.sin(lt*7)*10;y=134-p*38+Math.sin(lt*11)*6}
+ big(x,y,Math.sin(lt*9)*(lt>.4?.8:.1));tape(x+6,y,4);tape(x-20,y,3);
+ if(lt>.4){g.globalAlpha=.5;P(x-20+Math.sin(t*40)*2,y-7,40,1,'#e8e0d8');g.globalAlpha=1}
+ if(p>0){P(286,140,6,2,'#f0b8a0');P(287,139,4,1,'#f0b8a0');
+  for(let i=0;i<7;i++){const fx=289+(hash(i)-.5)*24*Math.min(p,1.4)+Math.sin(p*3+i)*3,fy=137-16*Math.min(p,1)+Math.max(0,p-1)*9+hash(i+2)*4;if(fy<150)P(fx,fy,2,1,i%2?'#e08a3a':'#b0602a')}
+  if(p>.1&&p<1.6)TX('!',214,94,'#f3e6d0','left',12)}
+ bigAv(206,172,a,t);if(p>1.8)TX('...',206,96,'#f3e6d0','center',12)}
 function paperPlane(x,y,a){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(2,2);P(-5,0,10,1,'#f4f0e8');P(-5,1,7,1,'#d8d0c0');px(5,0,'#fff');P(-5,-1,4,1,'#f4f0e8');g.restore()}
 function deckScene(t){g.drawImage(grad(['#2a1a30','#5a2f3a','#a0503a','#e08a4a','#f0b070'],150),0,0);elysium(262,44,t,.7);
  g.drawImage(hills('#5a3a30','#4a2f28',1.3,80),0,90);P(0,150,W,30,'#4a3020');P(0,150,W,3,'#b0703a');
