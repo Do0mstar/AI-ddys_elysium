@@ -616,7 +616,7 @@ const U=[
  {id:'rahmen',br:0,n:'Leichtbaurahmen',d:'Schneller drehen in der Luft. Saltos bringen mehr Münzen.',c:[120],req:()=>[[uv('feder')>=1,'Federung I']]},
  {id:'korb',br:0,n:'Lieferkorb',d:'+20 % Münzen pro Fahrt.',c:[70,150]},
  {id:'strecke',br:0,n:'Neue Strecken',d:'I: Schrottwerk (x1.5 Münzen). II: Ölsee (x2).',c:[100,250],lv:[2,4]},
- {id:'drohne',br:1,n:'Drohnen-Bausatz',d:'Schaltet den Lieferdienst frei.',c:[150],lv:[3],req:()=>[[Math.max(...S.best)>=500,'500 m mit dem Fahrrad']]},
+ {id:'drohne',br:1,n:'Drohnen-Bausatz',d:'Schaltet den Lieferdienst frei.',c:[150],lv:[3],req:()=>[[Math.max(...S.best)>=300,'300 m mit dem Fahrrad']]},
  {id:'akku',br:1,n:'Akku',d:'Längere Schicht, mehr Aufträge.',c:[80,160,300],nd:1},
  {id:'motor',br:1,n:'Motoren',d:'Mehr Schub, schwere Pakete werden leichter.',c:[100,220],nd:1},
  {id:'winde',br:1,n:'Seilwinde',d:'Kürzeres Seil, das Paket pendelt weniger.',c:[90,200],nd:1},
@@ -780,7 +780,7 @@ function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.ms
  const cx=(Rw.x+Fw.x)/2,cy=(Rw.y+Fw.y)/2-8;
  const nd=Math.max(0,Math.floor((cx-60)/10));if(nd>b.dist){b.dist=nd;b.progT=b.t}
  if(live&&b.puste<=0&&b.t-(b.progT||0)>4){b.over=1.2;b.endMsg='Puste leer!';b.msg={s:'Puste leer!',t:3};snd('no')}
- if(!b.goal&&b.dist>=500&&b.tr==0){b.goal=true;if(S.best[0]<500){b.msg={s:'500 m geschafft!',t:2.5};snd('ok')}}
+ if(!b.goal&&b.dist>=300&&b.tr==0){b.goal=true;if(S.best[0]<300){b.msg={s:'300 m geschafft!',t:2.5};snd('ok')}}
  const mr=11+10*uv('magnet');
  for(const c of b.cs)if(!c.got){const y=(c.dy!=null?gyB(c.x)+c.dy:gy(c.x)-13);if(Math.hypot(c.x-cx,y-cy)<mr){c.got=1;b.coins++;snd('coin');part(c.x,y,'#f2c14e',4,40,.4)}}
  for(const c of b.bars)if(!c.got){const y=gy(c.x)-13;if(Math.hypot(c.x-cx,y-cy)<mr){c.got=1;b.puste=Math.min(b.pm,b.puste+8);snd('bar');b.msg={s:'Energieriegel!',t:1}}}
