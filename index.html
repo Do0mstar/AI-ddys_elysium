@@ -445,14 +445,19 @@ function sceneIntro(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av;
  g.save();g.translate(96+sh,150+up*90);g.scale(5,5);fist(a,t,q4);g.restore();
  if(q4>.9){g.globalAlpha=.5;for(let i=0;i<5;i++){const q=i/5*Math.PI+.2;L(96+Math.cos(q)*48,80-Math.sin(q)*44,96+Math.cos(q)*58,80-Math.sin(q)*54,'#fff3b0')}g.globalAlpha=1}}
 const SCENEDRAW=[sceneIntro,sceneWorkshop,sceneDrone,sceneHeli,sceneElysium,sceneMoon];
-function sleepCat(x,y,t){const br=Math.sin(t*2.2)>0?1:0,o='#2a1608',c='#e08a3a',d='#b0602a',l='#f4c080';
- P(x-12,y,24,1,'rgba(0,0,0,.35)');
- for(let i=-8;i<=8;i++){const h=Math.round((5+br)*Math.sqrt(1-(i/9)*(i/9)));P(x+i,y-h,1,h,o)}
- for(let i=-7;i<=7;i++){const h=Math.round((4+br)*Math.sqrt(1-(i/8.2)*(i/8.2)));P(x+i,y-h,1,h,c);if(i%3==0)P(x+i,y-h,1,2,d)}
- P(x-9,y-2,4,2,o);P(x-8,y-2,10,1,d);P(x-9,y-1,13,1,c);
- const hy=y-4-br;P(x+5,hy-1,7,5,o);P(x+6,hy,5,4,c);P(x+5,hy-3,2,2,o);P(x+10,hy-3,2,2,o);px(x+6,hy-2,d);px(x+10,hy-2,d);
- P(x+6,hy+1,2,1,o);P(x+9,hy+1,2,1,o);px(x+8,hy+2,'#e07a8a');P(x+6,hy+3,5,1,l);
- for(let i=0;i<3;i++){const p=((t*.45+i/3)%1);g.globalAlpha=p<.15?p/.15:1-(p-.15)/.85;{const zx=Math.round(x+12+p*6+Math.sin(p*6)*2),zy=Math.round(hy-6-p*16),k=p>.5?5:4;P(zx,zy,k,1,'#f3e6d0');for(let j=1;j<k-1;j++)px(zx+k-1-j,zy+j,'#f3e6d0');P(zx,zy+k-1,k,1,'#f3e6d0')}}g.globalAlpha=1}
+let catWob=-9;
+function sleepCat(x,y,t){const wt=T-catWob,aw=wt<1.2,am=aw?.22*Math.exp(-wt*3):0,ws=Math.sin(wt*22)*am;
+ g.save();g.translate(x,y);g.scale(1+ws,1-ws);g.translate(-x,-y);
+ const br=Math.sin(t*2.2)>0?1:0,o='#2a1608',c='#e08a3a',d='#b0602a',l='#f4c080';
+ P(x-15,y,30,1,'rgba(0,0,0,.35)');
+ for(let i=-13;i<=13;i++){const h=Math.round((9+br)*Math.sqrt(1-(i/14)*(i/14)));P(x+i,y-h,1,h,o)}
+ for(let i=-12;i<=12;i++){const h=Math.round((8+br)*Math.sqrt(1-(i/13.2)*(i/13.2)));P(x+i,y-h,1,h,c);if(i%3==0&&i<8)P(x+i,y-h,1,3,d);if(Math.abs(i)<9)P(x+i,y-2,1,1,l)}
+ P(x-14,y-3,5,3,o);P(x-13,y-3,14,1,d);P(x-14,y-2,17,2,c);
+ const hy=y-6-br;P(x+7,hy-1,9,7,o);P(x+8,hy,7,6,c);P(x+7,hy-3,3,2,o);P(x+13,hy-3,3,2,o);px(x+8,hy-2,d);px(x+14,hy-2,d);P(x+8,hy+4,7,2,l);
+ if(aw){P(x+9,hy+1,1,2,o);P(x+12,hy+1,1,2,o);px(x+9,hy+1,'#9fe0a0');px(x+12,hy+1,'#9fe0a0')}else{P(x+8,hy+2,2,1,o);P(x+12,hy+2,2,1,o)}
+ px(x+11,hy+3,'#e07a8a');
+ g.restore();
+ if(aw){TX('?',x+18,hy-12,'#f3e6d0','left',8)}else for(let i=0;i<3;i++){const p=((t*.45+i/3)%1);g.globalAlpha=p<.15?p/.15:1-(p-.15)/.85;{const zx=Math.round(x+15+p*6+Math.sin(p*6)*2),zy=Math.round(hy-8-p*16),k=p>.5?5:4;P(zx,zy,k,1,'#f3e6d0');for(let j=1;j<k-1;j++)px(zx+k-1-j,zy+j,'#f3e6d0');P(zx,zy+k-1,k,1,'#f3e6d0')}}g.globalAlpha=1}
 function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(104,40,t);
  g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
  P(4,106,64,46,'#5a4a42');for(let x=4;x<68;x+=11)P(x,106,1,46,'#4a3a34');P(0,100,72,7,'#7a3a2a');P(0,100,72,2,'#9a4a3a');P(28,126,16,26,'#2a1f19');P(9,114,12,9,(t*1.2|0)%5?'#ffd27a':'#c8a05a');
@@ -462,7 +467,7 @@ function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],
  const hp=['h1','h2','h3','h4','h5'].map(uv);const done=hp.every(Boolean);
  if(hp.some(Boolean))heli(152,152,hp,done?t*3:0,t);else{P(118,146,56,6,'#3a2a22');P(126,140,10,6,'#8a8f98');P(140,142,16,4,'#5a5f70');TX('Bauplatz',146,128,'#f3e6d0','center',8)}
  if(uv('ely'))rocket(172,124,t,false);
- sleepCat(14,152,t);
+ sleepCat(17,152,t);
  avatar(88,152,S.av,t);
 }
 /* ---------- Eingabe ---------- */
@@ -556,6 +561,8 @@ const TR=[
 ];
 const trOk=i=>i==0||uv('strecke')>=i;
 A('tracks',()=>{mode='hub';setUI(`<div class="panel side"><h2>Strecke wählen</h2>${TR.map((t,i)=>`<div class="card ${trOk(i)?'':'lock'}"><b>${esc(t.n)}</b><p class="dim">Münzen x${t.mult} · Rekord ${S.best[i]} m</p>${trOk(i)?`<button class="b r" data-a="ride" data-v="${i}" ${i==0?'data-f':''}>Losfahren</button>`:`<p class="red">Freischalten: Neue Strecken ${'I'.repeat(i)} in der Werkstatt</p>`}</div>`).join('')}<button class="b g" data-a="hub">Zurück</button></div>`,'right')});
+
+cv.closest('.scr').addEventListener('pointerdown',e=>{if(mode!=='hub')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(x>0&&x<38&&y>134&&y<156){catWob=T;snd('hook')}});
 A('ride',v=>startBike(+v));
 /* ---------- Cheats: 5x schnell aufs Logo tippen ---------- */
 {let taps=[];document.getElementById('logo').addEventListener('pointerdown',()=>{const n=performance.now();taps=taps.filter(x=>n-x<2000);taps.push(n);if(taps.length>=5){taps=[];showCheats()}})}
