@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vom Schrott zum Mond</title>
+<title>AI-ddys elysium</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1511">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -102,7 +102,7 @@ kbd{font:400 11px "Press Start 2P",monospace;background:#000;border:2px solid #6
 </head>
 <body>
 <main>
-<h1>Vom Schrott zum Mond</h1>
+<h1>AI-ddys elysium</h1>
 <div class="case">
  <div class="scr" id="scr">
   <canvas id="cv" width="320" height="180" aria-label="Spielbildschirm"></canvas>
@@ -653,7 +653,7 @@ function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;sceneT
  if(mode==='story'&&ST){ST.n+=dt*40;const el=document.getElementById('stx');if(el)el.textContent=storyLine().slice(0,Math.floor(ST.n))}
  if(R&&(mode==='bike'||mode==='pause'||mode==='result'||mode==='drone'))(R.k=='bike'?drawBike:drawDroneRun)();
  else if(mode==='story'&&ST){P(0,0,W,H,'#1a1410');g.save();g.translate(0,-30);SCENEDRAW[ST.i](T);g.restore()}
- else if(mode==='title'){sceneNight(T);TX('VOM SCHROTT',14,18,'#f2c14e','left',16);TX('ZUM MOND',14,38,'#f2c14e','left',16)}
+ else if(mode==='title'){sceneNight(T);TX("AI-DDYS",14,18,'#f2c14e','left',16);TX("ELYSIUM",14,38,'#f2c14e','left',16)}
  else if(mode==='editor'){sceneWorkshop(T,1);P(0,0,W,H,'rgba(0,0,0,.35)');g.save();g.translate(70,160);g.scale(4,4);avatar(0,0,S.av,T);g.restore();TX(S.av.name,70,166,'#f3e6d0','center')}
  else sceneHub(T);
  requestAnimationFrame(frame)}
