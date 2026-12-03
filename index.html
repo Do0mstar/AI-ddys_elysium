@@ -547,16 +547,27 @@ function bar(x,y,w,f,c,label){P(x,y,w+2,6,'#000');P(x+1,y+1,w*clamp(f,0,1),4,c);
 const GRAV=280;let WG=8,WB=4;
 function pMax(){return 26+11*uv('puste')}
 function startBike(tr){const T_=TR[tr];
- R={k:'bike',tr,T:T_,t:0,over:0,endMsg:'',coins:0,flips:0,puste:pMax(),pm:pMax(),air:0,rot:0,lastA:0,wa:0,crank:0,stall:0,msg:{s:T_.n,t:2},cs:[],bars:[],oil:[],gen:200,lastBar:0,parts:[],cam:{x:0,y:0},dist:0,gr:[false,false],goal:false,bonus:0};
+ R={k:'bike',tr,T:T_,t:0,over:0,endMsg:'',coins:0,flips:0,puste:pMax(),pm:pMax(),air:0,rot:0,lastA:0,wa:0,crank:0,stall:0,msg:{s:T_.n,t:2},cs:[],bars:[],oil:[],feat:[],signs:[],gen:200,lastBar:0,parts:[],cam:{x:0,y:0},dist:0,gr:[false,false],goal:false,bonus:0};
  const x0=60,y0=gy(x0)-5;R.pts=[{x:x0-10,y:y0},{x:x0+10,y:y0},{x:x0+2,y:y0-22}];for(const p of R.pts){p.px=p.x;p.py=p.y}
  R.cons=[[0,1],[0,2],[1,2]].map(([a,b])=>[a,b,Math.hypot(R.pts[a].x-R.pts[b].x,R.pts[a].y-R.pts[b].y)]);
  R.cam.x=x0-100;R.cam.y=y0-110;genAhead();mode='bike';setUI(pzBtn());setTouch('bike')}
-function gy(x){const T_=R.T,s=T_.seed,f=clamp((x-140)/300,0,1),d=Math.min(1.9,.4+x/4500)*T_.amp;
+function gyB(x){const T_=R.T,s=T_.seed,f=clamp((x-140)/300,0,1),d=Math.min(1.9,.4+x/4500)*T_.amp;
  return 130-f*(26*Math.sin(x*.0031+s)+13*d*Math.sin(x*.0093+s*2)+5*d*Math.sin(x*.024+s*3)+x*.012)}
-const gs=x=>gy(x+.5)-gy(x-.5);
+function featOff(x){let o=0;for(const f of R.feat){if(x<f.a||x>=f.b)continue;
+ if(f.k=='ramp')o-=(x-f.a)/(f.b-f.a)*f.h;else if(f.k=='gap')o+=400;else if(f.k=='hill')o-=f.h*Math.sin(Math.PI*(x-f.a)/(f.b-f.a));else if(f.k=='bumps'){const q=((x-f.a)%26)/26;o-=f.h*(.5-.5*Math.cos(q*TAU))}}return o}
+const inGap=x=>R.feat.some(f=>f.k=='gap'&&x>=f.a&&x<f.b);
+function gy(x){return gyB(x)+featOff(x)}
+const gs=x=>(gy(x)-gy(x-.5))*2;
 const onOil=x=>R.oil.some(o=>x>o.a&&x<o.b);
-function genAhead(){while(R.gen<R.cam.x+700){const x=R.gen;
- if(x-R.lastBar>850+x*.08&&x>500){R.bars.push({x,got:0});R.lastBar=x}
+function genAhead(){R.feat=R.feat.filter(f=>f.b>R.cam.x-200);while(R.gen<R.cam.x+700){let x=R.gen;
+ const d=Math.min(1,x/6000)*R.T.amp;
+ if(x>700&&Math.random()<.55+d*.2){const q=Math.random();
+  if(q<.32){const L=rnd(58,72),hh=rnd(20,28),gw=rnd(26,40)+d*34;R.feat.push({k:'ramp',a:x,b:x+L,h:hh},{k:'gap',a:x+L,b:x+L+gw});R.signs.push(x-70);
+   for(let i=0;i<5;i++)R.cs.push({x:x+L+gw*i/4,got:0,dy:-hh-18-Math.sin(i/4*Math.PI)*16});R.gen=x+L+gw+rnd(140,220);continue}
+  if(q<.55){const L=rnd(55,75),hh=rnd(18,32);R.feat.push({k:'ramp',a:x,b:x+L,h:hh});for(let i=0;i<4;i++)R.cs.push({x:x+L+20+i*14,got:0,dy:-hh-30});R.gen=x+L+rnd(160,240);continue}
+  if(q<.78){const hh=rnd(30,52)+d*20,L=hh*rnd(5.5,7);R.feat.push({k:'hill',a:x,b:x+L,h:hh});R.gen=x+L+rnd(60,120);continue}
+  {const L=rnd(70,130);R.feat.push({k:'bumps',a:x,b:x+Math.round(L/26)*26,h:rnd(3,6)});R.gen=x+L+rnd(80,140);continue}}
+ if(x-R.lastBar>850+x*.08&&x>500&&!inGap(x)){R.bars.push({x,got:0});R.lastBar=x}
  else if(Math.random()<.6){const n=4+(Math.random()*3|0);for(let i=0;i<n;i++)R.cs.push({x:x+i*12,got:0})}
  if(x>400&&Math.random()<R.T.oil){const a=x+30;R.oil.push({a,b:a+rnd(40,90)})}
  R.gen+=rnd(160,260)}}
@@ -578,13 +589,14 @@ function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.ms
  if(!anyG&&live){if(wantGas)al=-ra;else if(brk)al=ra}
  else if(live&&anyG){if(gas&&b.gr[0]){al=-WG*Math.max(.35,1+Math.min(0,gs(Rw.x))*1.6);pv=Rw}else if(brk&&b.gr[1]&&!b.gr[0]){al=WB;pv=Fw}else if(brk&&b.gr[0]&&b.gr[1]){al=WB*.5;pv=Fw}}
  if(live&&b.gr[0]&&!b.gr[1]){if(!gas)al+=brk?WB*2:3;al-=w*3;pv=Rw}
- if(al&&Math.abs(w+al*dt)<(pv?2.2:5))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
+ if(al&&Math.abs(w+al*dt)<(pv?2.2:7))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
  for(let it=0;it<5;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
  b.gr=[collide(Rw,5),collide(Fw,5)];
  for(let it=0;it<2;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
  const hd=(gy(Hd.x)-Hd.y)/Math.hypot(1,gs(Hd.x));
  if(hd<2.5&&live){b.over=1.6;b.endMsg='Sturz!';b.msg={s:'Sturz!',t:3};snd('crash');part(Hd.x,Hd.y,'#c8a080',14,70);part(Hd.x,Hd.y,'#f2c14e',6,50)}
  if(hd<2.5)collide(Hd,2.5);
+ if(live&&Rw.y>gyB(Rw.x)+40&&Fw.y>gyB(Fw.x)+40){b.over=1.4;b.endMsg='Abgestürzt!';b.msg={s:'Abgestürzt!',t:3};snd('crash')}
  const na=Math.atan2(Fw.y-Rw.y,Fw.x-Rw.x),nowG=b.gr[0]||b.gr[1];
  if(!nowG){b.air+=dt;b.rot+=angD(na,b.lastA)}else{if(b.air>.3&&live){const f=Math.floor((Math.abs(b.rot)+.9)/TAU);if(f>0){b.flips+=f;const bo=f*(5+5*uv('rahmen'));b.coins+=bo;b.msg={s:(f>1?f+'x ':'')+'Salto! +'+bo,t:1.6};snd('flip')}}b.air=0;b.rot=0}
  b.lastA=na;
@@ -598,7 +610,7 @@ function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.ms
  if(live&&b.puste<=0&&b.t-(b.progT||0)>4){b.over=1.2;b.endMsg='Puste leer!';b.msg={s:'Puste leer!',t:3};snd('no')}
  if(!b.goal&&b.dist>=500&&b.tr==0){b.goal=true;if(S.best[0]<500){b.msg={s:'500 m geschafft!',t:2.5};snd('ok')}}
  const mr=11+10*uv('magnet');
- for(const c of b.cs)if(!c.got){const y=gy(c.x)-13;if(Math.hypot(c.x-cx,y-cy)<mr){c.got=1;b.coins++;snd('coin');part(c.x,y,'#f2c14e',4,40,.4)}}
+ for(const c of b.cs)if(!c.got){const y=(c.dy!=null?gyB(c.x)+c.dy:gy(c.x)-13);if(Math.hypot(c.x-cx,y-cy)<mr){c.got=1;b.coins++;snd('coin');part(c.x,y,'#f2c14e',4,40,.4)}}
  for(const c of b.bars)if(!c.got){const y=gy(c.x)-13;if(Math.hypot(c.x-cx,y-cy)<mr){c.got=1;b.puste=Math.min(b.pm,b.puste+8);snd('bar');b.msg={s:'Energieriegel!',t:1}}}
  b.cam.x+=(cx-110-b.cam.x)*Math.min(1,dt*6);b.cam.y+=(cy-100-b.cam.y)*Math.min(1,dt*4);
  genAhead();stepParts(dt);
@@ -607,10 +619,12 @@ function drawBike(){const b=R,T_=b.T,cx=b.cam.x,cy=b.cam.y,yo=clamp(-(cy+20)*.15
  g.drawImage(grad(T_.sky,150),0,0);P(0,150,W,30,T_.sky[3]);elysium(250-(cx*.01%40),36+yo*.3,b.t,.8);
  tile(hills(T_.hl[0],T_.hl[1],T_.seed,80),cx*.12,72+yo*.5);tile(hills(shade(T_.gr[1]),T_.hl[1],T_.seed+3,60),cx*.3,104+yo);
  for(let sx=0;sx<W;sx+=2){const wx=cx+sx,y=gy(wx)-cy;if(y>H)continue;P(sx,y,2,H-y,T_.gr[2]);P(sx,y,2,3,T_.gr[0]);P(sx,y+3,2,3,T_.gr[1]);const c=Math.floor(wx/8);if(hash(c)>.78)P(sx,y+8+hash(c*3)*18,2,2,T_.gr[1]);if(hash(c*7)>.95&&(Math.floor(wx/2)%4==0))P(sx-1,y-2,4,3,'#8a8f98')}
+ for(const f of b.feat)if(f.k=='gap'){for(let x=f.a;x<f.b;x+=2){const y=gyB(x)-cy;P(x-cx,y+4,2,H,'#0c0806')}const ya=gy(f.a-1)-cy,yb=gy(f.b)-cy;P(f.a-cx-2,ya,2,H,b.T.gr[1]);P(f.b-cx,yb,2,H,b.T.gr[1])}else if(f.k=='ramp'){for(let x=f.a;x<f.b;x+=6){const y=gy(x)-cy;P(x-cx,y,2,gyB(x)-gy(x),'#8a8f98')}const y=gy(f.b-1)-cy;P(f.b-cx-2,y,2,gyB(f.b)-gy(f.b-1),'#5a5f70')}
+ for(const sx of b.signs){const x=sx-cx;if(x<-20||x>W+20)continue;const y=gy(sx)-cy;P(x,y-16,2,16,'#5a3a22');for(let i=0;i<7;i++)P(x+1-i,y-28+i*1.6,i*2+1,2,'#f2c14e');TX('!',x+1,y-26,'#1b1208','center',8)}
  for(const o of b.oil){if(o.b<cx||o.a>cx+W)continue;for(let x=o.a;x<o.b;x+=2){const y=gy(x)-cy;P(x-cx,y-1,2,3,'#15121c');if(hash(Math.floor(x)+Math.floor(b.t*4))>.9)px(x-cx,y-1,'#7a6aaa')}}
  for(let m=100;m<b.dist+400;m+=100){const x=60+m*10-cx;if(x<-30||x>W+30)continue;const y=gy(60+m*10)-cy;P(x,y-20,2,20,'#5a3a22');P(x-12,y-30,26,11,'#e8e0c8');TX(String(m),x+1,y-28,'#4a2a1a','center',8)}
  const bm=S.best[b.tr];if(bm>0){const x=60+bm*10-cx,y=gy(60+bm*10)-cy;if(x>-20&&x<W+20){P(x,y-28,1,28,'#f3e6d0');P(x+1,y-28,10,6,'#e04848');TX('Rekord',x,y-40,'#f3e6d0','center',8)}}
- for(const c of b.cs)if(!c.got)coin(c.x-cx,gy(c.x)-13-cy,b.t);
+ for(const c of b.cs)if(!c.got&&(c.dy!=null||!inGap(c.x)))coin(c.x-cx,(c.dy!=null?gyB(c.x)+c.dy:gy(c.x)-13)-cy,b.t);
  for(const c of b.bars)if(!c.got){const x=c.x-cx,y=gy(c.x)-13-cy+Math.sin(b.t*4)*1.5;P(x-2,y-5,5,10,'#3fbfae');P(x-2,y-2,5,3,'#e8e8ef');px(x-1,y-4,'#9ff')}
  const[Rw,Fw]=b.pts;const rs=(p)=>({x:p.x-cx,y:p.y-cy});const f=bikeFrame(rs(Rw),rs(Fw),b.wa);rider(f,S.av,b.crank,b.t);
  drawParts(cx,cy);
