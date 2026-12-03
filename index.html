@@ -716,7 +716,7 @@ function bar(x,y,w,f,c,label){f=clamp(f,0,1);const gx=x+6,gy_=y+5;
  if(label)TX(label,x,y+13,'#f3e6d0','left',8)}
 
 /* ---------- Fahrrad ---------- */
-const GRAV=280;let WG=7.2,WB=3.6;
+const GRAV=280;let WG=9,WB=4.2;
 function pMax(){return 26+11*uv('puste')}
 function startBike(tr){const T_=TR[tr];
  R={k:'bike',tr,T:T_,t:0,over:0,endMsg:'',coins:0,flips:0,puste:pMax(),pm:pMax(),air:0,rot:0,lastA:0,wa:0,crank:0,stall:0,msg:{s:T_.n,t:2},cs:[],bars:[],oil:[],feat:[],signs:[],gen:200,lastBar:0,parts:[],cam:{x:0,y:0},dist:0,gr:[false,false],goal:false,bonus:0};
@@ -757,11 +757,11 @@ function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.ms
   a*=gf;if(vt<(105+18*uv('kette'))*(.35+.65*gf)){Rw.x+=tx*a*dt*dt;Rw.y+=ty*a*dt*dt}}
  if(brk&&anyG)for(let i=0;i<2;i++)if(b.gr[i]){const p=b.pts[i];p.px+=(p.x-p.px)*2.5*bf*dt;p.py+=(p.y-p.py)*2.5*bf*dt}
  const ang=Math.atan2(Fw.y-Rw.y,Fw.x-Rw.x),pang=Math.atan2(Fw.py-Rw.py,Fw.px-Rw.px),w=angD(ang,pang)/dt;
- let al=0,pv=null;const ra=10.5+3.5*uv('rahmen');
- if(!anyG&&live){if(wantGas)al=-ra*gf;else if(brk)al=ra*bf}
+ let al=0,pv=null;const ra=6+2*uv('rahmen'),acap=4+.5*uv('rahmen');
+ if(!anyG&&live){if(wantGas)al=-ra*gf;else if(brk)al=ra*bf;else al=-w*1.2}
  else if(live&&anyG){if(gas&&b.gr[0]){al=-WG*gf*Math.max(.35,1+Math.min(0,gs(Rw.x))*1.6);pv=Rw}else if(brk&&b.gr[1]&&!b.gr[0]){al=WB*bf;pv=Fw}else if(brk&&b.gr[0]&&b.gr[1]){al=WB*.5*bf;pv=Fw}}
  if(live&&b.gr[0]&&!b.gr[1]){if(!gas)al+=brk?WB*2*bf+3*(1-bf):3;al-=w*3;pv=Rw}
- if(al&&Math.abs(w+al*dt)<(pv?2:6.2))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
+ if(al&&(Math.abs(w+al*dt)<(pv?2.6:acap)||Math.abs(w+al*dt)<Math.abs(w)))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
  for(let it=0;it<5;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
  b.gr=[collide(Rw,5),collide(Fw,5)];
  for(let it=0;it<2;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
