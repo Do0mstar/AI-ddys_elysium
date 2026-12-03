@@ -148,6 +148,12 @@ kbd{border-color:var(--brass2)}
 #touch button{border-radius:50%;border:.5cqw solid #b8862e;background:radial-gradient(circle at 40% 35%,rgba(120,80,30,.55),rgba(20,12,6,.55));box-shadow:inset 0 0 0 .3cqw rgba(255,230,160,.35)}
 #touch button.on{background:radial-gradient(circle at 40% 35%,rgba(255,220,130,.7),rgba(180,120,40,.6))}
 .tab{text-shadow:none!important;color:var(--ink)}.tab[aria-pressed=true]{color:#2a1a08}
+#touch .crank{pointer-events:auto;touch-action:none;position:relative;width:21cqw;height:21cqw;min-width:100px;min-height:100px;border-radius:50%;border:.6cqw solid #b8862e;background:radial-gradient(circle at 40% 35%,rgba(120,80,30,.5),rgba(20,12,6,.55));box-shadow:inset 0 0 0 .4cqw rgba(255,230,160,.3);display:block}
+#touch .crank i{position:absolute;left:50%;top:50%;width:0;height:0}
+#touch .crank i::before{content:"";position:absolute;left:-.3cqw;top:-.3cqw;width:9cqw;height:.6cqw;min-height:3px;background:#d8a845;transform-origin:.3cqw .3cqw}
+#touch .crank i::after{content:"";position:absolute;left:7.5cqw;top:-2.2cqw;width:4.4cqw;height:4.4cqw;min-width:22px;min-height:22px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a0,#b8862e 60%,#5a3a12)}
+#touch .crank span{position:absolute;left:0;right:0;bottom:-2.6em;text-align:center;color:#f3e6d0;font:400 clamp(7px,1.3cqw,11px) "Press Start 2P",monospace;text-shadow:1px 1px 0 #000}
+#touch .crank.on{box-shadow:inset 0 0 0 .4cqw rgba(255,230,160,.3),0 0 2cqw rgba(242,193,78,.6)}
 </style>
 </head>
 <body>
@@ -484,8 +490,16 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;if(mode==='bike'||mode=
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='bike'||mode==='drone'||mode==='fly'))pause()});
 scr.addEventListener('pointerdown',e=>{if(mode==='story'&&!e.target.closest('button')){storyNext();e.preventDefault()}});
 function setTouch(m){touch.className=m?'on':'';const btn=(k,t)=>`<button data-k="${k}">${t}</button>`;
- touch.innerHTML=m==='bike'?`<div>${btn('left','Bremse')}</div><div>${btn('right','Gas')}</div>`:m==='drone'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${btn('up','Schub')}</div>`:m==='fly'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${R&&R.k=='heli'?btn('up','Steigen'):''}</div>`:'';
- touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))})}
+ touch.innerHTML=m==='bike'?`<div>${btn('left','Bremse')}</div><div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${btn('up','Schub')}</div>`:m==='fly'?`<div>${btn('left','&lt;')}${btn('right','&gt;')}</div><div>${R&&R.k=='heli'?btn('up','Steigen'):''}</div>`:'';
+ touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike')bindCrank()}
+const CR={w:0,thr:0,id:null,a:0,t:0,used:false};
+function bindCrank(){const el=document.getElementById('crank');if(!el)return;CR.w=0;CR.thr=0;CR.id=null;const knob=el.querySelector('i');let rot=0;
+ const ang=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+ el.addEventListener('pointerdown',e=>{CR.id=e.pointerId;el.setPointerCapture(e.pointerId);CR.a=ang(e);CR.t=performance.now();CR.used=true;e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==CR.id)return;const a=ang(e),n=performance.now();let d=a-CR.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;const dt=Math.max(8,n-CR.t)/1000;CR.a=a;CR.t=n;
+  if(d>0){CR.w=Math.min(30,CR.w*.6+(d/dt)*.4);rot+=d}else CR.w*=.8;knob.style.transform=`rotate(${rot}rad)`;e.preventDefault()});
+ const up=e=>{if(e.pointerId===CR.id)CR.id=null};['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,up))}
+function crankTick(dt){const el=document.getElementById('crank');CR.w*=Math.exp(-dt*(CR.id==null?6:2.2));CR.thr=clamp(CR.w/11,0,1);if(el)el.classList.toggle('on',CR.thr>.15)}
 
 /* ---------- UI ---------- */
 let uiAct={};
@@ -725,17 +739,17 @@ function collide(p,r,b){const s=gs(p.x),l=Math.hypot(1,s),nx=s/l,ny=-1/l,d=(gy(p
 function rot(pts,cx,cy,a){const c=Math.cos(a),s=Math.sin(a);for(const p of pts){const dx=p.x-cx,dy=p.y-cy;p.x=cx+dx*c-dy*s;p.y=cy+dx*s+dy*c}}
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
 function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.msg=null}
- const[Rw,Fw,Hd]=b.pts,live=!b.over,wantGas=live&&(K.right||K.up),gas=wantGas&&b.puste>0,brk=live&&(K.left||K.down);
+ crankTick(dt);const kg=K.right||K.up,gf=kg?1:CR.thr;const[Rw,Fw,Hd]=b.pts,live=!b.over,wantGas=live&&gf>.05,gas=wantGas&&b.puste>0,brk=live&&(K.left||K.down);
  for(const p of b.pts){const vx=(p.x-p.px)*.9996,vy=(p.y-p.py)*.9996;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+GRAV*dt*dt}
  const g0=b.gr[0],anyG=b.gr[0]||b.gr[1];
  if(gas&&g0){const s=gs(Rw.x),l=Math.hypot(1,s),tx=1/l,ty=s/l,vt=((Rw.x-Rw.px)*tx+(Rw.y-Rw.py)*ty)/dt;
   let a=480+90*uv('kette');if(onOil(Rw.x))a*=.3+.22*uv('reifen');else a*=1+Math.min(.6,Math.abs(s))*.45*uv('reifen');
-  if(vt<105+18*uv('kette')){Rw.x+=tx*a*dt*dt;Rw.y+=ty*a*dt*dt}}
+  a*=gf;if(vt<(105+18*uv('kette'))*(.35+.65*gf)){Rw.x+=tx*a*dt*dt;Rw.y+=ty*a*dt*dt}}
  if(brk&&anyG)for(let i=0;i<2;i++)if(b.gr[i]){const p=b.pts[i];p.px+=(p.x-p.px)*2.5*dt;p.py+=(p.y-p.py)*2.5*dt}
  const ang=Math.atan2(Fw.y-Rw.y,Fw.x-Rw.x),pang=Math.atan2(Fw.py-Rw.py,Fw.px-Rw.px),w=angD(ang,pang)/dt;
  let al=0,pv=null;const ra=12+4*uv('rahmen');
- if(!anyG&&live){if(wantGas)al=-ra;else if(brk)al=ra}
- else if(live&&anyG){if(gas&&b.gr[0]){al=-WG*Math.max(.35,1+Math.min(0,gs(Rw.x))*1.6);pv=Rw}else if(brk&&b.gr[1]&&!b.gr[0]){al=WB;pv=Fw}else if(brk&&b.gr[0]&&b.gr[1]){al=WB*.5;pv=Fw}}
+ if(!anyG&&live){if(wantGas)al=-ra*gf;else if(brk)al=ra}
+ else if(live&&anyG){if(gas&&b.gr[0]){al=-WG*gf*Math.max(.35,1+Math.min(0,gs(Rw.x))*1.6);pv=Rw}else if(brk&&b.gr[1]&&!b.gr[0]){al=WB;pv=Fw}else if(brk&&b.gr[0]&&b.gr[1]){al=WB*.5;pv=Fw}}
  if(live&&b.gr[0]&&!b.gr[1]){if(!gas)al+=brk?WB*2:3;al-=w*3;pv=Rw}
  if(al&&Math.abs(w+al*dt)<(pv?2.2:7))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
  for(let it=0;it<5;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
@@ -750,8 +764,8 @@ function stepBike(dt){const b=R;b.t+=dt;if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.ms
  b.lastA=na;
  const wh=live&&b.gr[0]&&!b.gr[1],rel=angD(na,Math.atan2(gs(Rw.x),1));b.rel=rel;
  if(wh&&rel<-.15){b.wh=(b.wh||0)+dt}else if(b.wh){if(b.wh>1.5&&live){const bo=Math.min(20,Math.floor(b.wh*1.5*(1+.5*uv('rahmen'))));b.coins+=bo;b.msg={s:'Wheelie '+b.wh.toFixed(1)+' s! +'+bo,t:1.6};snd('flip')}b.wh=0}
- const sp=(Rw.x-Rw.px+Fw.x-Fw.px)/2/dt;b.wa+=sp*dt/5;if(gas)b.crank+=dt*9;
- b.puste=Math.max(0,b.puste-(gas?dt:dt*.12));
+ const sp=(Rw.x-Rw.px+Fw.x-Fw.px)/2/dt;b.wa+=sp*dt/5;if(gas)b.crank+=dt*9*gf;
+ b.puste=Math.max(0,b.puste-(gas?dt*(.3+.7*gf):dt*.12));
  if(live&&b.puste<=0&&Math.abs(sp)<6&&nowG){b.stall+=dt;if(b.stall>1.4){b.over=1.2;b.endMsg='Puste leer!';b.msg={s:'Puste leer!',t:3};snd('no')}}else b.stall=0;
  const cx=(Rw.x+Fw.x)/2,cy=(Rw.y+Fw.y)/2-8;
  const nd=Math.max(0,Math.floor((cx-60)/10));if(nd>b.dist){b.dist=nd;b.progT=b.t}
@@ -825,7 +839,7 @@ function drawBike(){const b=R,T_=b.T,cx=b.cam.x,cy=b.cam.y,yo=clamp(-(cy+20)*.15
  bar(4,4,60,b.puste/b.pm,b.puste<6&&(b.t*4|0)%2?'#e04848':'#3fbfae','Puste');
  TX(b.dist+' m',W/2,4,'#f3e6d0','center');
  coin(W-58,8,b.t);TX(String(b.coins),W-50,4,'#f2c14e');
- if(b.t<6)TX(b.t<3?'Gas: → / D   Bremse: ← / A':'Gas kippt nach hinten: balancieren!',W/2,H-12,'#f3e6d0','center');
+ if(b.t<6)TX(b.t<3?(touch.className=='on'&&matchMedia('(pointer:coarse)').matches?'Rechts im Kreis wischen = treten':'Gas: → / D   Bremse: ← / A'):'Gas kippt nach hinten: balancieren!',W/2,H-12,'#f3e6d0','center');
  if(b.wh>.4)TX('Wheelie '+b.wh.toFixed(1)+' s',W/2,26,'#3fbfae','center');
  if(b.rel<-1.05&&!b.over&&(b.t*6|0)%2)TX('! Zu steil !',W/2,38,'#e04848','center');
  msgDraw()}
