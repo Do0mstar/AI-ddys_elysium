@@ -1,0 +1,18 @@
+{
+  "name": "ai-ddys-elysium",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check:build": "node tools/build.mjs --check",
+    "lint": "node tools/lint.mjs",
+    "test": "node tests/smoke.mjs",
+    "test:bots": "node tests/bots.mjs",
+    "check": "npm run check:build && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "playwright": "^1.40.0"
+  }
+}

@@ -1,0 +1,78 @@
+# AGENTS.md: AI-ddys elysium
+
+Ein 16-Bit-Browserspiel als PWA auf GitHub Pages. Vanilla JS mit Canvas, ohne Framework. Die Texte im Spiel und die Kommunikation mit dem Autor sind auf Deutsch.
+
+## Arbeitsablauf
+
+- **Nur `src/` bearbeiten.** `index.html` wird gebaut und nie von Hand geändert.
+- `node tools/build.mjs` baut `index.html` aus `src/shell.html`, `src/style.css` und `src/js/*.js`. Die Module werden in Dateinamen-Reihenfolge aneinandergehängt.
+- `npm run check` prüft, ob der Build aktuell ist, und führt Lint und Smoke-Test aus.
+- `npm run test:bots` lässt die Balance-Bots für Fahrrad und Gleiter laufen.
+- Im Cloud-Container braucht Playwright `CHROME_PATH=/opt/pw-browsers/chromium`.
+- Screenshots vom Smoke-Test landen in `tests/out/`. Schau sie dir nach jeder sichtbaren Änderung an.
+- Veröffentlichen geht mit `./deploy.sh "Nachricht"`. Das Skript baut, lintet, testet, zählt die Cache-Version in `sw.js` hoch, committet und pusht. GitHub Pages liefert den Repo-Root aus.
+- Das Claude-Artifact (Vorschau) muss danach extra mit `index.html` veröffentlicht werden.
+
+## Architektur
+
+- Alle Module teilen sich einen gemeinsamen Block-Scope: `00-core.js` öffnet `{` und `17-hauptschleife.js` schließt ihn.
+- **Neue Top-Level-Namen müssen eindeutig sein.** Kurze Namen wie `CR`, `BR` und `TR` sind schon vergeben. `npm run lint` meldet doppelte Namen.
+- Der Canvas hat intern 320×180 Pixel und wird hochskaliert.
+- Die Zeichenhelfer aus `00-core.js`:
+  - `P(x,y,w,h,c)` füllt ein Rechteck.
+  - `px` setzt einen einzelnen Pixel.
+  - `L` zeichnet eine Linie.
+  - `D` zeichnet eine gefüllte Scheibe, `O` einen Kreis.
+  - `TX` schreibt Text mit Umriss.
+  - `mk(w,h,fn)` zeichnet auf einen Offscreen-Canvas, `cache` hält solche Bilder.
+  - `hash(n)` liefert einen deterministischen Zufallswert.
+- Die globale Zustandsmaschine `mode` kennt diese Werte: `title`, `editor`, `story`, `hub`, `shop`, `bike`, `drone`, `glide`, `fly` (Rakete), `pause`, `result` und `crate`.
+- `frame()` in `17-hauptschleife.js` simuliert mit festem Zeitschritt und rendert dann je nach `mode`.
+- Die HTML-Oberfläche liegt über dem Canvas:
+  - `setUI(html, cls)` setzt sie.
+  - Buttons tragen `data-a="aktion"`, und Aktionen werden mit `A('aktion', fn)` registriert.
+- Der Spielstand `S` liegt in `localStorage` unter `vom-schrott-zum-mond-v1`. Wichtige Felder:
+  - `lvl`, `xp`, `coins`
+  - `found`: seltene Teile
+  - `u`: Upgrades nach ID
+  - `best`, `bestD`, `bestG`, `bestGd`, `bestR`: Rekorde
+  - `seen`: bereits gesehene Storys
+  - `inv`: Kosmetik-Seeds
+  - `crates`: ungeöffnete Kisten
+  - `av`: Figur, mit `av.wear = {k,h,r}`
+- Neue Felder kommen in `fresh()`, damit alte Spielstände weiter funktionieren.
+
+## Story
+
+- `SCN[i]` in `06-szenen.js` enthält die Story-Einträge, `SCENEDRAW[i]` die Funktion, die die Szene zeichnet.
+- Alle Szenen sind **stumm**: Sie haben `silent:1`, `dur:[...]` pro Einstellung und leere `lines`. Erzählt wird mit nonverbalem Slapstick, ganz ohne Text.
+- Die Reihenfolge der Szenen:
+  - 0: Schrottplanet. Eine Dose fällt auf den Kopf.
+  - 1: Werkstatt mit Tafel.
+  - 2: Erste Drohne. Klebeband, die Katze wird rasiert.
+  - 3: Gleiter. Ein Papierflieger, dann ein Windstoß.
+  - 4: Elysium. Verlassene Stadt, Flyer „TO THE MOON“.
+  - 5: Mond. Freiheitsstatue, Kniefall, Abspann mit tanzender Banane.
+
+## Glossar
+
+Diese Begriffe benutzt der Autor so:
+
+- **Elysium**: die schwebende Steampunk-Stadt, gezeichnet mit `elysium(cx,cy,t,s)`.
+- **„der Mond“ im Hub/Himmel**: der schwache gelbe Schein *hinter* Elysium, der zu `elysium()` gehört. Kein eigener Mond.
+- **Hub**: der Startbildschirm mit Werkstatt-Hütte, Katze, Fahrrad, Gleiter und Startrampe (`sceneHub`).
+- **Werkstatt**: einerseits die Hütte im Hub, andererseits das Upgrade-Menü (`showShop`) mit den Zweigen Fahrrad, Drohne, Gleiter, Allgemein und Rakete.
+- **Spiegel**: der Figuren-Editor (`showEditor`).
+- **Garderobe**: das Kosmetik-Inventar (`showWardrobe`).
+- **Gleiter**: hat den früheren Heli ersetzt. Die IDs `h1` bis `h5` und die Aktion `heli` sind Altlasten und bedeuten Gleiter.
+- **Lieferdienst**: das Drohnen-Minispiel.
+- **Startrampe**: der Raketenturm als Silhouette auf dem Müllberg im Hintergrund des Hubs (`farPad`).
+- **Seltene Teile**: `S.found`. Sie schalten Teile im Spiegel frei.
+- **Kisten**: Drops aus den Minispielen. Sie enthalten prozedurale Kosmetik (`itemGen(seed)`) in vier Seltenheiten: Gewöhnlich, Selten, Episch, Legendär.
+- **Cheats**: über ⚙ im Hub, 5× auf den Titel tippen oder 5× auf die Katze tippen.
+
+## Zusammenarbeit
+
+- Bei Story- und Design-Ideen will der Autor erst Vorschläge mit Varianten sehen, bevor gebaut wird.
+- Bei mehrdeutigen Bildbeschreibungen lieber kurz nachfragen oder nachsehen, was gemeint ist, statt etwas Neues zu zeichnen.
+- Das Spiel ist öffentlich. Echte Namen kommen nicht in die Credits, dort steht „AI-ddy“.
