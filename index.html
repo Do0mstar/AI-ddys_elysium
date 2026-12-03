@@ -317,7 +317,7 @@ function elySprite(){if(cache.ely)return cache.ely;ELW.length=0;return cache.ely
 function gear(x,y,r,n,a,c,hc){const tr=r+Math.max(1,r*.28);for(let i=0;i<n;i++){const q=a+i/n*TAU;const ex=x+Math.cos(q)*tr,ey=y+Math.sin(q)*tr;const sz=Math.max(1,Math.round(r*.3));P(ex-sz/2,ey-sz/2,sz,sz,c)}D(x,y,r,c);if(r>2.5){D(x,y,r*.55,hc||shade(c));for(let i=0;i<4;i++){const q=a+i*Math.PI/2;L(x,y,x+Math.cos(q)*r*.8,y+Math.sin(q)*r*.8,c)}}D(x,y,Math.max(.6,r*.2),c)}
 function steam(x,y,t,s=1,n=5,seed=0){for(let i=0;i<n;i++){const p=((t*.5+i/n+seed*.37)%1);g.globalAlpha=(1-p)*.55;D(x+Math.sin(p*5+i+seed)*3*s+p*6*s,y-p*22*s,(1.5+p*4)*s,'#e8e0d8')}g.globalAlpha=1}
 function elysium(cx,cy,t,s=1){cy+=6*s;
- g.globalAlpha=.12;D(cx,cy-8*s,38*s,'#ffd27a');g.globalAlpha=1;
+ g.globalAlpha=.12;D(cx+9*s,cy-18*s,38*s,'#ffd27a');g.globalAlpha=1;
  const im=elySprite(),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  g.drawImage(im,Math.round(cx-36*s),Math.round(cy-46*s),Math.round(72*s),Math.round(84*s));g.imageSmoothingEnabled=sm;
  const ps=Math.max(1,Math.round(s));
@@ -670,7 +670,7 @@ function farPad(t){const m='#5f4038',md='#523530',st='#24161a',rim='#f0a868',rx=
  if((t*2|0)%3==0){g.globalAlpha=.3;D(rx-4+(t*6%5),top+1,2,'#d8c8c0');g.globalAlpha=1}
  // leichter Dunst (nur vor dem Berg)
  for(let i=0;i<3;i++){g.globalAlpha=.1+i*.03;const ox=(t*3+i*40)%60;P(rx-60+ox-i*10,top+10+i*4,90,3,'#d8a890');g.globalAlpha=1}}
-function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);{const mx=152,my=16;g.globalAlpha=.18;D(mx,my,11,'#fff0d0');g.globalAlpha=1;D(mx,my,7,'#f4ead0');D(mx+2,my-1,6,'#e8dcc0');D(mx-2,my-2,1.5,'#d0c4a8');D(mx+2,my+3,1.2,'#d0c4a8');px(mx-3,my+2,'#d0c4a8');px(mx+3,my-3,'#d8ccb0')}elysium(94,40,t);
+function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(94,40,t);
  g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);if(uv('ely'))farPad(t);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
  P(4,106,64,46,'#5a4a42');for(let x=4;x<68;x+=11)P(x,106,1,46,'#4a3a34');P(0,100,72,7,'#7a3a2a');P(0,100,72,2,'#9a4a3a');P(28,126,16,26,'#2a1f19');P(9,114,12,9,(t*1.2|0)%5?'#ffd27a':'#c8a05a');
  P(0,86,76,12,'#e8e0c8');TX('WERKSTATT',38,88,'#7a3a2a','center',8);
