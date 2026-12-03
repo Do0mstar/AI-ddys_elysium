@@ -670,7 +670,7 @@ function farPad(t){const m='#5f4038',md='#523530',st='#24161a',rim='#f0a868',rx=
  if((t*2|0)%3==0){g.globalAlpha=.3;D(rx-4+(t*6%5),top+1,2,'#d8c8c0');g.globalAlpha=1}
  // leichter Dunst (nur vor dem Berg)
  for(let i=0;i<3;i++){g.globalAlpha=.1+i*.03;const ox=(t*3+i*40)%60;P(rx-60+ox-i*10,top+10+i*4,90,3,'#d8a890');g.globalAlpha=1}}
-function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(104,40,t);
+function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(94,40,t);
  g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);if(uv('ely'))farPad(t);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
  P(4,106,64,46,'#5a4a42');for(let x=4;x<68;x+=11)P(x,106,1,46,'#4a3a34');P(0,100,72,7,'#7a3a2a');P(0,100,72,2,'#9a4a3a');P(28,126,16,26,'#2a1f19');P(9,114,12,9,(t*1.2|0)%5?'#ffd27a':'#c8a05a');
  P(0,86,76,12,'#e8e0c8');TX('WERKSTATT',38,88,'#7a3a2a','center',8);
