@@ -565,6 +565,19 @@ function statue(x,y,s,a,t){g.save();g.translate(Math.round(x),Math.round(y));g.r
  P(-16,10,32,14,o);P(-15,11,30,13,c);for(let k=-12;k<14;k+=4)P(k,12,1,12,d);P(-16,10,32,1,l);
  g.restore()}
 function moonGround(y,off){P(0,y,W,H-y,'#a8a8b4');for(let i=0;i<14;i++){const x=((hash(i)*W*1.5-off)%(W*1.5)+W*1.5)%(W*1.5)-40,w=10+hash(i+3)*24;P(x,y+6+hash(i*2)*(H-y-10),w,3,'#8a8a96');P(x+2,y+5+hash(i*2)*(H-y-10),w-4,1,'#c8c8d0')}P(0,y,W,2,'#c8c8d4')}
+function banana(x,y,t){const b=Math.floor(t*6)%4,sw=[0,1,0,-1][b],hop=b%2?-2:0,o='#3a2a08',c='#f2d24a',d='#c8a020',l='#fff3a0';
+ g.save();g.translate(x,y+hop);
+ // Beine
+ const lg=b%2;P(-4,10,2,6+lg,o);P(2,10,2,7-lg,o);P(-5,15+lg,3,2,o);P(2,16-lg,3,2,o);
+ // Arme winken
+ const ar=b<2?-1:1;L(-5,0,-10,-5*ar-2,o);L(5,0,10,5*ar-2,o);P(-11,-5*ar-3,2,2,o);P(9,5*ar-3,2,2,o);
+ // Koerper (gebogen)
+ for(let i=-11;i<=11;i++){const cx=Math.round(Math.cos(i/14)*3-2-sw*i/5),w=Math.round(4*Math.sqrt(1-(i/12)*(i/12)))+1;P(cx-w-1,i,w*2+2,1,o);P(cx-w,i,w*2,1,c);P(cx-w,i,1,1,d);if(i<4)P(cx+w-2,i,1,1,l)}
+ P(-1+sw*2,-14,2,3,'#6a4a10');P(-2,13,3,1,'#5a3a10');
+ // Gesicht
+ P(-3,-4,1,2,o);P(1,-4,1,2,o);P(-3,0,5,1,o);P(-3,-1,1,1,o);P(1,-1,1,1,o);
+ g.restore();
+ {const ny=y-16-(t*8%8),nx=x+14+(b<2?0:2);P(nx,ny,1,6,'#f3e6d0');P(nx-2,ny+5,3,2,'#f3e6d0');P(nx+1,ny,2,1,'#f3e6d0');P(nx+2,ny+1,1,1,'#f3e6d0')}}
 function sceneMoonEnd(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.skin]||SKIN[0];
  if(l<3){P(0,0,W,H,'#05061a');stars(90,t,140);D(268,40,14,'#6b4630');D(263,36,4,'#5a3a28');g.globalAlpha=.3;O(268,40,16,'#c8946a');g.globalAlpha=1}
  if(l==0){moonGround(140,0);const f=clamp(lt/2.2,0,1),ry=20+f*94;rocket(120,ry,t,f<1);
@@ -582,7 +595,7 @@ function sceneMoonEnd(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.skin]|
  P(0,0,W,H,'#05061a');stars(60,t,180);
  const C=['AI-ddys elysium','','Hauptrolle',a.name||'Funke','','Idee & Story','AI-ddy','','Pixel & Code','Claude','','Schlafende Katze','die Katze','','Shiba','sehr Hund, much wow','','Freiheitsstatue','war schon da','','Danke fürs Spielen!'];
  const sc=lt*16;for(let i=0;i<C.length;i++){const y=H+10+i*14-sc;if(y<-10||y>H+10)continue;const head=i==0||C[i+1]===undefined||['Hauptrolle','Idee & Story','Pixel & Code','Schlafende Katze','Shiba','Freiheitsstatue'].includes(C[i]);TX(C[i],W/2,y,i==0||i==C.length-1?'#f2c14e':head?'#c8a050':'#f3e6d0','center',i==0?16:8)}
- sleepCat(40,170,t);g.save();g.translate(286,152);g.scale(.8,.8);shiba(0,0,1);g.restore()}
+ sleepCat(40,170,t);g.save();g.translate(286,152);g.scale(.8,.8);shiba(0,0,1);g.restore();banana(26,44,t)}
 function sceneMoon(t){P(0,0,W,H,'#05061a');stars(90,t,140);D(250,66,16,'#6b4630');D(245,62,5,'#5a3a28');g.globalAlpha=.3;O(250,66,18,'#c8946a');g.globalAlpha=1;
  P(0,140,W,40,'#a8a8b4');for(let i=0;i<9;i++){const x=hash(i)*W,w=10+hash(i+3)*20;P(x,146+hash(i*2)*24,w,3,'#8a8a96');P(x+2,145+hash(i*2)*24,w-4,1,'#c8c8d0')}
  rocket(110,114,t,false);P(104,138,3,3,'#5a5f70');P(114,138,3,3,'#5a5f70');
