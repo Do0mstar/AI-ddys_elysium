@@ -653,20 +653,23 @@ function sleepCat(x,y,t){const wt=T-catWob,aw=wt<1.2,am=aw?.22*Math.exp(-wt*3):0
  px(x+11,hy+3,'#e07a8a');
  g.restore();
  if(aw){TX('?',x+18,hy-12,'#f3e6d0','left',8)}else for(let i=0;i<3;i++){const p=((t*.45+i/3)%1);g.globalAlpha=p<.15?p/.15:1-(p-.15)/.85;{const zx=Math.round(x+15+p*6+Math.sin(p*6)*2),zy=Math.round(hy-8-p*16),k=p>.5?5:4;P(zx,zy,k,1,'#f3e6d0');for(let j=1;j<k-1;j++)px(zx+k-1-j,zy+j,'#f3e6d0');P(zx,zy+k-1,k,1,'#f3e6d0')}}g.globalAlpha=1}
-function farPad(t){const m='#5f4038',md='#523530',st='#3a2a2a',rx=134,top=94;
+function farPad(t){const m='#5f4038',md='#523530',st='#24161a',rim='#f0a868',rx=134,top=94;
  // Muellberg
  for(let i=-30;i<=30;i++){const h=Math.round(22*(1-Math.pow(Math.abs(i)/30,1.6))+hash(i*3.1)*3);P(rx+i,top+22-h+6,1,h+20,m)}
  for(let i=0;i<9;i++){const x=rx-24+hash(i+40)*48,y=top+10+hash(i+50)*14;P(x,y,2+hash(i)*4|0,1,md)}P(rx-8,top+4,16,2,md);
- // Startturm
- P(rx-6,top-22,1,26,st);P(rx+5,top-22,1,26,st);for(let y=top-20;y<top+3;y+=5)L(rx-6,y,rx+5,y+5,st);P(rx-7,top-23,14,1,st);P(rx+5,top-14,4,1,st);
- // Mini-Rakete
- const ry=top-17;P(rx-1,ry,2,1,'#b07848');P(rx-2,ry+1,4,2,'#b07848');P(rx-2,ry+3,4,9,'#e0c078');P(rx+1,ry+3,1,9,'#a8783c');px(rx-1,ry+5,'#3fbfae');P(rx-3,ry+9,1,3,'#a86a40');P(rx+2,ry+9,1,3,'#a86a40');
+ // Silhouette: Startturm (2px Streben)
+ P(rx-14,top-24,2,28,st);P(rx-8,top-24,2,28,st);for(let y=top-21;y<top+2;y+=6)L(rx-13,y,rx-8,y+5,st);P(rx-15,top-26,9,2,st);P(rx-8,top-14,6,2,st);P(rx-8,top-6,6,2,st);P(rx-16,top+2,26,3,st);
+ // Rakete als Silhouette
+ const ry=top-25;P(rx-1,ry,2,3,st);P(rx-2,ry+3,4,3,st);P(rx-3,ry+6,6,15,st);P(rx-4,ry+16,8,4,st);P(rx-5,ry+18,10,3,st);px(rx-1,ry-1,st);
  // seitliche Startschraege
- L(rx+10,top+4,rx+28,top-14,st);L(rx+10,top+5,rx+28,top-13,'#4a3434');for(let k=0;k<3;k++){const x=rx+13+k*6;L(x,top+2-k*6,x,top+6,st)}P(rx+26,top-16,4,2,st);
- // Blinklicht + Dampf
- if((t*1.5|0)%2)px(rx-1,top-24,'#ff5a3a');if((t*2|0)%3==0){g.globalAlpha=.3;D(rx-4+(t*6%5),top+1,2,'#d8c8c0');g.globalAlpha=1}
- // leichter Dunst
- for(let i=0;i<3;i++){g.globalAlpha=.12+i*.03;const ox=(t*3+i*40)%60;P(rx-60+ox-i*10,top+6+i*4,90,3,'#d8a890');g.globalAlpha=1}}
+ for(let d=0;d<3;d++)L(rx+10,top+4-d,rx+32,top-18-d,st);for(let k=0;k<4;k++){const x=rx+13+k*6;P(x,top+1-k*6,2,6+k*6,st)}P(rx+30,top-21,5,3,st);
+ // Streiflicht von rechts (Sonne)
+ P(rx-7,top-23,1,26,rim);P(rx+3,ry+7,1,11,rim);px(rx+2,ry+4,rim);px(rx+1,ry+2,rim);for(let d=0;d<22;d+=2)px(rx+11+d,top+2-d-1,rim);
+ // Bullauge glimmt, Blinklicht, Dampf
+ px(rx,ry+10,'#ffd27a');px(rx-1,ry+10,'#c89a50');if((t*1.5|0)%2){px(rx,top-27,'#ff5a3a');g.globalAlpha=.35;D(rx,top-27,2.5,'#ff5a3a');g.globalAlpha=1}
+ if((t*2|0)%3==0){g.globalAlpha=.3;D(rx-4+(t*6%5),top+1,2,'#d8c8c0');g.globalAlpha=1}
+ // leichter Dunst (nur vor dem Berg)
+ for(let i=0;i<3;i++){g.globalAlpha=.1+i*.03;const ox=(t*3+i*40)%60;P(rx-60+ox-i*10,top+10+i*4,90,3,'#d8a890');g.globalAlpha=1}}
 function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(104,40,t);
  g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);if(uv('ely'))farPad(t);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
  P(4,106,64,46,'#5a4a42');for(let x=4;x<68;x+=11)P(x,106,1,46,'#4a3a34');P(0,100,72,7,'#7a3a2a');P(0,100,72,2,'#9a4a3a');P(28,126,16,26,'#2a1f19');P(9,114,12,9,(t*1.2|0)%5?'#ffd27a':'#c8a05a');
