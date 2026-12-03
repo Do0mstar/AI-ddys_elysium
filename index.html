@@ -284,7 +284,7 @@ function bolt(x,y,t){const c=(t*6|0)%2?'#9ff':'#3fbfae';P(x-2,y-2,5,5,'#cfd3da')
 
 /* ---------- Szenen ---------- */
 const SCN=[
- {name:'Der Schrottplanet',lines:['Der Schrottplanet. Hier landet alles, was die da oben nicht mehr brauchen.','Und da oben schwebt Elysium. Jede Nacht leuchten ihre Lichter durch den Smog.','{n} hat einen Plan: „Ich bau mir einen Helikopter. Und dann flieg ich da hoch.“']},
+ {name:'Der Schrottplanet',lines:['Ein ganz normaler Tag auf dem Schrottplaneten. {n} sortiert in Ruhe Schrauben ...','BONK! „Aua! Was zum ...?“ Eine alte Limodose, mitten auf den Kopf.','{n} dreht sich um und schaut nach oben. Da schwebt sie, wie jeden Tag: Elysium.','Die da oben werfen ihren Müll einfach auf uns runter. Seit Jahren.','{n} ballt die Faust und reckt sie Elysium entgegen. „Ich komme da hoch. Und dann gibt es Ärger!“','Der Plan steht: ein Helikopter. Gebaut aus genau dem Schrott, den sie uns runterwerfen.']},
  {name:'Die Werkstatt',lines:['Für einen Helikopter braucht man Teile. Und für Teile braucht man Münzen.','Zum Glück steht da noch das alte Schrottrad. Es quietscht, aber es fährt.','Erster Job: Lieferfahrten über die Schrotthügel. Halte das Gleichgewicht!']},
  {name:'Die erste Drohne',lines:['Ein Haufen Kabel, vier Propeller und sehr viel Klebeband ...','Sie fliegt! Und sie kann sogar Pakete tragen.','Neuer Job: Lieferdienst. Bring die Pakete heil ans Ziel, dann gibt es richtig Geld.']},
  {name:'Der Helikopter',lines:['Rahmen, Rotoren, Cockpit und dieser riesige Motor. {n} tritt einen Schritt zurück.','Der Rotor dreht sich zum ersten Mal. Hoch über dem Smog wartet Elysium.','Zeit zu starten! Den Flug findest du jetzt im Menü.']},
@@ -334,7 +334,44 @@ function sceneMoon(t){P(0,0,W,H,'#05061a');stars(90,t,140);D(250,66,16,'#6b4630'
  const a=Object.assign({},S.av,{hair:6});avatar(150,140,a,t);
  L(178,140,178,112,'#cfd3da');const w=Math.round(Math.sin(t*2));P(179,112+w,22,12,'#e57a33');P(183,115+w,6,6,'#f2c14e');
  if((t*1.5|0)%3==0)px(40,120,'#ff6ab0');}
-const SCENEDRAW=[sceneNight,sceneWorkshop,sceneDrone,sceneHeli,sceneElysium,sceneMoon];
+function canS(x,y){x=Math.round(x);y=Math.round(y);P(x-2,y-3,5,7,'#c8ccd4');P(x-2,y-1,5,3,'#e04848');P(x-2,y-3,5,1,'#8a8f98');px(x-1,y,'#fff')}
+function avatarBack(x,y,a,t){const sk=SKIN[a.skin]||SKIN[0],hc=HAIRC[a.hc]||HAIRC[0],tc=CLOTH[a.tc],lc=CLOTH[a.lc];
+ P(x-3,y-8,3,8,lc);P(x+1,y-8,3,8,lc);P(x-3,y-1,3,1,'#1b1208');P(x+1,y-1,3,1,'#1b1208');
+ P(x-4,y-17,8,9,a.top==1?tc:tc);if(a.top==1){P(x-4,y-17,8,3,'#e8e8ef');P(x-3,y-17,1,3,tc);P(x+2,y-17,1,3,tc)}
+ P(x-5,y-16,1,6,a.top==2?sk:tc);P(x+4,y-16,1,6,a.top==4?'#c87a3a':a.top==2?sk:tc);
+ if(a.acc==2)P(x-3,y-16,6,7,CLOTH[a.ac]);
+ P(x-3,y-24,7,7,sk);P(x-4,y-22,1,3,sk);P(x+4,y-22,1,3,sk);
+ if(a.hair==6)P(x-4,y-26,9,9,'#5a5f70');else if(a.hair==3)px(x,y-23,'#fff');else if(a.hair==4){P(x-1,y-28,3,4,hc);P(x-3,y-24,7,2,hc)}else{P(x-3,y-25,7,6,hc);if(a.hair==1||a.hair==5)P(x-3,y-19,7,3,hc)}
+ if(a.acc==1)P(x-4,y-18,8,2,CLOTH[a.ac]);if(a.acc==3){L(x,y-25,x+1,y-30,'#8a8f98');px(x+1,y-31,'#ff5a5a')}}
+function fist(a,t,lt){const sk=SKIN[a.skin]||SKIN[0],tc=CLOTH[a.tc],sd=shade(sk),ol='#1b1208';
+ P(-7,0,14,14,ol);P(-6,0,12,14,a.top==2?sk:tc);P(-6,0,12,2,shade(tc));
+ P(-5,-4,10,5,ol);P(-4,-4,8,5,sk);
+ P(-7,-16,14,13,ol);P(-6,-15,12,11,sk);P(-6,-15,12,2,'#ffe0c8');
+ for(const x of[-3,0,3])P(x,-15,1,6,sd);P(-6,-9,12,1,sd);
+ P(-9,-11,4,7,ol);P(-8,-10,3,5,sk);P(-8,-10,3,1,'#ffe0c8');
+ if(a.top==4){P(-6,0,12,14,'#c87a3a');px(-3,5,'#ffd27a');px(3,9,'#7a4a22')}}
+function sceneIntro(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av;
+ if(l<=1){sceneDusk(t);elysium(262,36,t,.8);
+  let sx=0,sy=0;const hit=1.9;if(l==0&&lt>hit&&lt<hit+.25){sx=rnd(-2,2);sy=rnd(-2,2)}g.save();g.translate(Math.round(sx),Math.round(sy));
+  for(let i=0;i<6;i++)P(170+i*6,147-(i%3)*2,5,3,'#8a8f98');O(196,145,4,'#2a2a38');
+  avatar(150,150,a,t);
+  if(l==0&&lt>.6&&lt<hit){const f=(lt-.6)/(hit-.6),x=200-f*49,y=-20+f*f*(150-26+20);canS(x,y);if(f>.5)px(x+3,y-5,'#fff')}
+  if(l==0&&lt>=hit||l==1){const k=l==0?lt-hit:9;if(k<.7)TX('BONK!',150,96-k*10,'#f2c14e','center',k<.2?16:12);
+   const cx=l==0?150+Math.min(k,.8)*40:182,cy=l==0?124+Math.sin(Math.min(k,.8)*4)*-18*(1-Math.min(k,.8))+Math.min(k,.8)*22:146;canS(cx,cy);
+   for(let i=0;i<3;i++){const q=t*5+i*TAU/3;px(151+Math.cos(q)*6,123+Math.sin(q)*2,'#f2c14e')}}
+  if(l==1){P(146,124,3,2,SKIN[a.skin]||SKIN[0]);TX('?!',160,104,'#f3e6d0','left',8)}
+  g.restore();return}
+ if(l<=3){g.drawImage(grad(['#1a1430','#3a2a4a','#7a4a4a','#c8784a','#e8a060'],180),0,0);stars(30,t,60);
+  const rise=Math.min(1,lt/1.5),ey=70-rise*20;elysium(160,ey,t,1.8);
+  if(l==3)for(let i=0;i<6;i++){const p=(t*.4+i/6)%1;P(130+hash(i)*60+Math.sin(p*6+i)*4,ey+22+p*120,2,2,i%2?'#8a8f98':'#c87a3a')}
+  g.drawImage(hills('#3a2228','#2a1a20',4,60),0,124);P(0,170,W,10,'#1a1014');
+  g.save();g.translate(160,180);g.scale(2,2);avatarBack(0,0,a,t);g.restore();return}
+ P(0,0,W,H,'#0a0b1c');stars(80,t,180);D(214,74,66,'#e8e4d4');D(190,52,12,'#d0ccbc');D(240,96,16,'#d0ccbc');D(226,38,7,'#d0ccbc');D(180,104,8,'#d0ccbc');
+ g.globalAlpha=.9;elysium(214,96,t,1.6);g.globalAlpha=1;
+ const up=Math.max(0,1-lt/.8),sh=l==4&&lt>.8?Math.round(Math.sin(t*40)):0;
+ g.save();g.translate(96+sh,166+up*90);g.scale(5,5);fist(a,t,lt);g.restore();
+ if(l==4&&lt>.9){g.globalAlpha=.5;for(let i=0;i<5;i++){const q=i/5*Math.PI+.2;L(96+Math.cos(q)*48,96-Math.sin(q)*44,96+Math.cos(q)*58,96-Math.sin(q)*54,'#fff3b0')}g.globalAlpha=1}}
+const SCENEDRAW=[sceneIntro,sceneWorkshop,sceneDrone,sceneHeli,sceneElysium,sceneMoon];
 function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],150),0,0);elysium(104,40,t);
  g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,82);g.drawImage(hills('#7a5236','#694430',6,46),0,114);junkGround(152,0,'#7a5030','#4a3020');
  P(4,106,64,46,'#5a4a42');for(let x=4;x<68;x+=11)P(x,106,1,46,'#4a3a34');P(0,100,72,7,'#7a3a2a');P(0,100,72,2,'#9a4a3a');P(28,126,16,26,'#2a1f19');P(9,114,12,9,(t*1.2|0)%5?'#ffd27a':'#c8a05a');
@@ -405,9 +442,9 @@ A('edok',()=>{edSel=null;if(!S.started){S.started=true;save();playStories([0,1],
 /* Story */
 let ST=null,sceneT=0;
 function playStories(list,done){if(!list.length)return done();showStory(list[0],()=>playStories(list.slice(1),done))}
-function showStory(i,after){mode='story';setTouch('');sceneT=0;ST={i,l:0,n:0,after};setUI(`<div class="panel story" role="button" aria-label="Weiter"><span class="gold">${esc(SCN[i].name)}</span><p id="stx"></p><span class="more">weiter &gt;</span></div>`,'bottom')}
+function showStory(i,after){mode='story';setTouch('');sceneT=0;ST={i,l:0,n:0,lt:0,after};setUI(`<div class="panel story" role="button" aria-label="Weiter"><span class="gold">${esc(SCN[i].name)}</span><p id="stx"></p><span class="more">weiter &gt;</span></div>`,'bottom')}
 function storyLine(){return SCN[ST.i].lines[ST.l].replace('{n}',S.av.name)}
-function storyNext(){if(!ST)return;const s=storyLine();if(ST.n<s.length){ST.n=s.length;return}ST.l++;ST.n=0;snd('click');if(ST.l>=SCN[ST.i].lines.length){if(!S.seen.includes(ST.i))S.seen.push(ST.i);save();const f=ST.after;ST=null;f()}}
+function storyNext(){if(!ST)return;const s=storyLine();if(ST.n<s.length){ST.n=s.length;return}ST.l++;ST.n=0;ST.lt=0;snd('click');if(ST.l>=SCN[ST.i].lines.length){if(!S.seen.includes(ST.i))S.seen.push(ST.i);save();const f=ST.after;ST=null;f()}}
 
 /* Hub */
 function showHub(){mode='hub';setTouch('');R=null;const n=need(S.lvl),hp=['h1','h2','h3','h4','h5'].filter(uv).length;
@@ -815,7 +852,7 @@ A('again',()=>{if(!R)return;if(R.k=='bike')startBike(R.tr);else if(R.k=='drone')
 const DT=1/120;let last=0,T=0,acc=0;
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;sceneT+=dt;g=ctx;
  if(mode==='bike'||mode==='drone'||mode==='fly'){acc+=dt;let n=0;while(acc>=DT&&n++<8){(mode==='bike'?stepBike:mode==='drone'?stepDrone:stepFly)(DT);acc-=DT;if(mode!=='bike'&&mode!=='drone'&&mode!=='fly')break}}else acc=0;
- if(mode==='story'&&ST){ST.n+=dt*40;const el=document.getElementById('stx');if(el)el.textContent=storyLine().slice(0,Math.floor(ST.n))}
+ if(mode==='story'&&ST){ST.n+=dt*40;ST.lt+=dt;const el=document.getElementById('stx');if(el)el.textContent=storyLine().slice(0,Math.floor(ST.n))}
  if(R&&(mode==='bike'||mode==='pause'||mode==='result'||mode==='drone'||mode==='fly'))(R.k=='bike'?drawBike:R.k=='drone'?drawDroneRun:drawFly)();
  else if(mode==='story'&&ST){P(0,0,W,H,'#1a1410');g.save();g.translate(0,-30);SCENEDRAW[ST.i](T);g.restore()}
  else if(mode==='title'){sceneNight(T);TX("AI-DDYS",14,18,'#f2c14e','left',16);TX("ELYSIUM",14,38,'#f2c14e','left',16)}
