@@ -348,7 +348,7 @@ function sceneWorkshop(t,noAv){P(0,0,W,H,'#3a2a22');for(let x=0;x<W;x+=32){P(x,0
  bikeFrame({x:232,y:145},{x:252,y:145},0);
  if(!noAv)avatar(140,150,S.av,t);
 }
-function sceneDusk(t,parts){g.drawImage(grad(['#2a1a30','#5a2f3a','#a0503a','#e08a4a','#f0b070'],150),0,0);elysium(240,40,t);
+function sceneDusk(t,parts){g.drawImage(grad(['#2a1a30','#5a2f3a','#a0503a','#e08a4a','#f0b070'],150),0,0);elysium(240,50,t);
  g.drawImage(hills('#5a3a30','#4a2f28',2,70),0,82);g.drawImage(hills('#6b4630','#5a3a28',5,50),0,112);junkGround(150,0,'#7a5030','#4a3020');}
 function sceneDrone(t){sceneDusk(t);avatar(120,150,S.av,t);P(123,138,3,3,'#4a4a58');px(124,137,'#e04848');
  const x=180+Math.sin(t*1.7)*6,y=88+Math.sin(t*3.1)*5;drone(x,y,Math.sin(t*1.7)*.6,t);
@@ -388,7 +388,7 @@ function fist(a,t,lt){const sk=SKIN[a.skin]||SKIN[0],tc=CLOTH[a.tc],sd=shade(sk)
  P(-9,-11,4,7,ol);P(-8,-10,3,5,sk);P(-8,-10,3,1,'#ffe0c8');
  if(a.top==4){P(-6,0,12,14,'#c87a3a');px(-3,5,'#ffd27a');px(3,9,'#7a4a22')}}
 function sceneIntro(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av;
- if(l<=1){sceneDusk(t);elysium(262,36,t,.8);
+ if(l<=1){sceneDusk(t);
   let sx=0,sy=0;const hit=1.9;if(l==0&&lt>hit&&lt<hit+.25){sx=rnd(-2,2);sy=rnd(-2,2)}g.save();g.translate(Math.round(sx),Math.round(sy));
   for(let i=0;i<6;i++)P(170+i*6,147-(i%3)*2,5,3,'#8a8f98');O(196,145,4,'#2a2a38');
   avatar(150,150,a,t);
@@ -399,7 +399,7 @@ function sceneIntro(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av;
   if(l==1){P(146,124,3,2,SKIN[a.skin]||SKIN[0]);TX('?!',160,104,'#f3e6d0','left',8)}
   g.restore();return}
  if(l<=3){g.drawImage(grad(['#1a1430','#3a2a4a','#7a4a4a','#c8784a','#e8a060'],180),0,0);stars(30,t,60);
-  const rise=Math.min(1,lt/1.5),ey=92-rise*14;elysium(160,ey,t,1.8);
+  const rise=l==3?1:Math.min(1,lt/1.5),ey=84-rise*12;elysium(160,ey,t,1.4);
   if(l==3)for(let i=0;i<6;i++){const p=(t*.4+i/6)%1;P(130+hash(i)*60+Math.sin(p*6+i)*4,ey+22+p*120,2,2,i%2?'#8a8f98':'#c87a3a')}
   g.drawImage(hills('#3a2228','#2a1a20',4,60),0,124);P(0,170,W,10,'#1a1014');
   g.save();g.translate(160,180);g.scale(2,2);avatarBack(0,0,a,t);g.restore();return}
