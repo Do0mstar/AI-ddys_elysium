@@ -31,6 +31,9 @@ function collide(p,r,b){const s=gs(p.x),l=Math.hypot(1,s),nx=s/l,ny=-1/l,d=(gy(p
  if(vn<0)vn=-vn*(.22-.08*uv('feder'));vt*=onOil(p.x)?.9995:.9985;vx=tx*vt+nx*vn;vy=ty*vt+ny*vn;p.px=p.x-vx;p.py=p.y-vy;return true}
 function rot(pts,cx,cy,a){const c=Math.cos(a),s=Math.sin(a);for(const p of pts){const dx=p.x-cx,dy=p.y-cy;p.x=cx+dx*c-dy*s;p.y=cy+dx*s+dy*c}}
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
+// Kleine Klingel am Lenker, dreht sich mit dem Rahmen
+function bikeBell(f,it,t,ring){const p=f.pt(4,12),c=it?it.c1:'#9aa0aa',w=ring?Math.sin(t*40)*.35:0;g.save();g.translate(Math.round(p[0]),Math.round(p[1]));g.rotate(Math.atan2(f.uy,f.ux)+w);
+ P(-2,-3,4,1,'#1b1208');P(-2,-2,4,2,c);px(-1,-2,'#ffffffa0');P(-3,0,6,1,'#1b1208');px(0,-4,'#5a5f70');g.restore()}
 function stepBike(dt){const b=R;b.t+=dt;{const bl=uv('klingel')&&(K.bell||K.KeyB||K.KeyE);if(bl&&!b.bellP){const it=wearIt(S.av,'b');bellSnd(it?it.snd:'ring');b.bellT=.7;b.bellW=it?BELLK[it.snd]:'Kling'}b.bellP=bl;if(b.bellT>0)b.bellT-=dt}if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.msg=null}
  crankTick(dt);const kg=K.right||K.up,gf=kg?1:CR.thr;const[Rw,Fw,Hd]=b.pts,live=!b.over,wantGas=live&&gf>.05,gas=wantGas&&b.puste>0,kb=K.left||K.down,bf=kb?1:BRK.v,brk=live&&bf>.05;
  for(const p of b.pts){const vx=(p.x-p.px)*.9996,vy=(p.y-p.py)*.9996;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+GRAV*dt*dt}
@@ -128,7 +131,7 @@ function drawBike0(){const b=R,T_=b.T,cx=b.cam.x,cy=b.cam.y,yo=clamp(-(cy+20)*.1
  const bm=S.best[b.tr];if(bm>0){const x=60+bm*10-cx,y=gy(60+bm*10)-cy;if(x>-20&&x<W+20){P(x,y-28,1,28,'#f3e6d0');P(x+1,y-28,10,6,'#e04848');TX('Rekord',x,y-40,'#f3e6d0','center',8)}}
  for(const c of b.cs)if(!c.got&&(c.dy!=null||!inGap(c.x)))coin(c.x-cx,(c.dy!=null?gyB(c.x)+c.dy:gy(c.x)-13)-cy,b.t);
  for(const c of b.bars)if(!c.got){const x=c.x-cx,y=gy(c.x)-13-cy+Math.sin(b.t*4)*1.5;P(x-2,y-5,5,10,'#3fbfae');P(x-2,y-2,5,3,'#e8e8ef');px(x-1,y-4,'#9ff')}
- const[Rw,Fw]=b.pts;const rs=(p)=>({x:p.x-cx,y:p.y-cy});const f=bikeFrame(rs(Rw),rs(Fw),b.wa);rider(f,S.av,b.crank,b.t);if(uv('klingel')){const hb=f.Hb,it=wearIt(S.av,'b');bellDraw(hb[0]+1,hb[1]-1,it,b.t,b.bellT>0?1:0);if(b.bellT>0)TX(b.bellW+'!',hb[0]+4,hb[1]-18-(.7-b.bellT)*10,'#f2c14e','center')}
+ const[Rw,Fw]=b.pts;const rs=(p)=>({x:p.x-cx,y:p.y-cy});const f=bikeFrame(rs(Rw),rs(Fw),b.wa);rider(f,S.av,b.crank,b.t);if(uv('klingel')){const hb=f.Hb,it=wearIt(S.av,'b');bikeBell(f,it,b.t,b.bellT>0);if(b.bellT>0)TX(b.bellW+'!',hb[0]+4,hb[1]-18-(.7-b.bellT)*10,'#f2c14e','center')}
  drawParts(cx,cy);
  bar(4,4,60,b.puste/b.pm,b.puste<6&&(b.t*4|0)%2?'#e04848':'#3fbfae','Puste');
  TX(b.dist+' m',W/2,4,'#f3e6d0','center');
