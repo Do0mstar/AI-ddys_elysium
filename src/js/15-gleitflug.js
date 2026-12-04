@@ -67,7 +67,10 @@ function stepGlide(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.m
   else if(o.k=='coin'&&Math.hypot(o.x-r.x,o.y-r.y)<mr){o.got=1;r.coins++;snd('coin')}
   else if(o.k=='part'&&Math.hypot(o.x-r.x,o.y-r.y)<14){o.got=1;r.found++;r.msg={s:'Seltenes Teil!',t:1.6};snd('ok')}}
  // Elysium
- const onPlat=r.x>GXE&&r.x<GXE+200&&r.y<=GYE+2&&r.y>GYE-10;
+ // Fanghaken: Wer knapp über die Stadt hinausschießt, wird von Elysium sanft eingefangen
+ if(!r.catch&&r.x>GXE+5&&r.x<GXE+240&&r.y>GYE-10&&r.y<GYE+220){r.catch=1;r.msg={s:'Elysium fängt dich ein!',t:2};snd('hook')}
+ if(r.catch){r.y-=(r.y-GYE)*Math.min(1,dt*2.2)+6*dt;r.a+=(-.05-r.a)*Math.min(1,dt*4);r.v+=(60-r.v)*Math.min(1,dt*1.5);if(r.x>GXE+170)r.x-=(r.x-(GXE+170))*Math.min(1,dt*3)}
+ const onPlat=r.x>GXE&&r.x<GXE+(r.catch?320:200)&&r.y<=GYE+2&&r.y>GYE-10;
  if(onPlat){r.y=GYE;r.win=true;r.landed=1;r.over=2.6;r.endMsg='Gelandet auf Elysium!';r.msg={s:r.endMsg,t:3};snd('ok');return}
  if(gRock(r.x,r.y)){r.over=2;r.endMsg='Gegen Elysium geprallt!';r.msg={s:'Autsch!',t:2};r.shake=.4;snd('crash');r.v=-30;return}
  if(r.y<=0){r.y=0;const hard=r.a<-.45||r.v*Math.sin(-r.a)>70;r.landed=0;r.over=1.8;r.endMsg=hard?'Bruchlandung!':'Gelandet!';r.msg={s:r.endMsg,t:2};gpart(r.x,2,'#b0703a',12,50);if(hard){r.shake=.4;snd('crash')}else snd('flip');r.a=0}
@@ -89,6 +92,7 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
   if(o.k=='coin')coin(x,y,t);else if(o.k=='bird'){const f=(t*8+o.ph|0)%2;P(x-3,y,6,2,'#2a1a14');L(x-3,y,x-7,y-(f?3:-1),'#2a1a14');L(x+2,y,x+6,y-(f?3:-1),'#2a1a14');px(x+3,y-1,'#f2c14e')}
   else if(o.k=='part')bolt(x,y,t);
   else if(o.k=='smog'){g.globalAlpha=.55;for(let i=0;i<6;i++)D(x-o.w/2+o.w*hash(i+o.x)+Math.sin(t+i)*3,y-o.h/4+o.h/2*hash(i*3+o.x),o.h*.45,i%2?'#6a5a4a':'#7a6a58');g.globalAlpha=1}}
+ if(r.catch&&!r.landed){const hx=SX(GXE+120),hy=SY(GYE)-4,gx=SX(r.x),gy=SY(r.y);g.globalAlpha=.6+.3*Math.sin(t*12);L(hx,hy,gx,gy,'#9ff');L(hx+1,hy,gx+1,gy,'#e8fff8');g.globalAlpha=1;D(hx,hy,2,'#3fbfae')}
  for(const p of r.parts)P(SX(p.x),SY(p.y),p.l>.2?2:1,p.l>.2?2:1,p.c);
  // Gleiter
  const sp=gliderSprite(r.p,r.boosting,t);g.save();g.translate(Math.round(SX(r.x)),Math.round(SY(r.y)));g.rotate(-r.a);g.scale(1.5,1.5);g.imageSmoothingEnabled=false;g.drawImage(sp,-28,-13);
