@@ -29,6 +29,17 @@ const dr=JSON.parse(await X(`(()=>{S.u={drohne:1};S.dmd=[];S.dsec=[];startDrone(
  DS.thr=DS.roll=0;return JSON.stringify({jobs:r.jobs,pay:r.pay,bat:Math.round(r.bat),h:r.hearts,s:Math.round(n/120)})})()`));
 console.log('Drohne:',dr);
 expect(dr.jobs>=2,'Drohnen-Bot liefert mit Basis-Akku zwei Aufträge');
+// Rakete: Bot wirft Stufen perfekt ab und landet auf der x3-Zone
+const rk=JSON.parse(await X(`(()=>{S.u={};startFly('rocket');const r=R;let n=0;
+ while(mode==='fly'&&n<120*90&&!(r.L&&r.L.done)){K.up=false;DS.thr=0;DS.roll=0;
+  if(r.ph=='launch'&&r.cnt<=0&&r.sf<.1&&!r.upPrev)K.up=true;
+  if(r.ph=='land'){const L_=r.L,p=MPADS[2],dx=p.x+p.w/2-L_.x,ty=p.y-14-(Math.abs(dx)>6?70:0);
+   const wantVx=clamp(dx*.5,-45,45),wantA=Math.abs(dx)>6||Math.abs(L_.vx)>3?clamp((wantVx-L_.vx)*.03,-.6,.6):0;DS.roll=clamp((wantA-L_.a)*4,-1,1);
+   const wantVy=clamp((ty-L_.y)*.4,-30,Math.abs(dx)>6?20:10);DS.thr=clamp((L_.vy-wantVy)*.2+.41/Math.max(.5,Math.cos(L_.a)),0,1)}
+  stepFly(DT);n++}
+ DS.thr=DS.roll=0;K.up=false;return JSON.stringify({win:r.win,pad:r.pad,fuel:Math.round(r.fuel),msg:r.endMsg,s:Math.round(n/120)})})()`));
+console.log('Rakete:',rk);
+expect(rk.win&&rk.pad==2,'Raketen-Bot landet ohne Upgrades auf der x3-Zone');
 await browser.close();
 if(errors.length){console.error('JS-Fehler:\n  '+errors.join('\n  '));process.exit(1)}
 if(fails.length){console.error(fails.length+' Prüfung(en) fehlgeschlagen');process.exit(1)}
