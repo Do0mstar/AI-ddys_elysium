@@ -32,6 +32,12 @@ function elySprite(){if(cache.ely)return cache.ely;ELW.length=0;return cache.ely
 })}
 function gear(x,y,r,n,a,c,hc){const tr=r+Math.max(1,r*.28);for(let i=0;i<n;i++){const q=a+i/n*TAU;const ex=x+Math.cos(q)*tr,ey=y+Math.sin(q)*tr;const sz=Math.max(1,Math.round(r*.3));P(ex-sz/2,ey-sz/2,sz,sz,c)}D(x,y,r,c);if(r>2.5){D(x,y,r*.55,hc||shade(c));for(let i=0;i<4;i++){const q=a+i*Math.PI/2;L(x,y,x+Math.cos(q)*r*.8,y+Math.sin(q)*r*.8,c)}}D(x,y,Math.max(.6,r*.2),c)}
 function steam(x,y,t,s=1,n=5,seed=0){for(let i=0;i<n;i++){const p=((t*.5+i/n+seed*.37)%1);g.globalAlpha=(1-p)*.55;D(x+Math.sin(p*5+i+seed)*3*s+p*6*s,y-p*22*s,(1.5+p*4)*s,'#e8e0d8')}g.globalAlpha=1}
+// Wasserrad links an Elysium: der Wasserfall trifft die linken Schaufeln und dreht es
+function waterWheel(x,y,r,a,s,ps){x=Math.round(x);y=Math.round(y);const n=8;
+ for(let i=0;i<4;i++){const q=a+i/4*Math.PI;L(x-Math.cos(q)*r,y-Math.sin(q)*r,x+Math.cos(q)*r,y+Math.sin(q)*r,'#6a4a18')}
+ O(x,y,r,'#8a5a22');O(x,y,r-ps,'#6a4a18');
+ for(let i=0;i<n;i++){const q=a+i/n*TAU,ex=x+Math.cos(q)*(r+ps*.5),ey=y+Math.sin(q)*(r+ps*.5);P(ex-ps,ey-ps,ps*2,ps*2,'#b8862e')}
+ P(x-ps*.5,y-ps*.5,ps,ps,'#d8a845')}
 function elysium(cx,cy,t,s=1){cy+=6*s;
  g.globalAlpha=.12;D(cx+9*s,cy-18*s,38*s,'#ffd27a');g.globalAlpha=1;
  const im=elySprite(),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
@@ -41,8 +47,9 @@ function elysium(cx,cy,t,s=1){cy+=6*s;
  if((t*2|0)%2)P(cx+12*s,cy-53*s,ps,ps,'#ff6a6a');if(((t*1.5+.5)|0)%2)P(cx+25*s,cy-28*s,ps,ps,'#7aff9a');
  // Wasserfall links
  for(let y=0;y<14;y++){if(hash(y+Math.floor(t*10))>.35){g.globalAlpha=.7-y*.04;P(cx-31*s,cy+(1+y*1.4)*s,ps,ps*1.5,'#9fe0ff')}}g.globalAlpha=1;
+ for(let i=0;i<3;i++){const q=(t*3+i/3)%1;g.globalAlpha=.7*(1-q);P(cx-(31+q*3)*s,cy+(9-Math.sin(q*Math.PI)*3)*s,ps,ps,'#dff4ff')}g.globalAlpha=1;
  // Zahnraeder, Propeller, Dampf
- gear(cx+31*s,cy+4*s,5*s,8,t*.8,'#b8862e','#6a4a18');gear(cx+24*s,cy+11*s,3*s,6,-t*1.35,'#c8703a','#7a3a14');gear(cx-30*s,cy+7*s,3.5*s,7,-t,'#b8862e','#6a4a18');
+ gear(cx+31*s,cy+4*s,5*s,8,t*.8,'#b8862e','#6a4a18');gear(cx+24*s,cy+11*s,3*s,6,-t*1.35,'#c8703a','#7a3a14');waterWheel(cx-28*s,cy+9*s,4*s,-t*1.6,s,ps);
  for(const[px_,py_,w_]of[[-6,24,9],[8,21,7]]){const X=cx+px_*s,Y_=cy+py_*s;P(X-.5*s,Y_-3*s,s,3*s,'#5a3a12');const ph=Math.abs(Math.cos(t*14+px_))*w_*s;P(X-ph,Y_,ph*2,Math.max(1,s*.8),'#d8c49a')}
  steam(cx+20*s,cy-29*s,t,s,4,1);steam(cx+31*s,cy-19*s,t,s*.8,3,2);steam(cx-6*s,cy-24*s,t,s*.7,3,3);
  // kleines Shuttle kreist
