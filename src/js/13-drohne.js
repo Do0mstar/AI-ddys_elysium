@@ -1,153 +1,211 @@
 /* ---------- Drohne ---------- */
-// Lieferdienst: frei erkundbare Schrottstadt, Zwei-Daumen-Steuerung mit Höhe halten.
-const GD=165,WWD=1920,WHD=400,GYD=388;
+// Lieferdienst: nah gezoomte Schrottstadt. Häuser sind Hintergrund, Hindernisse sind Vorsprünge.
+// Zwei-Daumen-Steuerung mit Höhe halten. Weiches Zeug (Wäsche, Ketten, Fahnen) flattert weg.
+const GD=165,WWD=2440,WHD=640,GYD=620;
 function bMax(){return 75+25*uv('akku')}
-const ropeL=()=>26-5*uv('winde');
-// Gebäude: [Schlüssel, x, Breite, Dachhöhe y, Stil]
-const DBLD=[
- ['hafen',20,90,360,'dock'],['kran',200,26,170,'kran'],['halle',360,140,300,'halle'],['robo',560,100,320,'brick'],['kamin1',690,18,200,'kamin'],['lager',740,70,260,'halle'],
- ['pad',900,120,250,'werk'],['katze',1060,60,330,'brick'],
- ['turmA',1130,50,150,'turm'],['turmB',1240,60,200,'turm'],['turmC',1370,55,120,'turm'],['shiba',1470,70,300,'brick'],
- ['kamin2',1600,20,220,'kamin'],['kamin',1680,20,180,'kamin'],['haus',1720,80,280,'brick'],['mast',1842,10,60,'mast']];
-const DLOC={};for(const b of DBLD)DLOC[b[0]]={x:b[1]+b[2]/2,y:b[3],b};
-// Missionen: von, nach, Typ, Lohn, Empfänger
+const ropeL=()=>18-3*uv('winde');
+// Hintergrund-Fassaden: [Schlüssel, x, Breite, Oberkante, Stil]
+const DBG=[['robo',660,170,380,'brick'],['lager',880,150,300,'lager'],['werk',1080,240,340,'werk'],['katzeH',1330,90,520,'brick'],
+ ['turmA',1440,120,150,'turm'],['turmB',1610,130,250,'turm2'],['turmC',1790,110,90,'turm'],['haus',2200,160,430,'brick']];
+// Abgabestellen: Paketklappen an den Fassaden und feste Orte
+const DLOCR={pad:[1150,340,100,6],halle:[300,588,40,32],kran:[598,176,30,18],robo:[745,450,30,4],lager:[925,380,30,4],katze:[1345,560,34,4],
+ turmA:[1462,220,30,4],balkon:[1675,420,30,4],turmC:[1810,140,30,4],haus:[2245,500,30,4],shiba:[2130,596,36,24],kamin:[2380,330,20,290],hafen:[60,600,120,20],mast:[2392,60,28,4]};
+const DLOC={};for(const k in DLOCR){const[x,y,w]=DLOCR[k];DLOC[k]={x:x+w/2,y}}
 const DMIS=[
- {f:'pad',to:'halle',typ:'norm',pay:20},{f:'halle',to:'kran',typ:'schwer',pay:35},{f:'turmA',to:'balkon',typ:'frag',pay:40},
- {f:'pad',to:'shiba',typ:'eil',pay:40,rc:'shiba'},{f:'kamin',to:'katze',typ:'norm',pay:35,rc:'katze'},{f:'robo',to:'turmC',typ:'frag',pay:50},
- {f:'hafen',to:'kamin',typ:'schwer',pay:55},{f:'balkon',to:'lager',typ:'eil',pay:55},{f:'lager',to:'haus',typ:'schwer',pay:60},{f:'pad',to:'mast',typ:'norm',pay:90,rc:'mast'}];
-DLOC.balkon={x:1312,y:280,b:['balkon',1296,32,280,'balkon']};
-// Geheimnisse: seltene Teile und eine Kiste an schwer erreichbaren Stellen (einmal pro Spielstand)
-const DSEC=[{id:'s1',x:300,y:372,k:'part'},{id:'s2',x:536,y:372,k:'part'},{id:'s3',x:1397,y:40,k:'part'},{id:'s4',x:1345,y:374,k:'crate'},{id:'s5',x:1640,y:372,k:'part'}];
-function dRects(){const rs=[{x:-40,y:GYD,w:WWD+80,h:40},{x:-40,y:-200,w:40,h:700},{x:WWD,y:-200,w:40,h:700},{x:-40,y:-40,w:WWD+80,h:44}];
- for(const[k,x,w,y]of DBLD){rs.push({x,y,w,h:GYD-y,k});if(k=='mast')rs.push({x:x-10,y:y,w:30,h:3,k:'mastp'})}
- rs.push({x:1296,y:280,w:32,h:4,k:'balkon'});
- // Wäscheleine zwischen Turm A und B (durchhängend, aus kleinen Stücken)
- for(let i=0;i<8;i++){const f=i/7,x=1180+f*60,y=215+Math.sin(f*Math.PI)*12;rs.push({x,y,w:8,h:2,k:'leine'})}
+ {f:'pad',to:'lager',typ:'norm',pay:20},{f:'lager',to:'robo',typ:'schwer',pay:30},{f:'robo',to:'halle',typ:'norm',pay:35},
+ {f:'halle',to:'kran',typ:'schwer',pay:45},{f:'turmA',to:'balkon',typ:'frag',pay:40},{f:'pad',to:'shiba',typ:'eil',pay:45,rc:'shiba'},
+ {f:'kamin',to:'katze',typ:'norm',pay:40,rc:'katze'},{f:'balkon',to:'turmC',typ:'frag',pay:55},{f:'hafen',to:'haus',typ:'schwer',pay:70},{f:'pad',to:'mast',typ:'norm',pay:90,rc:'mast'}];
+const DSEC=[{id:'s1',x:262,y:470,k:'part'},{id:'s2',x:776,y:128,k:'part'},{id:'s3',x:1845,y:66,k:'part'},{id:'s4',x:2096,y:528,k:'crate'},{id:'s5',x:34,y:612,k:'part'}];
+const HALLE={x:240,w:320,y:430};
+// Vorsprünge an den Fassaden (fest verteilt): Balkon, Markise, Klimakasten, Schild
+function dProtrude(){const out=[];let n=0;
+ for(const[k,bx,bw,top]of DBG){for(let y=top+44;y<GYD-40;y+=46)for(let x=bx+8;x<bx+bw-22;x+=40){n++;const h=hash(n*7.3+bx);
+  if(k=='werk'&&y<440)continue;
+  let free=true;for(const l in DLOCR){const[lx,ly,lw]=DLOCR[l];if(x+30>lx-34&&x<lx+lw+34&&y<ly+40&&y>ly-260)free=false}if(!free)continue;
+  if(h<.2)out.push({x,y,w:26,h:3,t:'balk'});else if(h<.36)out.push({x,y:y-6,w:24,h:6,t:'mark',c:hash(n)>.5?'#c84a3a':'#3f8f7e'});
+  else if(h<.46)out.push({x:x+6,y:y+4,w:12,h:9,t:'ac'});else if(h<.53)out.push({x:x+4,y:y+8,w:16,h:10,t:'sign',c:hash(n*3)})}}
+ return out}
+function dRects(){const rs=[{x:-40,y:GYD,w:WWD+80,h:40},{x:-40,y:-300,w:40,h:1000},{x:WWD,y:-300,w:40,h:1000},{x:-40,y:-80,w:WWD+80,h:44}];
+ for(const k in DLOCR){const[x,y,w,h]=DLOCR[k];rs.push({x,y,w,h,k})}
+ // Schrotthalle zum Durchfliegen: Tor links unten, Luke rechts oben
+ const H_=HALLE;rs.push({x:H_.x,y:H_.y,w:H_.w,h:10,t:'fg'},{x:H_.x,y:H_.y,w:8,h:110,t:'fg'},{x:H_.x+H_.w-8,y:H_.y,w:8,h:40,t:'fg'},{x:H_.x+H_.w-8,y:540,w:8,h:80,t:'fg'},{x:300,y:450,w:200,h:4,t:'fg'});
+ // Kran: Turm, Ausleger
+ rs.push({x:607,y:130,w:12,h:46,t:'fg'},{x:607,y:194,w:12,h:GYD-194,t:'fg'},{x:560,y:134,w:222,h:6,t:'fg'});
+ // Rohbau: Zickzack-Decken
+ for(const[y,x0,x1]of[[540,1960,2080],[460,1990,2110],[380,1960,2080],[300,1960,2110]])rs.push({x:x0,y,w:x1-x0,h:6,t:'fg'});
+ rs.push({x:2180,y:360,w:18,h:GYD-360,t:'fg'});// zweiter Kamin
+ rs.push({x:2395,y:64,w:4,h:GYD-64,t:'fg'},{x:2413,y:64,w:4,h:GYD-64,t:'fg'});// Funkmast-Beine
+ for(const p of dProtrude())rs.push(p);
  return rs}
+// Weiches Zeug: Wäsche, Ketten, Fahnen. Schwingt, wenn die Drohne durchfliegt.
+function dSoft(){const s=[];const line=(x0,x1,y,sag,cols)=>{for(let x=x0+6;x<x1-6;x+=11){const f=(x-x0)/(x1-x0),yy=y+Math.sin(f*Math.PI)*sag;s.push({x,y:yy,w:7,h:9,k:'w',c:cols[(x/11|0)%cols.length],o:0,v:0})}};
+ const C=['#e04848','#3fbfae','#f2c14e','#8a5ad0','#e8e0d0'];
+ line(1560,1610,300,12,C);line(1560,1610,480,10,C);line(1740,1790,360,12,C);line(1740,1790,540,8,C);line(2110,2200,450,14,C);line(1420,1440,580,4,C);
+ for(const x of[340,420,505])s.push({x:x-1,y:454,w:3,h:60,k:'k',o:0,v:0});
+ s.push({x:1858,y:30,w:18,h:10,k:'f',c:'#e04848',o:0,v:0},{x:1505,y:92,w:16,h:9,k:'f',c:'#3fbfae',o:0,v:0},{x:1253,y:300,w:16,h:9,k:'f',c:'#f2c14e',o:0,v:0});
+ return s}
 function newMission(r){S.dmd=S.dmd||[];const open=[];for(let i=0;i<DMIS.length&&open.length<2;i++)if(!S.dmd.includes(i))open.push(i);
- if(!open.length){const ks=Object.keys(DLOC);let f,to;do{f=ks[Math.random()*ks.length|0];to=ks[Math.random()*ks.length|0]}while(f==to||Math.abs(DLOC[f].x-DLOC[to].x)<200);
+ if(!open.length){const ks=Object.keys(DLOC);let f,to;do{f=ks[Math.random()*ks.length|0];to=ks[Math.random()*ks.length|0]}while(f==to||Math.abs(DLOC[f].x-DLOC[to].x)<250);
   const q=Math.random();return[{id:-1,f,to,typ:q<.25?'frag':q<.5?'eil':q<.7?'schwer':'norm',pay:30+Math.round(Math.abs(DLOC[f].x-DLOC[to].x)/30)}]}
  return open.map(i=>Object.assign({id:i},DMIS[i]))}
-function spawnPk(r,m){const L_=DLOC[m.f];return{x:L_.x+(m.f=='pad'?30:0),y:L_.y-4,px:L_.x+(m.f=='pad'?30:0),py:L_.y-4,att:false,m}}
+function spawnPk(r,m){const L_=DLOC[m.f],x=L_.x+(m.f=='pad'?30:m.f=='hafen'?-30:-6);return{x,y:L_.y-3,px:x,py:L_.y-3,att:false,m}}
+const eilLim=m=>18+Math.hypot(DLOC[m.f].x-DLOC[m.to].x,DLOC[m.f].y-DLOC[m.to].y)/40+6*uv('navi');
 function startDrone(){const pad=DLOC.pad;
  R={k:'drone',t:0,over:0,endMsg:'',coins:0,pay:0,jobs:0,found:0,hearts:3,inv:0,bat:bMax(),bm:bMax(),msg:{s:'Lieferdienst',t:2},parts:[],tilt:0,shake:0,fails:0,
-  D:{x:pad.x,y:pad.y-6,px:pad.x,py:pad.y-6},cam:{x:pad.x-W/2,y:pad.y-110},rects:dRects(),crane:{x:226,w:60,h:5,y0:215,a:28,s:1.1,y:215},
+  D:{x:pad.x-20,y:pad.y-4,px:pad.x-20,py:pad.y-4},cam:{x:pad.x-W/2,y:pad.y-H/2},rects:dRects(),soft:dSoft(),hook:{x:700,y:200,w:8,h:8},
   cs:[],secs:DSEC.filter(s=>!(S.dsec||[]).includes(s.id)),react:null,beam:(S.dmd||[]).includes(9)?1:0,charging:false};
  const r=R;r.offers=newMission(r);r.pks=r.offers.map(m=>spawnPk(r,m));r.carry=null;
- // Münzspuren
- const trail=(x0,y0,x1,y1,n)=>{for(let i=0;i<n;i++){const f=i/(n-1);r.cs.push({x:x0+(x1-x0)*f,y:y0+(y1-y0)*f-Math.sin(f*Math.PI)*16,got:0})}};
- trail(980,200,1120,130,6);trail(820,230,700,170,5);trail(380,260,480,260,5);trail(1430,90,1560,140,5);trail(1700,140,1830,40,6);trail(140,320,260,300,5);trail(1180,250,1240,250,4);trail(560,360,660,360,4);
+ const trail=(x0,y0,x1,y1,n,arc=10)=>{for(let i=0;i<n;i++){const f=i/(n-1);r.cs.push({x:x0+(x1-x0)*f,y:y0+(y1-y0)*f-Math.sin(f*Math.PI)*arc,got:0})}};
+ trail(1150,300,1250,300,6);trail(250,600,290,520,4,0);trail(330,530,540,505,7);trail(1970,600,2070,560,4,0);trail(2100,500,1990,430,4,0);trail(1970,420,2080,350,4,0);
+ trail(1565,250,1605,250,3);trail(1745,320,1785,320,3);trail(640,240,770,240,5);trail(2396,500,2396,120,6,0);trail(70,560,180,560,5);trail(1440,560,1430,400,4,0);
  mode='drone';setUI(pzBtn());setTouch('drone')}
 function boxHit(p,hw,hh,rs){let imp=0;for(const q of rs){if(p.x+hw>q.x&&p.x-hw<q.x+q.w&&p.y+hh>q.y&&p.y-hh<q.y+q.h){
  const ol=p.x+hw-q.x,or=q.x+q.w-(p.x-hw),ot=p.y+hh-q.y,ob=q.y+q.h-(p.y-hh),m=Math.min(ol,or,ot,ob);let vx=p.x-p.px,vy=p.y-p.py;
  if(m===ot){p.y-=ot;imp=Math.max(imp,vy/DT);vy=-Math.max(0,vy)*.2;vx*=.8;p.onTop=q}else if(m===ob){p.y+=ob;imp=Math.max(imp,-vy/DT);vy=-Math.min(0,vy)*.2}else if(m===ol){p.x-=ol;imp=Math.max(imp,vx/DT);vx=-Math.max(0,vx)*.3}else{p.x+=or;imp=Math.max(imp,-vx/DT);vx=-Math.min(0,vx)*.3}
  p.px=p.x-vx;p.py=p.y-vy}}return imp}
+const nearR=(rs,x)=>rs.filter(q=>q.x<x+60&&q.x+q.w>x-60);
 const pkMass=m=>{let k=m&&m.typ=='schwer'?1-.2*uv('motor'):.5;if(uv('doppel'))k+=.3;return k};
 function hurtDrone(){const r=R;if(r.inv>0||r.over)return;r.hearts--;r.inv=1.3;r.shake=.3;snd('hit');part(r.D.x,r.D.y,'#ffb04a',10,60);if(r.hearts<=0){r.over=1.6;r.endMsg='Absturz!';r.msg={s:'Absturz!',t:3};snd('crash')}}
 // Eingabe: Daumen-Hebel (DS) oder Tasten
 const DS={thr:0,roll:0};
-function dInput(dt){const kt=(K.up?1:0)-(K.down?1:0),kr=(K.right?1:0)-(K.left?1:0);
- return{thr:clamp(DS.thr+kt,-1,1),roll:clamp(DS.roll+kr,-1,1)}}
+function dInput(){const kt=(K.up?1:0)-(K.down?1:0),kr=(K.right?1:0)-(K.left?1:0);return{thr:clamp(DS.thr+kt,-1,1),roll:clamp(DS.roll+kr,-1,1)}}
+const DKAM=[2189,2390];
 function stepDrone(dt){const r=R,D_=r.D;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.msg=null}if(r.inv>0)r.inv-=dt;if(r.shake>0)r.shake-=dt;
- const live=!r.over&&r.bat>0,inp=dInput(dt),thr=live?inp.thr:0,roll=live?inp.roll:0;
+ const live=!r.over&&r.bat>0,inp=dInput(),thr=live?inp.thr:0,roll=live?inp.roll:0;
  r.tilt+=(roll-r.tilt)*Math.min(1,dt*7);
  // Wind am Ventilator, Dampf über den Kaminen
- let wx=0,wy=0;if(D_.x>1425&&D_.x<1580&&D_.y>270&&D_.y<330)wx=70*(1-(D_.x-1425)/155);
- for(const k of['kamin1','kamin2','kamin']){const b=DLOC[k],on=Math.sin(r.t*1.7+b.x)>.2;if(on&&Math.abs(D_.x-b.x)<14&&D_.y<b.y&&D_.y>b.y-70)wy=-160*(1-(b.y-D_.y)/70)}
+ let wx=0,wy=0;if(D_.x>1900&&D_.x<1960&&D_.y>500&&D_.y<540)wx=90;
+ for(const kx of DKAM){const top=kx<2300?360:330,on=Math.sin(r.t*1.4+kx)>-.2;if(on&&Math.abs(D_.x-kx)<12&&D_.y<top&&D_.y>top-90)wy=-150*(1-(top-D_.y)/90)}
  let vx=(D_.x-D_.px)/dt,vy=(D_.y-D_.py)/dt;D_.px=D_.x;D_.py=D_.y;
- const mot=1+.12*uv('motor'),vyT=-thr*75*mot;
- let ay=live?clamp((vyT-vy)*5,-420*mot,420*mot):GD;ay+=wy;
- const ax=r.tilt*200*mot-vx*1.3+wx;
- vx+=ax*dt;vy+=ay*dt;D_.x+=vx*dt;D_.y+=vy*dt;
- // Pakete: das gehakte hängt am Seil, die anderen liegen auf den Dächern
+ const mot=1+.12*uv('motor'),vyT=-thr*62*mot;
+ let ay=live?clamp((vyT-vy)*5,-380*mot,380*mot):GD;ay+=wy;
+ const ax=r.tilt*150*mot-vx*1.35+wx;
+ vx+=ax*dt;vy+=ay*dt;
+ // Weiches Zeug: schwingt weg, bremst nur ein wenig
+ for(const s of r.soft){s.v+=(-s.o*30-s.v*3)*dt;s.o=clamp(s.o+s.v*dt,-8,8);
+  const hit=(x,y,hw,hh)=>x+hw>s.x+s.o&&x-hw<s.x+s.o+s.w&&y+hh>s.y&&y-hh<s.y+s.h;
+  if(hit(D_.x,D_.y,6,2)){s.v+=vx*dt*6;vx*=1-dt*2;if(Math.abs(vx)>40&&Math.random()<dt*8)part(D_.x,D_.y,s.c||'#8a8f98',1,30,.4)}
+  if(r.carry&&hit(r.carry.x,r.carry.y,3,3))s.v+=(r.carry.x-r.carry.px)*3}
+ D_.x+=vx*dt;D_.y+=vy*dt;
+ // Kranhaken fährt am Ausleger hin und her
+ const hk=r.hook;hk.x=704+Math.sin(r.t*.6)*64;hk.y=200+Math.sin(r.t*1.1)*18;
+ // Pakete
  for(const pk of r.pks){let pvx=pk.x-pk.px,pvy=pk.y-pk.py;const dmp=pk.att?(.35+.9*uv('winde'))*dt:.1*dt;pvx*=1-dmp;pvy*=1-dmp;pk.px=pk.x;pk.py=pk.y;pk.x+=pvx+(pk.att?wx*.5*dt*dt:0);pk.y+=pvy+GD*dt*dt;
   if(pk.att){const dx=pk.x-D_.x,dy=pk.y-D_.y,d=Math.hypot(dx,dy)||1,Lr=ropeL();if(d>Lr){const m=pkMass(pk.m),df=(d-Lr)/d,wd=m/(1+m),wp=1/(1+m);D_.x+=dx*df*wd;D_.y+=dy*df*wd;pk.x-=dx*df*wp;pk.y-=dy*df*wp}}}
- r.crane.y=r.crane.y0+Math.sin(r.t*r.crane.s)*r.crane.a;
- const rs=r.rects.concat([r.crane]);D_.onTop=null;
- const iD=boxHit(D_,8,3,rs);if(iD>85)hurtDrone();
- for(const pk of r.pks){pk.onTop=null;const iP=boxHit(pk,4,4,rs);const m=pk.m;
+ const rsD=nearR(r.rects,D_.x).concat([hk]);D_.onTop=null;
+ const iD=boxHit(D_,6,2,rsD);if(iD>80)hurtDrone();
+ for(const pk of r.pks){pk.onTop=null;const iP=boxHit(pk,3,3,nearR(r.rects,pk.x).concat([hk]));const m=pk.m;
   if(pk.att&&iP>40){const lim=m.typ=='frag'?70+45*uv('polster'):125;if(iP>lim){if(m.typ=='frag'){pk.broken=1;pk.att=false;r.carry=null;r.fails++;r.msg={s:'Kaputt!',t:1.6};snd('no');part(pk.x,pk.y,'#b0703a',12,60)}else{pk.cond=Math.max(30,(pk.cond||100)-20);r.msg={s:'Autsch! '+pk.cond+' %',t:1.3};snd('hit')}}}}
- // Funkenvorhang zwischen Halle und Robo-Werkstatt
- r.sparkOn=Math.sin(r.t*2.2)>.3;if(r.sparkOn&&D_.x>514&&D_.x<534&&D_.y>230&&D_.y<GYD)hurtDrone();
+ // Funkenregen in der Halle, Stromkabel zwischen Turm B und C
+ r.sparkOn=Math.sin(r.t*2.2)>.3;if(r.sparkOn&&D_.x>466&&D_.x<482&&D_.y>456)hurtDrone();
+ if(D_.x>1740&&D_.x<1790&&Math.abs(D_.y-(200+Math.sin((D_.x-1740)/50*Math.PI)*8))<3)hurtDrone();
  // Akku: auf dem Startfeld laden
  const onPad=D_.onTop&&D_.onTop.k=='pad'&&Math.abs(vx)<20;r.charging=onPad&&r.bat<r.bm;
  if(onPad)r.bat=Math.min(r.bm,r.bat+dt*18);else r.bat=Math.max(0,r.bat-dt*(1+(thr>0?.25:0)));
  if(!r.over&&r.bat<=0){r.batT=(r.batT||0)+dt;if(r.batT>2.2||iD>0){r.over=1.4;r.endMsg='Akku leer!';r.msg={s:'Akku leer!',t:3};snd('no')}}else r.batT=0;
  // Einhaken
- if(!r.carry)for(const pk of r.pks){if(pk.broken||pk.att)continue;if(Math.abs(D_.x-pk.x)<11&&pk.y-D_.y>3&&pk.y-D_.y<ropeL()+10){pk.att=true;r.carry=pk;pk.t0=r.t;pk.cond=100;snd('hook');r.msg={s:'Eingehakt!',t:1};break}}
- // Abliefern: Paket ruht auf dem Zieldach
- const c=r.carry;if(c){const tb=c.m.to,on=c.onTop&&(c.onTop.k==tb||(tb=='mast'&&c.onTop.k=='mastp'));c.rest=on?(c.rest||0)+dt:0;
-  if(c.rest>.3){const m=c.m;let pay=m.pay;if(m.typ=='eil'){const lim=25+6*uv('navi'),lft=lim-(r.t-c.t0);if(lft>0)pay+=Math.round(lft*1.5)}pay=Math.round(pay*(c.cond||100)/100*(uv('doppel')?2:1));
+ if(!r.carry)for(const pk of r.pks){if(pk.broken||pk.att||pk.done)continue;if(Math.abs(D_.x-pk.x)<9&&pk.y-D_.y>2&&pk.y-D_.y<ropeL()+8){pk.att=true;r.carry=pk;pk.t0=r.t;pk.cond=100;snd('hook');r.msg={s:'Eingehakt!',t:1};break}}
+ // Abliefern: Paket ruht auf dem Zielort
+ const c=r.carry;if(c){c.rest=c.onTop&&c.onTop.k==c.m.to?(c.rest||0)+dt:0;
+  if(c.rest>.3){const m=c.m;let pay=m.pay;if(m.typ=='eil'){const lft=eilLim(m)-(r.t-c.t0);if(lft>0)pay+=Math.round(lft*1.5)}pay=Math.round(pay*(c.cond||100)/100*(uv('doppel')?2:1));
    r.pay+=pay;r.jobs++;c.att=false;r.carry=null;c.done=1;snd('ok');r.msg={s:'Geliefert! +'+pay,t:1.6};part(c.x,c.y-4,'#f2c14e',12,50);
-   r.react={t:0,rc:m.rc||'bot',x:DLOC[m.to].x,y:DLOC[m.to].y};
+   r.react={t:0,rc:m.rc||'bot',k:m.to};
    if(m.id>=0){S.dmd=S.dmd||[];if(!S.dmd.includes(m.id))S.dmd.push(m.id);if(m.id==9){r.beam=.01;S.crates=(S.crates||0)+1;r.msg={s:'Der Mast funkt nach Elysium!',t:3};snd('up')}save()}}}
- // Neue Aufträge, wenn alle angebotenen erledigt oder kaputt sind
  if(!r.carry&&r.pks.every(p=>p.done||p.broken)){r.offers=newMission(r);r.pks=r.offers.map(m=>spawnPk(r,m))}
- r.pks=r.pks.map(p=>p.broken&&p.y>GYD-6?spawnPk(r,p.m):p);
+ r.pks=r.pks.map(p=>p.broken&&p.y>GYD-5?spawnPk(r,p.m):p);
  if(r.react){r.react.t+=dt;if(r.react.t>3)r.react=null}if(r.beam>0&&r.beam<1)r.beam=Math.min(1,r.beam+dt*.5);
- const mr=10+9*uv('magnet');for(const q of r.cs)if(!q.got&&Math.hypot(q.x-D_.x,q.y-D_.y)<mr){q.got=1;r.coins++;snd('coin');part(q.x,q.y,'#f2c14e',4,40,.4)}
- for(const s of r.secs)if(!s.got&&Math.hypot(s.x-D_.x,s.y-D_.y)<12){s.got=1;S.dsec=S.dsec||[];S.dsec.push(s.id);if(s.k=='crate'){S.crates=(S.crates||0)+1;r.msg={s:'Rostige Kiste gefunden!',t:2}}else{r.found++;r.msg={s:'Seltenes Teil!',t:1.5}}save();snd('flip');part(D_.x,D_.y,'#9ff',10,50)}
+ const mr=8+7*uv('magnet');for(const q of r.cs)if(!q.got&&Math.hypot(q.x-D_.x,q.y-D_.y)<mr){q.got=1;r.coins++;snd('coin');part(q.x,q.y,'#f2c14e',4,40,.4)}
+ for(const s of r.secs)if(!s.got&&Math.hypot(s.x-D_.x,s.y-D_.y)<10){s.got=1;S.dsec=S.dsec||[];S.dsec.push(s.id);if(s.k=='crate'){S.crates=(S.crates||0)+1;r.msg={s:'Rostige Kiste gefunden!',t:2}}else{r.found++;r.msg={s:'Seltenes Teil!',t:1.5}}save();snd('flip');part(D_.x,D_.y,'#9ff',10,50)}
  // Kamera
- const cx=clamp(D_.x-W/2+r.tilt*30,0,WWD-W),cy=clamp(D_.y-H*.55,-20,WHD-H);r.cam.x+=(cx-r.cam.x)*Math.min(1,dt*4);r.cam.y+=(cy-r.cam.y)*Math.min(1,dt*4);
+ const cx=clamp(D_.x-W/2+r.tilt*24,0,WWD-W),cy=clamp(D_.y-H*.5,-40,WHD-H);r.cam.x+=(cx-r.cam.x)*Math.min(1,dt*4);r.cam.y+=(cy-r.cam.y)*Math.min(1,dt*4);
  stepParts(dt);if(r.over){r.over-=dt;if(r.over<=0)finish()}}
 // ---------- Zeichnen ----------
-function dBuilding(b,t,ox,oy){const[k,x0,w,y0,st]=b,x=x0-ox,y=y0-oy,h=GYD-y0;if(x>W||x+w<0)return;
- if(st=='kamin'){P(x,y,w,h,'#6b4630');for(let yy=y+4;yy<y+h;yy+=6)P(x,yy,w,1,'#5a3a28');P(x-2,y,w+4,4,'#3a2618');return}
- if(st=='mast'){for(let yy=y;yy<y+h;yy+=8){L(x,yy,x+w,yy+8,'#3a3a48');L(x+w,yy,x,yy+8,'#3a3a48')}P(x,y,2,h,'#2a2a38');P(x+w-2,y,2,h,'#2a2a38');P(x-10,y,30,3,'#5a5f70');if((t*1.5|0)%2)P(x+4,y-4,2,2,'#ff5a3a');return}
- if(st=='kran'){P(x,y,3,h,'#8a6a2a');P(x+w-3,y,3,h,'#8a6a2a');for(let yy=y;yy<y+h;yy+=10){L(x,yy,x+w,yy+10,'#6a5020');L(x+w,yy,x,yy+10,'#6a5020')}P(x-4,y,w+8,4,'#a8822e');P(x+6,y+6,w-12,10,'#3a3a48');P(x+8,y+8,5,5,'#ffd27a');return}
- const pal={dock:['#4a4a58','#5a5f70'],halle:['#6b4630','#7a5236'],brick:['#7a3a2a','#8a4a3a'],werk:['#5a4a42','#6a5a50'],turm:['#4a5060','#5a6274']}[st]||['#555','#666'];
- P(x,y,w,h,pal[0]);P(x,y,w,2,'#9aa0aa');P(x,y,2,h,'#2a1f19');
- if(st=='halle')for(let i=0;i<w;i+=14){L(x+i,y,x+i+7,y-6,'#3a2618');L(x+i+7,y-6,x+i+7,y,'#3a2618')}
- for(let yy=y+8;yy<y+h-8;yy+=12)for(let xx=x+6;xx<x+w-6;xx+=10){const lit=hash(xx*.31+yy*.7+x0)>.55;P(xx,yy,5,6,lit?((t*.2+hash(xx+yy))%1>.97?'#fff3b0':'#ffd27a'):'#2a2030')}
- if(st=='werk'){P(x+20,y-2,w-40,2,'#3fbfae');for(let i=0;i<w-40;i+=8)P(x+20+i,y-2,4,2,'#f2c14e');TX('WERKSTATT',x+w/2,y+6,'#f3e6d0','center')}}
-function dFig(rc,x,y,t,happy){if(rc=='shiba'){shiba(x,y,.6);if(happy)for(let i=0;i<3;i++){const q=(t*1.2+i/3)%1;P(x-6+i*6,y-30-q*14,3,3,'#ff6a8a')}return}
- if(rc=='katze'){if(happy||(S.dmd||[]).includes(4)){P(x-14,y-10,28,10,'#b0703a');P(x-14,y-10,28,2,'#d8a060');sleepCat(x,y-8,t)}else sleepCat(x,y,t);return}
+const DPAL={brick:['#5a3028','#4e2a23','#6a3a30'],lager:['#4a3a2e','#40322a','#5a483a'],werk:['#4a403c','#403834','#5a504a'],turm:['#3a4050','#343a48','#4a5262'],turm2:['#44404e','#3c3846','#56506a']};
+function facade(b){const[k,bx,bw,top,st]=b,hh=GYD-top;return cache['fas'+k]||(cache['fas'+k]=mk(bw,hh+24,()=>{const p=DPAL[st];
+ // Dach-Kram
+ const rh=hash(bx)>.5;if(rh){P(bw*.2,6,16,18,'#2e2622');P(bw*.2-2,4,20,3,'#3a302a');for(let i=0;i<3;i++)P(bw*.2+2,9+i*5,12,1,'#24201c')}P(bw*.7,2,2,22,'#2a2a30');L(bw*.7-6,10,bw*.7+8,10,'#2a2a30');
+ P(0,24,bw,hh,p[0]);
+ for(let y=24;y<hh+24;y+=4)for(let x=(y/4%2)*6;x<bw;x+=12)P(x,y,1,4,p[1]);
+ P(0,24,bw,4,p[2]);P(0,28,bw,1,'#1e1814');P(0,24,2,hh,'#1e1814');P(bw-2,24,2,hh,'#2a221c');
+ for(let fy=24+14;fy<hh+24-20;fy+=46){P(0,fy+30,bw,2,p[2]);for(let x=10;x<bw-14;x+=20){const lit=hash(x*1.7+fy*.37+bx)>.5;
+  P(x-1,fy-1,12,18,'#1e1814');P(x,fy,10,16,lit?'#c89a52':'#22202c');if(lit){P(x,fy,10,2,'#e8c070');if(hash(x+fy+bx)>.7){P(x+3,fy+7,4,9,'#3a2a20');P(x+4,fy+5,2,2,'#3a2a20')}else P(x+6,fy,4,16,'#a8702a')}else P(x+1,fy+1,3,4,'#34303e');P(x-1,fy+16,12,2,p[2])}}
+ g.globalAlpha=.18;P(0,24,bw,hh,'#1a1020');g.globalAlpha=1}))}
+function dFig(rc,x,y,t,happy){if(rc=='shiba'){shiba(x,y,.5);if(happy)for(let i=0;i<3;i++){const q=(t*1.2+i/3)%1;P(x-6+i*6,y-26-q*12,2,2,'#ff6a8a')}return}
+ if(rc=='katze'){if(happy||(S.dmd||[]).includes(6)){P(x-12,y-9,24,9,'#b0703a');P(x-12,y-9,24,2,'#d8a060');sleepCat(x,y-7,t)}else sleepCat(x,y,t);return}
  if(rc=='mast')return;
- const hop=happy?Math.abs(Math.sin(t*8))*4:0;P(x-4,y-11-hop,8,8,'#8a8f98');P(x-3,y-10-hop,2,2,'#9ff');P(x+1,y-10-hop,2,2,'#9ff');P(x-3,y-3-hop,2,3,'#5a5f70');P(x+1,y-3-hop,2,3,'#5a5f70');L(x,y-11-hop,x,y-15-hop,'#5a5f70');px(x,y-16-hop,(t*3|0)%2?'#ff5a3a':'#f2c14e');
- if(happy)for(let i=0;i<2;i++){const q=(t+i/2)%1;P(x-8+i*14,y-22-q*12,3,3,'#ff6a8a')}}
-function dPk(pk){const x=Math.round(pk.x-4-R.cam.x),y=Math.round(pk.y-4-R.cam.y),m=pk.m;
- if(m.typ=='schwer'){P(x,y,8,8,'#5a5f70');P(x,y,8,1,'#9aa0aa');P(x+3,y,2,8,'#3a3f50')}else{P(x,y,8,8,'#b0703a');P(x+3,y,2,8,'#e8d090');P(x,y+7,8,1,'#7a4a22')}
- if(m.typ=='frag')P(x+1,y+2,2,3,'#e04848');if(m.typ=='eil')P(x+5,y+1,2,2,'#f2c14e')}
+ const hop=happy?Math.abs(Math.sin(t*8))*4:0;P(x-3,y-8-hop,6,6,'#8a8f98');px(x-2,y-7-hop,'#9ff');px(x+1,y-7-hop,'#9ff');P(x-2,y-2-hop,1,2,'#5a5f70');P(x+1,y-2-hop,1,2,'#5a5f70');px(x,y-9-hop,(t*3|0)%2?'#ff5a3a':'#f2c14e');
+ if(happy)for(let i=0;i<2;i++){const q=(t+i/2)%1;P(x-6+i*12,y-18-q*10,2,2,'#ff6a8a')}}
+function dMini(x,y,tilt,t){x=Math.round(x);y=Math.round(y);const tl=Math.round(tilt*1.5);
+ L(x-6,y-2+tl,x+6,y-2-tl,'#2a2a38');P(x-3,y-2,6,3,'#a8582a');P(x-2,y-3,4,1,'#d8a845');px(x+2,y-1,(t*4|0)%2?'#5aff8a':'#1b4a2a');px(x-2,y-1,'#ffe39a');P(x-1,y+1,2,1,'#2a2a38');
+ const f=(t*30|0)%2;for(const s of[-1,1]){const ex=x+s*6,ey=y-3-s*tl;px(ex,ey+1,'#2a2a38');if(f)P(ex-3,ey,7,1,'#f0d890');else P(ex-1,ey,3,1,'#b8862e')}}
+function dPk(pk){const x=Math.round(pk.x-3-R.cam.x),y=Math.round(pk.y-3-R.cam.y),m=pk.m;
+ if(m.typ=='schwer'){P(x,y,6,6,'#6a6f80');P(x,y,6,1,'#9aa0aa');P(x+2,y,2,6,'#3a3f50')}else{P(x,y,6,6,'#b0703a');P(x+2,y,2,6,'#e8d090');P(x,y+5,6,1,'#7a4a22')}
+ if(m.typ=='frag')px(x+1,y+2,'#e04848');if(m.typ=='eil')px(x+4,y+1,'#f2c14e')}
+function dProtrudeDraw(q,ox,oy,t){const x=q.x-ox,y=q.y-oy;if(x>W||x+q.w<0||y>H+10||y<-20)return;
+ if(q.t=='balk'){P(x,y,q.w,3,'#6a6f7a');P(x,y,q.w,1,'#a8aeb8');for(let i=0;i<q.w;i+=3)P(x+i,y-7,1,7,'#3a3a48');P(x,y-8,q.w,1,'#5a5f70');P(x+2,y+3,2,4,'#3a3a48');P(x+q.w-4,y+3,2,4,'#3a3a48')}
+ else if(q.t=='mark'){for(let i=0;i<q.w;i+=4)P(x+i,y,2,q.h,(i/4)%2?'#e8dcc0':q.c);P(x,y,q.w,1,'#2a1f19');for(let i=0;i<q.w;i+=4)px(x+i+1,y+q.h,q.c)}
+ else if(q.t=='ac'){P(x,y,q.w,q.h,'#8a8f98');P(x,y,q.w,1,'#b8bcc4');D(x+6,y+5,3,'#4a4f5a');const a=t*25;px(x+6+Math.round(Math.cos(a)*2),y+5+Math.round(Math.sin(a)*2),'#b8bcc4');if(hash(q.x)>.5&&(t*2+q.x)%3<.3)px(x+3,y+q.h+((t*20)%10|0),'#9ab8d8')}
+ else if(q.t=='sign'){L(x-4,y-6,x+q.w,y-6,'#3a3a48');L(x+2,y-6,x+2,y,'#3a3a48');L(x+q.w-3,y-6,x+q.w-3,y,'#3a3a48');P(x,y,q.w,q.h,'#2a1f19');P(x+1,y+1,q.w-2,q.h-2,q.c>.5?'#3a6a5a':'#7a3a2a');const on=(t*2+q.x)%4>.4;P(x+3,y+4,q.w-6,2,on?'#ffd27a':'#6a5a3a');if(on){g.globalAlpha=.15;P(x-2,y-2,q.w+4,q.h+4,'#ffd27a');g.globalAlpha=1}}}
+function dLedge(k,ox,oy,t){const[x0,y0,w]=DLOCR[k],x=x0-ox,y=y0-oy;if(x>W||x+w<0)return;
+ if(['robo','lager','katze','turmA','balkon','turmC','haus'].includes(k)){P(x,y,w,4,'#8a6a3a');P(x,y,w,1,'#d8a845');L(x+2,y+4,x+8,y+10,'#5a4030');L(x+w-3,y+4,x+w-9,y+10,'#5a4030');P(x+w/2-6,y-18,12,14,'#1e1814');P(x+w/2-5,y-17,10,12,'#3a2e28');P(x+w/2-5,y-17,10,2,'#6a5040');
+  if(k!='katze')dFig('bot',x+w-5,y,t,R.react&&R.react.rc=='bot'&&R.react.k==k);else dFig('katze',x+w-11,y,t,R.react&&R.react.rc=='katze')}}
 function drawDroneRun(){const r=R,t=r.t,D_=r.D;let sx=0,sy=0;if(r.shake>0){sx=Math.round(rnd(-2,2));sy=Math.round(rnd(-2,2))}
  const ox=Math.round(r.cam.x)-sx,oy=Math.round(r.cam.y)-sy;
  g.drawImage(grad(['#2a1f3a','#5a3346','#9a5040','#d8844a'],180),0,0);
- const ey0=66-(oy-150)*.12;elysium(84-ox*.05,ey0,t,.7);
- if(r.beam>0){const mx=DLOC.mast.x-ox,my=DLOC.mast.y-oy,ex=84-ox*.05,ey=ey0+10,f=r.beam;g.globalAlpha=.35+.15*Math.sin(t*6);L(mx,my-4,mx+(ex-mx)*f,my-4+(ey-my+4)*f,'#9ff');L(mx+1,my-4,mx+1+(ex-mx)*f,my-4+(ey-my+4)*f,'#e8fff8');g.globalAlpha=1}
- tile(hills('#4a3036','#3a262c',8,90),-ox*.3,150-(oy-150)*.3);tile(hills('#5a3a3a','#4a2f30',3,70),-ox*.5,190-(oy-150)*.5);{const hy=Math.min(H,240-(oy-150)*.5);if(hy<H)P(0,hy,W,H-hy,'#4a2f30');const gy=GYD-oy;if(gy<H){P(0,gy,W,H-gy,'#3a2a22');P(0,gy,W,1,'#6a4a36');for(let i=0;i<W;i+=7){const q=hash(Math.floor((i+ox)/7));if(q>.6)P(i-((ox%7)+7)%7,gy+2+(q*6|0),3,2,'#5a4030')}}}
- // Hafenwasser
- P(-ox,GYD-oy-6,20,6,'#2a4a5a');P(110-ox,GYD-oy-6,90,6,'#2a4a5a');for(let i=0;i<6;i++)P(112-ox+((t*8+i*15)%86),GYD-oy-6,4,1,'#6a9aaa');
- for(const b of DBLD)dBuilding(b,t,ox,oy);
- // Balkon, Wäscheleine
- P(1296-ox,280-oy,32,4,'#5a5f70');P(1296-ox,284-oy,2,6,'#3a3a48');
- for(let i=0;i<8;i++){const f=i/7,x=1180+f*60-ox,y=215+Math.sin(f*Math.PI)*12-oy;P(x,y,8,1,'#d8d0c0');if(i%2)P(x+2,y+1,4,6,['#e04848','#3fbfae','#f2c14e','#8a5ad0'][i>>1])}
- // Ventilator an Turm C
- {const vx=1425-ox,vy=300-oy;P(vx,vy-10,6,20,'#3a3a48');const a=t*20;for(let k=0;k<3;k++){const q=a+k*2.1;L(vx+6,vy,vx+6+Math.cos(q)*2,vy+Math.sin(q)*9,'#9aa0aa')}
-  g.globalAlpha=.3;for(let i=0;i<8;i++){const q=(t*1.5+i/8)%1;P(vx+10+q*140,vy-8+(i*7)%18,6,1,'#e8d8c8')}g.globalAlpha=1}
- // Dampf über Kaminen
- for(const k of['kamin1','kamin2','kamin']){const b=DLOC[k],on=Math.sin(r.t*1.7+b.x)>.2;for(let i=0;i<5;i++){const q=(t*1.2+i/5)%1;g.globalAlpha=(on?.55:.18)*(1-q);D(b.x-ox+Math.sin(q*5+i)*3,b.y-oy-4-q*60,2+q*5,'#e8e0d8')}g.globalAlpha=1}
- // Kran
- {const c=r.crane,x=c.x-ox,y=c.y-oy;L(x+c.w/2,170-oy,x+c.w/2,y,'#2a2a38');P(x,y,c.w,c.h,'#f2c14e');for(let i=0;i<c.w;i+=6)P(x+i,y,3,c.h,'#2a2a38')}
- // Funkenvorhang
- {P(512-ox,224-oy,24,6,'#4a4a58');if(r.sparkOn)for(let i=0;i<14;i++)px(514-ox+hash(i+Math.floor(t*20))*20,230-oy+hash(i*3+Math.floor(t*20))*(GYD-230),i%2?'#fff3b0':'#ffb04a');else if((t*8|0)%2)px(524-ox,232-oy,'#ffb04a')}
- // Bewohner
- for(const k of['halle','robo','turmA','turmC','haus','lager','kran','kamin','hafen','balkon']){const L_=DLOC[k];if(k=='kran'||k=='kamin')continue;dFig('bot',L_.x-ox+(k=='balkon'?-10:-14),L_.y-oy,t,r.react&&r.react.rc=='bot'&&Math.abs(r.react.x-L_.x)<2)}
- dFig('shiba',DLOC.shiba.x-ox+10,DLOC.shiba.y-oy,t,r.react&&r.react.rc=='shiba');dFig('katze',DLOC.katze.x-ox,DLOC.katze.y-oy,t,r.react&&r.react.rc=='katze');
- // Münzen, Geheimnisse, Pakete
+ const ey0=56+(460-oy)*.05,ex0=96-ox*.03;elysium(ex0,ey0,t,.7);
+ if(r.beam>0){const mx=2405-ox,my=58-oy,f=r.beam;g.globalAlpha=.35+.15*Math.sin(t*6);L(mx,my,mx+(ex0-mx)*f,my+(ey0+10-my)*f,'#9ff');L(mx+1,my,mx+1+(ex0-mx)*f,my+(ey0+10-my)*f,'#e8fff8');g.globalAlpha=1}
+ {const hy=150+(460-oy)*.22;tile(hills('#4a3036','#3a262c',8,90),-ox*.2,hy-60);P(0,hy+30,W,H,'#3a262c');const hy2=190+(460-oy)*.4;tile(hills('#5a3a3a','#4a2f30',3,70),-ox*.4,hy2-50);if(hy2+20<H)P(0,hy2+20,W,H,'#4a2f30')}
+ // Fassaden
+ for(const b of DBG){const x=b[1]-ox,y=b[3]-24-oy;if(x>W||x+b[2]<0)continue;g.drawImage(facade(b),x,y)}
+ // Halle innen, Rohbau-Stützen
+ {const H_=HALLE,x=H_.x-ox,y=H_.y-oy;if(x<W&&x+H_.w>0){P(x,y,H_.w,GYD-H_.y,'#2a201c');for(let i=8;i<H_.w;i+=24)P(x+i,y+10,2,GYD-H_.y-10,'#342824');for(let i=0;i<H_.w;i+=16)L(x+i,y+10,x+i+16,y+20,'#3a2e28');P(x+60,y+120,40,30,'#3a2e28');P(x+64,y+124,32,22,'#4a3a2e')}}
+ for(const xx of[1962,2034,2106])P(xx-ox,300-oy,3,GYD-300,'#4a4440');
+ // Paketklappen und Bewohner
+ for(const k in DLOCR)dLedge(k,ox,oy,t);
+ for(const q of r.rects)if(q.t&&q.t!='fg')dProtrudeDraw(q,ox,oy,t);
+ // Stromkabel
+ {for(let i=0;i<50;i+=2){const x=1740+i,y=200+Math.sin(i/50*Math.PI)*8;px(x-ox,y-oy,'#1b1208')}if((t*7|0)%3==0){const i=hash(t|0)*50;px(1740+i-ox,201+Math.sin(i/50*Math.PI)*8-oy,'#9ff')}}
+ // Weiches Zeug
+ for(const s of r.soft){const x=s.x+s.o-ox,y=s.y-oy;if(x>W+20||x<-20||y>H+60||y<-60)continue;
+  if(s.k=='w'){px(x+3-s.o,y-1,'#d8d0c0');P(x,y,s.w,s.h-2,s.c);P(x+1,y+s.h-2,2,2,s.c);P(x+s.w-3,y+s.h-2,2,2,s.c);P(x,y,s.w,1,'#00000040')}
+  else if(s.k=='k'){for(let j=0;j<s.h;j+=3){const f=j/s.h;P(x+1-s.o+s.o*f,y+j,2,2,j%6?'#5a5f70':'#8a8f98')}P(x-s.o+s.o-1,y+s.h,4,4,'#3a3a48')}
+  else{P(s.x-1-ox,y-2,1,s.h+16,'#2a2a30');const wv=Math.sin(t*6+s.x)*1.5+s.o*.5;for(let i=0;i<s.w;i+=2)P(s.x-ox+i,y+Math.round(wv*i/s.w),2,s.h,s.c)}}
+ // Halle, Kran, Rohbau, Kamine, Mast, Startfeld, Hütte, Steg (vorn)
+ {const H_=HALLE,x=H_.x-ox,y=H_.y-oy;P(x-4,y-6,H_.w+8,6,'#5a3a28');for(let i=0;i<H_.w+8;i+=12)P(x-4+i,y-10,6,4,'#5a3a28');P(x,y,H_.w,10,'#7a5236');P(x,y,H_.w,1,'#a8784a');
+  P(x,y,8,110,'#6b4630');P(x+H_.w-8,y,8,40,'#6b4630');P(x+H_.w-8,540-oy,8,80,'#6b4630');P(300-ox,450-oy,200,4,'#8a6a3a');
+  TX('SCHROTTHALLE',x+H_.w/2,y+12,'#d8a845','center');P(x+H_.w-12,470-oy,4,70,'#00000030')}
+ {const hk=r.hook,x=hk.x-ox,y=hk.y-oy;P(560-ox,134-oy,222,6,'#c8a040');for(let i=0;i<222;i+=6)L(560-ox+i,134-oy,563-ox+i,139-oy,'#7a5a20');P(607-ox,130-oy,12,GYD-130,'#a8822e');for(let yy=140;yy<GYD;yy+=8)L(607-ox,yy-oy,618-ox,yy+8-oy,'#6a5020');
+  P(598-ox,176-oy,30,18,'#5a5f70');P(600-ox,178-oy,10,8,'#9ff');P(598-ox,176-oy,30,1,'#a8aeb8');L(x+4,140-oy,x+4,y,'#2a2a38');P(x,y,8,8,'#c8a040');P(x+2,y+8,4,3,'#3a3a48')}
+ for(const[yy,x0,x1]of[[540,1960,2080],[460,1990,2110],[380,1960,2080],[300,1960,2110]]){P(x0-ox,yy-oy,x1-x0,6,'#8a8480');P(x0-ox,yy-oy,x1-x0,1,'#b8b0a8');for(let i=0;i<x1-x0;i+=10)px(x0-ox+i,yy+3-oy,'#6a6460')}
+ TX('ROHBAU',2035-ox,290-oy-10,'#b8b0a8','center');
+ {const vx=1900-ox,vy=520-oy;P(vx-6,vy-10,6,20,'#3a3a48');for(let k=0;k<3;k++){const q=t*20+k*2.1;L(vx,vy,vx+Math.cos(q)*2,vy+Math.sin(q)*8,'#9aa0aa')}g.globalAlpha=.3;for(let i=0;i<6;i++){const q=(t*1.5+i/6)%1;P(vx+4+q*56,vy-8+(i*7)%16,5,1,'#e8d8c8')}g.globalAlpha=1}
+ for(const[kx,kw,top]of[[2180,18,360],[2380,20,330]]){P(kx-ox,top-oy,kw,GYD-top,'#6b4630');for(let yy=top+4;yy<GYD;yy+=6)P(kx-ox,yy-oy,kw,1,'#5a3a28');P(kx-2-ox,top-oy,kw+4,4,'#3a2618')}
+ P(2392-ox,60-oy,28,4,'#5a5f70');for(let yy=64;yy<GYD;yy+=10){L(2395-ox,yy-oy,2416-ox,yy+10-oy,'#3a3a48');L(2416-ox,yy-oy,2395-ox,yy+10-oy,'#3a3a48')}P(2395-ox,64-oy,4,GYD-64,'#2a2a38');P(2413-ox,64-oy,4,GYD-64,'#2a2a38');if((t*1.5|0)%2)P(2404-ox,54-oy,2,2,'#ff5a3a');
+ {const x=1150-ox,y=340-oy;P(x,y,100,6,'#5a5f70');P(x,y,100,1,'#9aa0aa');for(let i=0;i<100;i+=10)P(x+i,y+1,5,2,(i/10)%2?'#f2c14e':'#2a2a38');P(x+40,y+2,20,2,r.charging&&(t*6|0)%2?'#9ff':'#3fbfae');P(x+6,y+6,3,10,'#3a3a48');P(x+91,y+6,3,10,'#3a3a48');TX('WERKSTATT',x+50,y+12,'#f3e6d0','center')}
+ {const x=2130-ox,y=596-oy;P(x,y+4,36,20,'#8a5a30');for(let i=0;i<18;i++)P(x+i,y+4-i/2,36-2*i,1,'#6a3a20');P(x+12,y+12,12,12,'#1b1208');dFig('shiba',x+50,GYD-oy,t,r.react&&r.react.rc=='shiba')}
+ // Boden, Hafen, Steg
+ {const gy=GYD-oy;if(gy<H){P(0,gy,W,H-gy,'#3a2a22');P(0,gy,W,1,'#6a4a36');for(let i=0;i<W+7;i+=7){const q=hash(Math.floor((i+ox)/7));if(q>.6)P(i-((ox%7)+7)%7,gy+2+(q*6|0),3,2,'#5a4030')}
+  if(ox<200){P(-ox,gy,200,H-gy,'#2a4a5a');for(let i=0;i<8;i++)P(((t*8+i*25)%200)-ox,gy+2+(i%3)*3,5,1,'#6a9aaa')}}
+  P(60-ox,600-oy,120,4,'#7a5236');P(60-ox,600-oy,120,1,'#a8784a');for(let i=0;i<120;i+=20)P(64-ox+i,604-oy,3,16,'#4a3020');P(66-ox,588-oy,12,12,'#6a5f50');P(68-ox,580-oy,8,8,'#7a6a58')}
+ // Münzen, Geheimnisse, Pakete, Drohne
  for(const q of r.cs)if(!q.got)coin(q.x-ox,q.y-oy,t);
- for(const s of r.secs)if(!s.got){if(s.k=='crate'){const x=s.x-ox,y=s.y-oy;P(x-6,y-5,12,10,'#8a5a30');P(x-6,y-5,12,2,'#9aa0aa');px(x,y-1,'#d8a845')}else bolt(s.x-ox,s.y-oy,t)}
- for(const pk of r.pks)if(!pk.done||pk.y<GYD){if(pk.att)L(D_.x-ox,D_.y+2-oy,pk.x-ox,pk.y-4-oy,'#1b1208');if(!pk.done)dPk(pk)}
- for(const pk of r.pks)if(!pk.att&&!pk.done&&!pk.broken){const x=pk.x-ox,y=pk.y-oy-14+Math.sin(t*5)*2;TX('!',x,y-6,'#f2c14e','center')}
- if(!(r.inv>0&&(t*20|0)%2))drone(D_.x-ox,D_.y-oy,r.tilt,t);
+ for(const s of r.secs)if(!s.got){if(s.k=='crate'){const x=s.x-ox,y=s.y-oy;P(x-5,y-4,10,8,'#8a5a30');P(x-5,y-4,10,2,'#9aa0aa');px(x,y,'#d8a845')}else bolt(s.x-ox,s.y-oy,t)}
+ for(const pk of r.pks){if(pk.att)L(D_.x-ox,D_.y+1-oy,pk.x-ox,pk.y-3-oy,'#1b1208');if(!pk.done)dPk(pk)}
+ for(const pk of r.pks)if(!pk.att&&!pk.done&&!pk.broken)TX('!',pk.x-ox,pk.y-oy-18+Math.sin(t*5)*2,'#f2c14e','center');
+ if(!(r.inv>0&&(t*20|0)%2))dMini(D_.x-ox,D_.y-oy,r.tilt,t);
+ // Dampf und Funken vorn
+ for(const kx of DKAM){const top=kx<2300?360:330,on=Math.sin(t*1.4+kx)>-.2;for(let i=0;i<6;i++){const q=(t*1.1+i/6)%1;g.globalAlpha=(on?.5:.15)*(1-q);D(kx-ox+Math.sin(q*5+i)*3,top-oy-4-q*80,2+q*6,'#e8e0d8')}g.globalAlpha=1}
+ {P(462-ox,454-oy,24,4,'#4a4a58');if(r.sparkOn)for(let i=0;i<16;i++)px(466-ox+hash(i+Math.floor(t*20))*16,458-oy+hash(i*3+Math.floor(t*20))*(GYD-458),i%2?'#fff3b0':'#ffb04a');else if((t*8|0)%2)px(474-ox,460-oy,'#ffb04a')}
  drawParts(ox,oy);
  // Ziel-Marker und Randpfeil
- let tx,ty,col;if(r.carry){const L_=DLOC[r.carry.m.to];tx=L_.x;ty=L_.y-10;col='#3fbfae'}else{let best=null;for(const pk of r.pks)if(!pk.done&&!pk.broken&&!pk.att){const d=Math.hypot(pk.x-D_.x,pk.y-D_.y);if(!best||d<best.d)best={d,pk}}if(best){tx=best.pk.x;ty=best.pk.y-10;col='#f2c14e'}}
+ let tx,ty,col;if(r.carry){const L_=DLOC[r.carry.m.to];tx=L_.x;ty=L_.y-8;col='#3fbfae'}else{let best=null;for(const pk of r.pks)if(!pk.done&&!pk.broken&&!pk.att){const d=Math.hypot(pk.x-D_.x,pk.y-D_.y);if(!best||d<best.d)best={d,pk}}if(best){tx=best.pk.x;ty=best.pk.y-8;col='#f2c14e'}}
  if(tx!=null){const sx_=tx-ox,sy_=ty-oy;if(sx_>8&&sx_<W-8&&sy_>20&&sy_<H-8){if(r.carry){const ay=sy_-8+Math.sin(t*5)*2;for(let i=0;i<4;i++)P(sx_-i,ay+i,i*2+1,1,col)}}
   else{const cx=W/2,cy=H/2,a=Math.atan2(sy_-cy,sx_-cx),ex=clamp(cx+Math.cos(a)*200,10,W-10),ey=clamp(cy+Math.sin(a)*200,22,H-12);g.save();g.translate(ex,ey);g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(6,0);g.lineTo(-4,-5);g.lineTo(-4,5);g.fill();g.restore();TX(Math.round(Math.hypot(tx-D_.x,ty-D_.y)/10)+'m',ex,ey+(ey>H/2?-14:7),col,'center')}}
  // HUD
  for(let i=0;i<3;i++)heart(4+i*9,3,i<r.hearts);
  bar(34,3,50,r.bat/r.bm,r.bat<10&&(t*4|0)%2?'#e04848':r.charging?'#9ff':'#5aff8a',r.charging?'Lädt':'Akku');
  TX('Lohn '+r.pay,W/2+10,2,'#f2c14e','center');hudCoins(r,7,t);
- if(r.carry){const m=r.carry.m;let info={frag:'Zerbrechlich',eil:'Eilig',schwer:'Schwer',norm:'Paket'}[m.typ];if(m.typ=='eil'){const l=Math.max(0,Math.ceil(25+6*uv('navi')-(r.t-r.carry.t0)));info+=': '+l+' s'}if((r.carry.cond||100)<100)info+=' · '+r.carry.cond+' %';TX(info,4,H-11,'#f3e6d0')}
+ if(r.carry){const m=r.carry.m;let info={frag:'Zerbrechlich',eil:'Eilig',schwer:'Schwer',norm:'Paket'}[m.typ];if(m.typ=='eil'){const l=Math.max(0,Math.ceil(eilLim(m)-(r.t-r.carry.t0)));info+=': '+l+' s'}if((r.carry.cond||100)<100)info+=' · '+r.carry.cond+' %';TX(info,4,H-11,'#f3e6d0')}
  else if(r.t<6&&r.jobs==0)TX(touch.className=='on'?'Links: hoch/runter · Rechts: neigen':'Hoch/Runter: W S · Neigen: A D',W/2,H-12,'#f3e6d0','center');
  if(r.bat<r.bm*.25&&!r.charging&&(t*2|0)%2)TX('Akku schwach: zurück zur Werkstatt!',W/2,24,'#ff7a6a','center');
  msgDraw()}
