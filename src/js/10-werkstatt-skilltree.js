@@ -32,6 +32,7 @@ const U=[
  {id:'kreisel',br:4,n:'Kreiselstabilisator',d:'Die Rakete wackelt beim Start weniger.',c:[350,700,1200],req:()=>[[uv('ely'),'Elysium erreicht']]},
  {id:'daempfer',br:4,n:'Schwingungsdämpfer',d:'Der Balance-Ball beruhigt sich schneller.',c:[600],req:()=>[[uv('kreisel'),'Kreiselstabilisator I']]},
  {id:'rumpf',br:4,n:'Verstärkter Rumpf',d:'Hält mehr Gewackel aus.',c:[800],req:()=>[[uv('kreisel')>=2,'Kreiselstabilisator II']]},
+ {id:'klingel',br:0,n:'Fahrradklingel',d:'Ein Knopf zum Klingeln. Klingeln aus Kisten klingen anders.',c:[60]},
  {id:'magnet',br:3,n:'Münzmagnet',d:'Sammelt Münzen aus größerer Entfernung.',c:[60,150,300]},
  {id:'klee',br:3,n:'Glücksklee',d:'+15 % Münzen pro Lauf.',c:[200,450]},
  {id:'rabatt',br:3,n:'Werkstatt-Rabatt',d:'Alles 10 % billiger.',c:[500],lv:[6]}
@@ -40,7 +41,7 @@ const price=(u,st)=>Math.round(u.c[st]*(uv('rabatt')?.9:1));
 function reqs(u,st){const r=[];if(u.lv&&u.lv[st])r.push([S.lvl>=u.lv[st],'Level '+u.lv[st]]);if(u.nd)r.push([uv('drohne')>0,'Drohnen-Bausatz']);if(u.req)r.push(...u.req());return r}
 let shopTab=0;
 const BC=['#e57a33','#3fbfae','#f2c14e','#e9e1d3','#a98bff'];
-const TIER={kette:1,puste:1,feder:2,reifen:2,rahmen:3,korb:3,strecke:4,drohne:0,akku:1,motor:1,winde:2,polster:2,greif:3,navi:3,doppel:4,h1:1,rampe:2,h2:3,stab:4,h3:4,h4:5,ztank:6,h5:6,rtank:1,duese:1,kreisel:1,daempfer:2,rumpf:3,schild:2,radar:2,beine:3,magnet:1,klee:1,rabatt:1};
+const TIER={klingel:1,kette:1,puste:1,feder:2,reifen:2,rahmen:3,korb:3,strecke:4,drohne:0,akku:1,motor:1,winde:2,polster:2,greif:3,navi:3,doppel:4,h1:1,rampe:2,h2:3,stab:4,h3:4,h4:5,ztank:6,h5:6,rtank:1,duese:1,kreisel:1,daempfer:2,rumpf:3,schild:2,radar:2,beine:3,magnet:1,klee:1,rabatt:1};
 const ICO={
  kette:()=>{O(8,8,5,'#cfd3da');O(8,8,4,'#8a8f98');for(let i=0;i<8;i++){const a=i/8*TAU;P(8+Math.cos(a)*6-1,8+Math.sin(a)*6-1,2,2,'#cfd3da')}D(8,8,1.5,'#4a4a58')},
  puste:()=>{P(5,2,6,12,'#3fbfae');P(5,6,6,3,'#e8e8ef');P(6,3,1,2,'#9ff');P(5,13,6,1,'#1f6f66')},
@@ -75,6 +76,7 @@ const ICO={
  kreisel:()=>{O(8,8,6,'#cfd3da');L(2,8,14,8,'#a98bff');L(8,2,8,14,'#a98bff');D(8,8,2.5,'#f2c14e');px(8,8,'#fff')},
  daempfer:()=>{P(6,1,4,4,'#8a8f98');for(let i=0;i<4;i++)L(4,6+i*2,12,7+i*2,'#cfd3da');P(6,13,4,3,'#8a8f98')},
  rumpf:()=>{P(4,2,8,12,'#8a8f98');P(4,2,8,1,'#cfd3da');for(let i=0;i<3;i++)P(5,4+i*4,6,1,'#5a5f70');px(5,3,'#fff');px(10,3,'#fff')},
+ klingel:()=>bellDraw(8,12,null,0,0,2),
  rabatt:()=>{P(3,4,10,8,'#f2c14e');px(4,5,'#1b1208');L(6,11,10,5,'#7a3a2a');P(6,6,2,2,'#7a3a2a');P(9,9,2,2,'#7a3a2a')}
 };
 const icoC={};

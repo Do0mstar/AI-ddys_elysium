@@ -47,15 +47,15 @@ function showWardrobe(sl){if(sl)wardSl=sl;const op=ui.querySelector('.wg'),sy=mo
  const items=S.inv.map(itemGen).filter(it=>it.sl==wardSl).sort((a,b)=>b.rar-a.rar||a.name.localeCompare(b.name)),worn=S.av.wear[wardSl],wi=worn!=null?itemGen(worn):null;
  setUI(`<div class="panel side"><h2>Garderobe</h2>
  <div class="row">${S.crates?`<button class="b" data-a="crOpen" data-f>Kiste öffnen (${S.crates})</button>`:`<span class="dim">Rostige Kisten findest du in den Minispielen.</span>`}</div>
- <nav class="tabs">${['k','h','r'].map(k=>`<button class="b tab" style="--bc:var(--teal)" data-a="ward" data-v="${k}" aria-pressed="${k==wardSl}">${SLOTN[k]} (${S.inv.filter(q=>itemGen(q).sl==k).length})</button>`).join('')}</nav>
+ <nav class="tabs">${['k','h','r','b'].map(k=>`<button class="b tab" style="--bc:var(--teal)" data-a="ward" data-v="${k}" aria-pressed="${k==wardSl}">${SLOTN[k]} (${S.inv.filter(q=>itemGen(q).sl==k).length})</button>`).join('')}</nav>
  ${items.length?`<div class="wg">${items.map(it=>`<button class="wi" data-a="wear" data-v="${it.seed}" aria-pressed="${it.seed===worn}" style="--rc:${RAR[it.rar][1]}" title="${esc(itemDesc(it))}"><img src="${itemIcon(it.seed)}" alt=""><span>${esc(it.name)}<br><small class="dim">${RAR[it.rar][0]}</small></span></button>`).join('')}</div>`:`<p class="dim">Noch nichts für ${SLOTN[wardSl]}.</p>`}
  <div class="row">${wi?`<button class="b g" data-a="unwear">Ablegen</button><button class="b r" data-a="scrap" data-v="${wi.seed}">Verschrotten (+${[5,15,40,150][wi.rar]} Münzen)</button>`:''}<button class="b g" data-a="mirror">Zurück</button></div></div>`,'right');
  const np=ui.querySelector('.panel');if(np)np.scrollTop=sy}
 A('ward',v=>showWardrobe(v));
-A('wear',v=>{const sd=+v,it=itemGen(sd);S.av.wear=S.av.wear||{};if(S.av.wear[it.sl]===sd)delete S.av.wear[it.sl];else S.av.wear[it.sl]=sd;save();showWardrobe(it.sl)});
+A('wear',v=>{const sd=+v,it=itemGen(sd);S.av.wear=S.av.wear||{};if(it.sl=='b')bellSnd(it.snd);if(S.av.wear[it.sl]===sd)delete S.av.wear[it.sl];else S.av.wear[it.sl]=sd;save();showWardrobe(it.sl)});
 A('unwear',()=>{delete S.av.wear[wardSl];save();showWardrobe()});
 A('scrap',v=>{const sd=+v,it=itemGen(sd);S.inv=S.inv.filter(q=>q!==sd);if(S.av.wear[it.sl]===sd)delete S.av.wear[it.sl];S.coins+=[5,15,40,150][it.rar];save();snd('buy');showWardrobe()});
-function openCrate(){if(!S.crates)return showWardrobe();S.crates--;S.inv=S.inv||[];const seed=(Math.random()*2147483647)|0;S.inv.push(seed);save();CRT={t0:T,seed,it:itemGen(seed),shown:false};mode='crate';setTouch('');setUI('');snd('click')}
+function openCrate(){if(!S.crates)return showWardrobe();S.crates--;S.inv=S.inv||[];const seed=((Math.random()*2147483647)|0)*(Math.random()<.25?-1:1)||1;S.inv.push(seed);save();CRT={t0:T,seed,it:itemGen(seed),shown:false};mode='crate';setTouch('');setUI('');snd('click')}
 A('crOpen',openCrate);A('crNext',openCrate);
 A('crWear',()=>{if(!CRT)return;S.av.wear=S.av.wear||{};S.av.wear[CRT.it.sl]=CRT.seed;save();snd('ok');showWardrobe(CRT.it.sl)});
 A('crWard',()=>showWardrobe(CRT?CRT.it.sl:null));
@@ -70,7 +70,7 @@ function sceneCrate(t){const c=CRT;if(!c)return;const lt=t-c.t0,it=c.it,rc=RAR[i
  g.save();g.translate(cx,cy-46);g.rotate(t*.6);g.globalAlpha=.25+.1*it.rar;for(let i=0;i<10;i++){g.rotate(TAU/10);g.fillStyle=rc;g.beginPath();g.moveTo(0,0);g.lineTo(-6,-140);g.lineTo(6,-140);g.fill()}g.restore();g.globalAlpha=1;
  if(lt<1.6){g.globalAlpha=1-(lt-1.4)/.2;P(0,0,W,H,'#fff8e8');g.globalAlpha=1}
  crateBox(cx,cy,1,lt-1.4);
- const a=Object.assign({},S.av,{wear:Object.assign({},S.av.wear||{},{[it.sl]:c.seed})});g.save();g.translate(cx,cy-20-f*6);g.scale(3,3);avatar(0,0,a,t);g.restore();
+ if(it.sl=='b'){bellDraw(cx,cy-40-f*6,it,t,lt<2.6?1:0,4);if(!c.rang&&lt>1.5){c.rang=1;bellSnd(it.snd)}}else{const a=Object.assign({},S.av,{wear:Object.assign({},S.av.wear||{},{[it.sl]:c.seed})});g.save();g.translate(cx,cy-20-f*6);g.scale(3,3);avatar(0,0,a,t);g.restore()}
  if(it.rar==3)for(let i=0;i<24;i++){const q=(lt*.5+hash(i))%1;P(cx-120+hash(i*7)*240,q*H,2,2,IPAL[i%IPAL.length])}
  TX(RAR[it.rar][0].toUpperCase(),cx,10,rc,'center',8);
  if(!c.shown&&lt>1.8){c.shown=true;snd(it.rar>=2?'up':'buy');
