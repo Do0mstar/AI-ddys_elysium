@@ -1270,7 +1270,7 @@ function stepDrone(dt){const r=R,j=r.job,D_=r.D,pk=r.pk;r.t+=dt;j.t+=dt;if(r.msg
  if(j.pt&&Math.hypot(j.pt.x-D_.x,j.pt.y-D_.y)<12){r.found++;j.pt=null;snd('flip');r.msg={s:'Seltenes Teil!',t:1.5};part(D_.x,D_.y,'#9ff',10,50)}
  stepParts(dt);if(r.over){r.over-=dt;if(r.over<=0)finish()}}
 function drawDroneRun(){const r=R,j=r.job,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd(-2,2));oy=Math.round(rnd(-2,2))}g.save();g.translate(ox,oy);
- g.drawImage(grad(['#2a1f3a','#5a3346','#9a5040','#d8844a'],180),0,0);elysium(160,30,t,.7);
+ g.drawImage(grad(['#2a1f3a','#5a3346','#9a5040','#d8844a'],180),0,0);elysium(62,48,t,.7);
  g.drawImage(hills('#4a3036','#3a262c',8,90),0,80);
  for(let i=0;i<3;i++){const x=40+i*110;P(x,60,3,110,'#3a262c');P(x-20,60,50,3,'#3a262c');L(x+28,63,x+28,80+Math.sin(t+i)*6,'#3a262c')}
  if(j.wind){g.globalAlpha=.35;for(let i=0;i<16;i++){const x=((i*41+t*j.wind*3)%W+W)%W,y=20+(i*37)%140;P(x,y,6,1,'#e8d8c8')}g.globalAlpha=1}
