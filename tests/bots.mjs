@@ -19,6 +19,16 @@ const g0=await glide({h1:1}),gMax=await glide({h1:1,rampe:3,h2:1,h3:1,h4:1,h5:1,
 console.log('Gleiter Basis:',g0,' Gleiter voll:',gMax);
 expect(g0.x>=15,'Gleiter mit Gestell fliegt mindestens 15 m weit');
 expect(gMax.h>=65,'Voll ausgebauter Gleiter erreicht die Höhe von Elysium (65 m)');
+// Drohne: Autopilot liefert die ersten Aufträge mit dem Basis-Akku
+const dr=JSON.parse(await X(`(()=>{S.u={drohne:1};S.dmd=[];S.dsec=[];startDrone();const r=R;let n=0,wp=null;
+ const ap=(tx,ty)=>{const d=r.D,vx=(d.x-d.px)/DT,vy=(d.y-d.py)/DT;DS.roll=clamp((tx-d.x)*.02-vx*.025,-1,1);DS.thr=clamp((d.y-ty)*.04-vy*.01,-1,1);return Math.abs(tx-d.x)<6&&Math.abs(ty-d.y)<8};
+ let ph=0;while(mode==='drone'&&n<120*90&&r.jobs<2){let pk=r.carry,tx,ty;
+  if(!pk){const o=r.pks.find(p=>!p.done&&!p.broken);if(!o)break;tx=o.x;ty=ph?o.y-20:Math.min(o.y,DLOC.pad.y)-80;if(ph==0&&ap(tx,ty))ph=1;else if(ph)ap(tx,ty)}
+  else{const L_=DLOC[pk.m.to];ph=0;const near=Math.abs(r.D.x-L_.x)<8;ap(L_.x,near?L_.y-ropeL()-2:Math.min(L_.y,250)-80)}
+  stepDrone(DT);n++}
+ DS.thr=DS.roll=0;return JSON.stringify({jobs:r.jobs,pay:r.pay,bat:Math.round(r.bat),h:r.hearts,s:Math.round(n/120)})})()`));
+console.log('Drohne:',dr);
+expect(dr.jobs>=2,'Drohnen-Bot liefert mit Basis-Akku zwei Aufträge');
 await browser.close();
 if(errors.length){console.error('JS-Fehler:\n  '+errors.join('\n  '));process.exit(1)}
 if(fails.length){console.error(fails.length+' Prüfung(en) fehlgeschlagen');process.exit(1)}
