@@ -1403,9 +1403,9 @@ function facade(b){const[k,bx,bw,top,st]=b,hh=GYD-top;return cache['fas'+k]||(ca
  for(let fy=24+14;fy<hh+24-20;fy+=46){P(0,fy+30,bw,2,p[2]);for(let x=10;x<bw-14;x+=20){const lit=hash(x*1.7+fy*.37+bx)>.5;
   P(x-1,fy-1,12,18,'#1e1814');P(x,fy,10,16,lit?'#c89a52':'#22202c');if(lit){P(x,fy,10,2,'#e8c070');if(hash(x+fy+bx)>.7){P(x+3,fy+7,4,9,'#3a2a20');P(x+4,fy+5,2,2,'#3a2a20')}else P(x+6,fy,4,16,'#a8702a')}else P(x+1,fy+1,3,4,'#34303e');P(x-1,fy+16,12,2,p[2]);if(hash(x*3.1+fy+bx)>.72){P(x-1,fy+14,12,3,'#6a3a20');for(let i=0;i<12;i+=2)P(x-1+i,fy+10+(hash(i+x+fy)*3|0),2,4,DGR[1+(i/2)%3]);if(hash(x+fy*2)>.5)px(x+4,fy+10,'#ff6a8a')}}}
  // Wildwuchs: Moos am Sims, Efeu von oben und von unten
- for(let x=0;x<bw;x+=3)if(hash(x*.7+bx)>.4)P(x,22+(hash(x+bx)*3|0),3,3+(hash(x*3+bx)*4|0),DGR[(hash(x*5+bx)*3)|0]);
- for(let v=2;v<bw;v+=9){const hv=hash(v*1.3+bx*.11);if(hv<.4)continue;const len=(hv-.4)*1.6*hh*.8;let xx=v;for(let y=26;y<26+len;y+=2){xx+=Math.round(Math.sin(y*.15+v)*.6);P(xx,y,1,2,DGR[0]);if(hash(y*.9+v+bx)>.45)P(xx-1+((hash(y+v)*3)|0)-1,y,2,2,DGR[1+((hash(y*2+v)*3)|0)%3])}}
- for(let v=4;v<bw;v+=11){const hv=hash(v*2.1+bx*.7);if(hv<.25)continue;const len=hv*hh*.55;for(let y=hh+24;y>hh+24-len;y-=2){const w_=Math.max(1,Math.round((1-(hh+24-y)/len)*7));for(let i=0;i<w_;i++)if(hash(y*1.1+i+v+bx)>.3)P(v+i-w_/2+Math.round(Math.sin(y*.2+v)*2),y,2,2,DGR[(hash(y+i*7+v)*4)|0])}}
+ for(let x=0;x<bw;x+=3)if(hash(x*.7+bx)>.65)P(x,22+(hash(x+bx)*3|0),3,3+(hash(x*3+bx)*4|0),DGR[(hash(x*5+bx)*3)|0]);
+ for(let v=2;v<bw;v+=13){const hv=hash(v*1.3+bx*.11);if(hv<.72)continue;const len=(hv-.5)*hh*.9;let xx=v;for(let y=26;y<26+len;y+=2){xx+=Math.round(Math.sin(y*.15+v)*.6);P(xx,y,1,2,DGR[0]);if(hash(y*.9+v+bx)>.45)P(xx-1+((hash(y+v)*3)|0)-1,y,2,2,DGR[1+((hash(y*2+v)*3)|0)%3])}}
+ for(let v=4;v<bw;v+=17){const hv=hash(v*2.1+bx*.7);if(hv<.6)continue;const len=hv*hh*.4;for(let y=hh+24;y>hh+24-len;y-=2){const w_=Math.max(1,Math.round((1-(hh+24-y)/len)*7));for(let i=0;i<w_;i++)if(hash(y*1.1+i+v+bx)>.3)P(v+i-w_/2+Math.round(Math.sin(y*.2+v)*2),y,2,2,DGR[(hash(y+i*7+v)*4)|0])}}
  g.globalAlpha=.18;P(0,24,bw,hh,'#1a1020');g.globalAlpha=1}))}
 function dFig(rc,x,y,t,happy){if(rc=='shiba'){shiba(x,y,.5);if(happy)for(let i=0;i<3;i++){const q=(t*1.2+i/3)%1;P(x-6+i*6,y-26-q*12,2,2,'#ff6a8a')}return}
  if(rc=='katze'){if(happy||(S.dmd||[]).includes(6)){P(x-12,y-9,24,9,'#b0703a');P(x-12,y-9,24,2,'#d8a060');sleepCat(x,y-7,t)}else sleepCat(x,y,t);return}
