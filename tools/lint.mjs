@@ -14,5 +14,11 @@ const files=readdirSync('src/js').filter(f=>f.endsWith('.js')).sort();const map=
 for(const f of files){const n=readFileSync('src/js/'+f,'utf8').split('\n').length;for(let i=1;i<=n;i++)map.push([f,i])}
 const off=code.startsWith('\n')?1:0;
 for(const m of res.messages){const [f,l]=map[m.line-1-off]||['?',m.line];console.error(`src/js/${f}:${l}  ${m.message}  (${m.ruleId})`)}
-if(res.errorCount){console.error(res.errorCount+' Fehler');process.exit(1)}
+// AGENTS.md muss zum Code passen: jedes Modul und jeder mode-Wert muss dort stehen
+const agents=readFileSync('AGENTS.md','utf8'),stale=[];
+for(const f of files)if(!agents.includes('`'+f+'`'))stale.push(`Modul ${f} fehlt in der Modul-Liste`);
+for(const m of new Set([...code.matchAll(/mode\s*=\s*'([a-z]+)'/g)].map(x=>x[1])))if(!agents.includes('`'+m+'`'))stale.push(`mode '${m}' fehlt in der Liste der mode-Werte`);
+for(const m of agents.matchAll(/`(\d\d-[a-z-]+\.js)`/g))if(!files.includes(m[1]))stale.push(`AGENTS.md nennt ${m[1]}, das Modul gibt es nicht mehr`);
+for(const x of stale)console.error('AGENTS.md: '+x);
+if(res.errorCount||stale.length){console.error((res.errorCount+stale.length)+' Fehler');process.exit(1)}
 console.log('Lint ok.');
