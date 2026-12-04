@@ -1,10 +1,14 @@
 /* ---------- UI ---------- */
 let uiAct={};
-let uiKey='';function setUI(html,cls=''){const m=html.match(/<h2>(.*?)<\/h2>/),k=cls+'|'+(m?m[1]:html.slice(0,40));ui.className=cls+(k!==uiKey?' an':'');uiKey=k;ui.innerHTML=html;const f=ui.querySelector('[data-f]')||ui.querySelector('button:not(:disabled)');if(f&&mode!=='bike'&&mode!=='drone'&&mode!=='fly'&&mode!=='glide')f.focus({preventScroll:true})}
+// Zurück/Abbrechen-Buttons aus dem Scrollbereich in eine feste Fußleiste des Panels holen
+function pinBack(){const pn=ui.querySelector('.panel');if(!pn||pn.classList.contains('shop'))return;
+ const pin=pn.querySelector('.pin'),bs=pin?[...pin.children]:[...pn.querySelectorAll('button')].filter(b=>/^(Zurück|Abbrechen)$/.test(b.textContent.trim()));if(!bs.length)return;
+ const ft=document.createElement('div');ft.className='pfoot';if(pin)ft.style.flexWrap='wrap';for(const b of bs){const par=b.parentElement;ft.appendChild(b);if(par!==pn&&!par.children.length&&!par.textContent.trim())par.remove()}pn.appendChild(ft)}
+let uiKey='';function setUI(html,cls=''){const m=html.match(/<h2>(.*?)<\/h2>/),k=cls+'|'+(m?m[1]:html.slice(0,40));ui.className=cls+(k!==uiKey?' an':'');uiKey=k;ui.innerHTML=html;pinBack();const f=ui.querySelector('[data-f]')||ui.querySelector('button:not(:disabled)');if(f&&mode!=='bike'&&mode!=='drone'&&mode!=='fly'&&mode!=='glide')f.focus({preventScroll:true})}
 ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;snd('click');const f=uiAct[b.dataset.a];if(f)f(b.dataset.v)});
 const A=(name,fn)=>uiAct[name]=fn;
 
-function showTitle(){mode='title';setTouch('');
+function showTitle(){if(mode!=='title')titleT0=T;mode='title';setTouch('');
  setUI(`<div class="panel col" style="align-self:flex-end;margin-bottom:4%;text-align:center"><button class="b" data-a="start" data-f>${S.started?'Weiterspielen':'Neues Spiel'}</button>${S.started?'':'<span class="dim">Baue dir zuerst deine Figur.</span>'}</div>`)}
 A('start',()=>{if(touchy)goFS();if(S.started)showHub();else showEditor()});
 let pseudoFS=false,fsTried=false;
@@ -28,7 +32,7 @@ function showEditor(){const op=ui.querySelector('.panel'),sy=mode==='editor'&&op
  <span>Name</span><input id="nm" maxlength="12" value="${esc(a.name)}" aria-label="Name">
  ${cyc('hair','Haare')}${sw('hc',HAIRC)}${cyc('face','Gesicht')}${cyc('top','Oberteil')}${sw('tc',CLOTH)}${cyc('legs','Hose')}${sw('lc',CLOTH)}${cyc('acc','Extra')}${sw('ac',CLOTH)}<span>Haut</span>${sw('skin',SKIN).replace('class="sw"','class="sw" style="grid-column:2"')}
  </div>${locked.length?`<p class="dim" style="margin-top:.8em">Noch gesperrt: ${esc(locked.join(', '))}</p>`:''}
- <div class="row" style="margin-top:.8em"><button class="b" data-a="edok">Fertig</button><button class="b g" data-a="edrnd">Zufall</button><button class="b t" data-a="ward">Garderobe${S.crates?` (${S.crates} Kiste${S.crates>1?'n':''})`:''}</button></div></div>`,'right');
+ <div class="row pin" style="margin-top:.8em"><button class="b" data-a="edok">Fertig</button><button class="b g" data-a="edrnd">Zufall</button><button class="b t" data-a="ward">Garderobe${S.crates?` (${S.crates} Kiste${S.crates>1?'n':''})`:''}</button></div></div>`,'right');
  const nm=document.getElementById('nm');nm.addEventListener('input',()=>{S.av.name=nm.value.trim().slice(0,12)||'Funke';save()});
  const np=ui.querySelector('.panel');if(np)np.scrollTop=sy;
  if(edSel){const b=ui.querySelector(`[data-v="${edSel}"]`);if(b)b.focus({preventScroll:true})}}

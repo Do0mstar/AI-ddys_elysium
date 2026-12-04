@@ -170,6 +170,9 @@ kbd{border-color:var(--brass2)}
 #touch .brake{pointer-events:auto;touch-action:none;position:relative;width:12cqw;height:24cqw;min-width:56px;min-height:110px;align-self:flex-end;border-radius:6cqw;border:.6cqw solid #b8862e;background:linear-gradient(#1a120a,#3a1a10);box-shadow:inset 0 0 0 .4cqw rgba(255,230,160,.25);display:block}
 #touch .brake b{position:absolute;left:50%;top:0;width:9cqw;height:9cqw;min-width:42px;min-height:42px;margin-left:calc(max(9cqw,42px)/-2);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffc8a0,#c8703a 60%,#5a2a10);box-shadow:0 .3cqw 0 #000}
 #touch .brake span{position:absolute;left:-50%;right:-50%;top:-2.2em;text-align:center;color:#f3e6d0;font:400 clamp(7px,1.3cqw,11px) "Press Start 2P",monospace;text-shadow:1px 1px 0 #000}
+.pfoot{position:sticky;bottom:-1.1em;margin:.8em -1.3em -1.1em;padding:.6em 1.3em 1.1em;background:rgba(22,14,10,.98);border-top:.15em solid #4a362a;display:flex;gap:.6em;justify-content:flex-start;z-index:2}
+.pfoot .b{flex:none}
+
 </style>
 </head>
 <body>
@@ -436,6 +439,19 @@ function heli(x,y,p,ra,t){x=Math.round(x);y=Math.round(y);
 function coin(x,y,t){const w=[3,2,1,2][Math.floor(t*8+x*.07)&3];P(x-w,y-2,w*2,5,'#f2c14e');P(x-w+(w>1?1:0),y-3,Math.max(1,w*2-2),7,'#f2c14e');if(w>1)P(x-w+1,y-1,1,3,'#fff3b0');P(x+w-1,y-2,1,5,'#c8901c')}
 function heart(x,y,on){const c=on?'#e04848':'#3a2a2a';P(x+1,y,2,1,c);P(x+4,y,2,1,c);P(x,y+1,7,2,c);P(x+1,y+3,5,1,c);P(x+2,y+4,3,1,c);px(x+3,y+5,c);if(on)px(x+1,y+1,'#ff9a9a')}
 function bolt(x,y,t){const c=(t*6|0)%2?'#9ff':'#3fbfae';P(x-2,y-2,5,5,'#cfd3da');P(x-1,y-1,3,3,'#8a8f98');px(x,y,c);g.globalAlpha=.3;O(x,y,5+Math.sin(t*6),'#9ff');g.globalAlpha=1}
+// Dramatischer Titel: Buchstaben fallen ein, Messing-Relief mit Tiefe, Glanz, Funken
+let titleT0=-9;
+function titleLogo(t){const lt=t-titleT0,ease=q=>{q=clamp(q,0,1);const n=7.5625,d=2.75;if(q<1/d)return n*q*q;if(q<2/d)return n*(q-=1.5/d)*q+.75;if(q<2.5/d)return n*(q-=2.25/d)*q+.9375;return n*(q-=2.625/d)*q+.984375};
+ const L1='AI-DDYS',L2='ELYSIUM',x0=12,all=L1.length+L2.length,land=.35+all*.07+.5,sh=lt>land&&lt<land+.35?Math.round(Math.sin(lt*70)*2*(1-(lt-land)/.35)):0;
+ const glyph=(c,x,y,sz,k)=>{g.font=sz+'px "Press Start 2P",monospace';g.textAlign='left';g.textBaseline='top';
+  const dep=sz>16?4:3;for(let d=dep;d>0;d--){g.fillStyle=d==dep?'#1b0c06':'#5a2a10';g.fillText(c,x+d,y+d)}
+  g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(c,x+dx,y+dy);
+  const gr=g.createLinearGradient(0,y,0,y+sz);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.45,'#f2c14e');gr.addColorStop(.55,'#d8902a');gr.addColorStop(1,'#a0501a');g.fillStyle=gr;g.fillText(c,x,y);
+  const sw=((t*.45)%2.4)*14-4;if(Math.abs(k-sw)<1.2){g.globalAlpha=.7;g.fillStyle='#fffbe8';g.fillText(c,x,y);g.globalAlpha=1}};
+ [[L1,12,10,13,0],[L2,24,27,24,L1.length]].forEach(([w,sz,y,step,k0])=>[...w].forEach((c,i)=>{const k=k0+i,d=.35+k*.07,f=ease((lt-d)/.45);if(lt<d)return;
+  const yy=Math.round(y-(1-f)*70+sh+(lt>land+.4?Math.sin(t*1.6-k*.5):0)),xx=x0+i*(sz>16?step+1:step)+sh;glyph(c,xx,yy,sz,k);
+  if(lt-d>.38&&lt-d<.6){g.globalAlpha=.6*(1-(lt-d-.38)/.22);D(xx+sz/2,y+sz+2,3+(lt-d-.38)*20,'#c8a080');g.globalAlpha=1}}));
+ if(lt>land){for(let i=0;i<6;i++){const q=(t*.35+hash(i))%1;g.globalAlpha=(1-q)*.8;px(x0+hash(i*5)*190,56-q*50,i%2?'#ffd27a':'#ff8a3a');g.globalAlpha=1}}}
 
 /* ---------- Szenen ---------- */
 const SCN=[
@@ -779,11 +795,15 @@ function crankTick(dt){const el=document.getElementById('crank');CR.w*=Math.exp(
 
 /* ---------- UI ---------- */
 let uiAct={};
-let uiKey='';function setUI(html,cls=''){const m=html.match(/<h2>(.*?)<\/h2>/),k=cls+'|'+(m?m[1]:html.slice(0,40));ui.className=cls+(k!==uiKey?' an':'');uiKey=k;ui.innerHTML=html;const f=ui.querySelector('[data-f]')||ui.querySelector('button:not(:disabled)');if(f&&mode!=='bike'&&mode!=='drone'&&mode!=='fly'&&mode!=='glide')f.focus({preventScroll:true})}
+// Zurück/Abbrechen-Buttons aus dem Scrollbereich in eine feste Fußleiste des Panels holen
+function pinBack(){const pn=ui.querySelector('.panel');if(!pn||pn.classList.contains('shop'))return;
+ const pin=pn.querySelector('.pin'),bs=pin?[...pin.children]:[...pn.querySelectorAll('button')].filter(b=>/^(Zurück|Abbrechen)$/.test(b.textContent.trim()));if(!bs.length)return;
+ const ft=document.createElement('div');ft.className='pfoot';if(pin)ft.style.flexWrap='wrap';for(const b of bs){const par=b.parentElement;ft.appendChild(b);if(par!==pn&&!par.children.length&&!par.textContent.trim())par.remove()}pn.appendChild(ft)}
+let uiKey='';function setUI(html,cls=''){const m=html.match(/<h2>(.*?)<\/h2>/),k=cls+'|'+(m?m[1]:html.slice(0,40));ui.className=cls+(k!==uiKey?' an':'');uiKey=k;ui.innerHTML=html;pinBack();const f=ui.querySelector('[data-f]')||ui.querySelector('button:not(:disabled)');if(f&&mode!=='bike'&&mode!=='drone'&&mode!=='fly'&&mode!=='glide')f.focus({preventScroll:true})}
 ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;snd('click');const f=uiAct[b.dataset.a];if(f)f(b.dataset.v)});
 const A=(name,fn)=>uiAct[name]=fn;
 
-function showTitle(){mode='title';setTouch('');
+function showTitle(){if(mode!=='title')titleT0=T;mode='title';setTouch('');
  setUI(`<div class="panel col" style="align-self:flex-end;margin-bottom:4%;text-align:center"><button class="b" data-a="start" data-f>${S.started?'Weiterspielen':'Neues Spiel'}</button>${S.started?'':'<span class="dim">Baue dir zuerst deine Figur.</span>'}</div>`)}
 A('start',()=>{if(touchy)goFS();if(S.started)showHub();else showEditor()});
 let pseudoFS=false,fsTried=false;
@@ -807,7 +827,7 @@ function showEditor(){const op=ui.querySelector('.panel'),sy=mode==='editor'&&op
  <span>Name</span><input id="nm" maxlength="12" value="${esc(a.name)}" aria-label="Name">
  ${cyc('hair','Haare')}${sw('hc',HAIRC)}${cyc('face','Gesicht')}${cyc('top','Oberteil')}${sw('tc',CLOTH)}${cyc('legs','Hose')}${sw('lc',CLOTH)}${cyc('acc','Extra')}${sw('ac',CLOTH)}<span>Haut</span>${sw('skin',SKIN).replace('class="sw"','class="sw" style="grid-column:2"')}
  </div>${locked.length?`<p class="dim" style="margin-top:.8em">Noch gesperrt: ${esc(locked.join(', '))}</p>`:''}
- <div class="row" style="margin-top:.8em"><button class="b" data-a="edok">Fertig</button><button class="b g" data-a="edrnd">Zufall</button><button class="b t" data-a="ward">Garderobe${S.crates?` (${S.crates} Kiste${S.crates>1?'n':''})`:''}</button></div></div>`,'right');
+ <div class="row pin" style="margin-top:.8em"><button class="b" data-a="edok">Fertig</button><button class="b g" data-a="edrnd">Zufall</button><button class="b t" data-a="ward">Garderobe${S.crates?` (${S.crates} Kiste${S.crates>1?'n':''})`:''}</button></div></div>`,'right');
  const nm=document.getElementById('nm');nm.addEventListener('input',()=>{S.av.name=nm.value.trim().slice(0,12)||'Funke';save()});
  const np=ui.querySelector('.panel');if(np)np.scrollTop=sy;
  if(edSel){const b=ui.querySelector(`[data-v="${edSel}"]`);if(b)b.focus({preventScroll:true})}}
@@ -1477,7 +1497,7 @@ function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;sceneT
  if(mode==='story'&&ST){ST.n+=dt*40;ST.lt+=dt;const el=document.getElementById('stx');if(el)el.textContent=storyLine().slice(0,Math.floor(ST.n))}
  if(R&&(mode==='bike'||mode==='pause'||mode==='result'||mode==='drone'||mode==='fly'||mode==='glide'))(R.k=='bike'?drawBike:R.k=='drone'?drawDroneRun:R.k=='glide'?drawGlide:drawFly)();
  else if(mode==='story'&&ST){P(0,0,W,H,'#1a1410');g.save();g.translate(0,SCN[ST.i].silent?0:-30);SCENEDRAW[ST.i](T);g.restore()}
- else if(mode==='title'){sceneNight(T);{const ln=['AI-DDYS','ELYSIUM'],sh=(T*.5%3)*10-4;ln.forEach((w,j)=>[...w].forEach((c,i)=>{const k=i+j*7,yy=18+j*20+Math.round(Math.sin(T*2.4-k*.45)*1.5);TX(c,14+i*16,yy,Math.abs(k-sh)<1?'#fff3b0':'#f2c14e','left',16)}))}}
+ else if(mode==='title'){sceneNight(T);titleLogo(T)}
  else if(mode==='crate')sceneCrate(T);
  else if(mode==='editor'){sceneWorkshop(T,1);P(0,0,W,H,'rgba(0,0,0,.35)');g.save();g.translate(70,160);g.scale(4,4);avatar(0,0,S.av,T);g.restore();TX(S.av.name,70,166,'#f3e6d0','center')}
  else sceneHub(T);

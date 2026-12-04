@@ -89,3 +89,16 @@ function heli(x,y,p,ra,t){x=Math.round(x);y=Math.round(y);
 function coin(x,y,t){const w=[3,2,1,2][Math.floor(t*8+x*.07)&3];P(x-w,y-2,w*2,5,'#f2c14e');P(x-w+(w>1?1:0),y-3,Math.max(1,w*2-2),7,'#f2c14e');if(w>1)P(x-w+1,y-1,1,3,'#fff3b0');P(x+w-1,y-2,1,5,'#c8901c')}
 function heart(x,y,on){const c=on?'#e04848':'#3a2a2a';P(x+1,y,2,1,c);P(x+4,y,2,1,c);P(x,y+1,7,2,c);P(x+1,y+3,5,1,c);P(x+2,y+4,3,1,c);px(x+3,y+5,c);if(on)px(x+1,y+1,'#ff9a9a')}
 function bolt(x,y,t){const c=(t*6|0)%2?'#9ff':'#3fbfae';P(x-2,y-2,5,5,'#cfd3da');P(x-1,y-1,3,3,'#8a8f98');px(x,y,c);g.globalAlpha=.3;O(x,y,5+Math.sin(t*6),'#9ff');g.globalAlpha=1}
+// Dramatischer Titel: Buchstaben fallen ein, Messing-Relief mit Tiefe, Glanz, Funken
+let titleT0=-9;
+function titleLogo(t){const lt=t-titleT0,ease=q=>{q=clamp(q,0,1);const n=7.5625,d=2.75;if(q<1/d)return n*q*q;if(q<2/d)return n*(q-=1.5/d)*q+.75;if(q<2.5/d)return n*(q-=2.25/d)*q+.9375;return n*(q-=2.625/d)*q+.984375};
+ const L1='AI-DDYS',L2='ELYSIUM',x0=12,all=L1.length+L2.length,land=.35+all*.07+.5,sh=lt>land&&lt<land+.35?Math.round(Math.sin(lt*70)*2*(1-(lt-land)/.35)):0;
+ const glyph=(c,x,y,sz,k)=>{g.font=sz+'px "Press Start 2P",monospace';g.textAlign='left';g.textBaseline='top';
+  const dep=sz>16?4:3;for(let d=dep;d>0;d--){g.fillStyle=d==dep?'#1b0c06':'#5a2a10';g.fillText(c,x+d,y+d)}
+  g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(c,x+dx,y+dy);
+  const gr=g.createLinearGradient(0,y,0,y+sz);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.45,'#f2c14e');gr.addColorStop(.55,'#d8902a');gr.addColorStop(1,'#a0501a');g.fillStyle=gr;g.fillText(c,x,y);
+  const sw=((t*.45)%2.4)*14-4;if(Math.abs(k-sw)<1.2){g.globalAlpha=.7;g.fillStyle='#fffbe8';g.fillText(c,x,y);g.globalAlpha=1}};
+ [[L1,12,10,13,0],[L2,24,27,24,L1.length]].forEach(([w,sz,y,step,k0])=>[...w].forEach((c,i)=>{const k=k0+i,d=.35+k*.07,f=ease((lt-d)/.45);if(lt<d)return;
+  const yy=Math.round(y-(1-f)*70+sh+(lt>land+.4?Math.sin(t*1.6-k*.5):0)),xx=x0+i*(sz>16?step+1:step)+sh;glyph(c,xx,yy,sz,k);
+  if(lt-d>.38&&lt-d<.6){g.globalAlpha=.6*(1-(lt-d-.38)/.22);D(xx+sz/2,y+sz+2,3+(lt-d-.38)*20,'#c8a080');g.globalAlpha=1}}));
+ if(lt>land){for(let i=0;i<6;i++){const q=(t*.35+hash(i))%1;g.globalAlpha=(1-q)*.8;px(x0+hash(i*5)*190,56-q*50,i%2?'#ffd27a':'#ff8a3a');g.globalAlpha=1}}}
