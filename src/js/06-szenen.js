@@ -7,14 +7,50 @@ const SCN=[
  {name:'Elysium',silent:1,dur:[4.2,3.4,3.4],lines:['','','']},
  {name:'Der Mond',silent:1,dur:[3.6,3.6,4.6,18],lines:['','','','']},
 ];
-function sceneNight(t){g.drawImage(grad(['#0b0a1a','#1a1430','#2e1f3a','#4a2a3a','#6a3a3a'],180),0,0);stars(70,t,110);elysium(232,52,t);
- g.globalAlpha=.08;for(let i=0;i<3;i++){const x=((t*5*(i+1)+i*140)%480)-80;for(let k=0;k<5;k++)D(x+k*16,74+i*16+Math.sin(k+i)*2,9-Math.abs(k-2)*2,'#e8c0b0')}g.globalAlpha=1;
- g.drawImage(hills('#2a1a24','#20141c',1,80),0,90);g.drawImage(hills('#3a2228','#2a1a20',4,60),0,118);
+// Titelbild: Nacht über dem Schrottplaneten, Elysium leuchtet, unten brennt ein Lagerfeuer
+function tSky(){return cache.tSky||(cache.tSky=mk(W,H,()=>{g.drawImage(grad(['#07061a','#120f2c','#241a3c','#3e2440','#6a3440'],180),0,0);
+ // Milchstraße: schräges Band aus Staub
+ for(let i=0;i<900;i++){const f=hash(i*1.3),x=f*W,y=150-f*150+(hash(i*2.7)-.5)*40*(1+hash(i*5.1)),a=hash(i*9.9);if(y<0||y>120)continue;g.globalAlpha=.08+a*.25;px(x,y,a>.8?'#e8d8ff':a>.5?'#a898d8':'#6a5aa0')}
+ g.globalAlpha=.06;for(let i=0;i<40;i++){const f=i/40;D(f*W,150-f*150+Math.sin(i)*6,10+hash(i)*8,'#8a7ac8')}g.globalAlpha=1}))}
+function tCity(){return cache.tCity||(cache.tCity=mk(W,60,()=>{let x=0,n=0;while(x<W){const w=8+hash(n*3.1)*16,h=6+hash(n*1.7)*22*(Math.abs(x-150)<70?.5:1);P(x,60-h,w,h,'#1c1426');if(hash(n*5)>.6){P(x+w/2,60-h-6,1,6,'#1c1426')}
+  for(let yy=60-h+3;yy<58;yy+=4)for(let xx=x+2;xx<x+w-2;xx+=3)if(hash(xx*1.3+yy*7.1)>.8)px(xx,yy,hash(xx+yy)>.5?'#ffb85a':'#d8904a');x+=w+1+hash(n*7)*4;n++}}))}
+function sceneNight(t){const fx=40,fy=146,fl=1+Math.sin(t*11)*.06+Math.sin(t*17)*.04;
+ g.drawImage(tSky(),0,0);
+ for(let i=0;i<90;i++){const x=hash(i)*W,y=hash(i+99)*115,tw=Math.sin(t*(1+hash(i*3)*3)+i*7);px(x,y,tw>.7?'#fff':tw>-.2?'#b0aad0':'#5a5680');if(tw>.95&&hash(i*11)>.6){px(x-1,y,'#8a86b8');px(x+1,y,'#8a86b8');px(x,y-1,'#8a86b8');px(x,y+1,'#8a86b8')}}
+ // Sternschnuppe alle paar Sekunden
+ {const c=t%7,k=Math.floor(t/7);if(c<.7){const sx=40+hash(k)*200,sy=10+hash(k*3)*30,q=c/.7;for(let i=0;i<14;i++){g.globalAlpha=(1-i/14)*(1-q);px(sx+q*90-i*2,sy+q*36-i*.8,'#fff')}g.globalAlpha=1}}
+ // Suchscheinwerfer aus Elysium
+ g.globalCompositeOperation='lighter';for(const[ph,sp]of[[0,.35],[2.2,.27]]){const a=-Math.PI/2+Math.sin(t*sp+ph)*.75;g.save();g.translate(236,74);g.rotate(a+Math.PI/2);g.globalAlpha=.2;const gr=g.createLinearGradient(0,0,0,-170);gr.addColorStop(0,'rgba(255,235,180,1)');gr.addColorStop(1,'rgba(255,235,180,0)');g.fillStyle=gr;g.beginPath();g.moveTo(-2,0);g.lineTo(2,0);g.lineTo(16,-170);g.lineTo(-16,-170);g.fill();g.restore()}g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ elysium(232,52,t);
+ // Wolken, von unten angeleuchtet
+ for(let i=0;i<4;i++){const x=((t*(3+i*1.5)+i*120)%460)-90,y=70+i*12;g.globalAlpha=.22;for(let k=0;k<6;k++)D(x+k*13,y+Math.sin(k+i)*2,8-Math.abs(k-2.5)*1.6,'#3a2a48');g.globalAlpha=.18;for(let k=0;k<6;k++)P(x+k*13-5,y+5-Math.abs(k-2.5),10,1,'#e8a070');g.globalAlpha=1}
+ // Ferne Schrottstadt, Kran mit Warnlicht, Windrad
+ g.drawImage(hills('#2a1a2c','#20141e',1,80),0,88);
+ g.drawImage(tCity(),0,78);
+ {const kx=286,ky=78;L(kx,ky,kx,130,'#1c1426');L(kx-2,ky,kx-2,130,'#1c1426');L(kx-30,ky+2,kx+14,ky+2,'#1c1426');L(kx-24,ky+2,kx-24,ky+18,'#1c1426');if((t*1.2|0)%2)glow(kx,ky-2,4,'rgba(255,60,40,.9)')}
+ {const wx=24,wy=96;L(wx,wy,wx,128,'#20141e');const a=t*1.3;for(let k=0;k<3;k++){const q=a+k*TAU/3;L(wx,wy,wx+Math.cos(q)*10,wy+Math.sin(q)*10,'#2a1a2c')}}
+ // Nebel zwischen den Ebenen
+ g.globalAlpha=.16;for(let i=0;i<7;i++){const x=((t*4+i*70)%440)-60;D(x,116+Math.sin(i*2)*3,18,'#7a5a7a')}g.globalAlpha=1;
+ g.drawImage(hills('#3a2228','#2a1a20',4,60),0,118);
+ // Schrotthaufen-Treppe, Figur, Katze am Feuer
  for(let i=0;i<9;i++){const w=50-i*5;P(110-w/2+i,150-i*3,w,3,i%2?'#4a2f2a':'#5a3a30')}P(80,147,4,4,'#8a8f98');O(140,146,4,'#2a2a38');
- avatar(112,123,S.av,t);
- for(let i=0;i<8;i++){const p=(t*.6+i/8)%1;px(40+Math.sin(i*3+t)*4,150-p*70,p<.5?'#ffb04a':'#7a3a2a')}
- P(0,150,W,30,'#1a1014');P(36,128,8,24,'#3a2a30');P(34,126,12,3,'#5a3a40');
-}
+ avDraw(112,123,S.av,t,{back:(t%14)>9});
+ P(0,150,W,30,'#1a1014');
+ for(let x=0;x<W;x+=2){const h=hash(x*.37);if(h>.45)P(x,150-(h*6|0),1,h*6|0,'#120a10')}
+ // Laterne am alten Pfosten
+ P(36,124,6,26,'#2a1c22');P(34,122,10,3,'#3a2a30');L(41,124,48,120,'#2a1c22');P(46,120,5,4,'#3a2a30');P(47,123,3,2,'#ffe39a');
+ // Lagerfeuer
+ P(fx-7,fy+2,14,2,'#3a2418');L(fx-6,fy+3,fx+6,fy,'#5a3a22');L(fx-6,fy,fx+6,fy+3,'#4a2a18');
+ for(let i=0;i<10;i++){const q=(t*2.2+i/10)%1;g.globalAlpha=1-q;D(fx+Math.sin(t*9+i*2)*2*(1-q)+(i%3-1)*2,fy-q*12,(1-q)*3+.5,q<.25?'#ffe070':q<.55?'#ff8a2a':'#c8301a')}g.globalAlpha=1;
+ for(let i=0;i<8;i++){const p=(t*.6+i/8)%1;px(fx+Math.sin(i*3+t)*4+p*6,fy-6-p*70,p<.5?'#ffb04a':'#7a3a2a')}
+ sleepCat(72,151,t);
+ if(uv('drohne'))drone(150,108+Math.sin(t*2)*3,Math.sin(t*.7)*.3,t);
+ // Licht: Feuer, Laterne, Glühwürmchen, Vignette
+ g.globalCompositeOperation='lighter';
+ glow(fx,fy-2,70*fl,'rgba(255,100,30,.4)',.8);glow(fx,fy-4,16*fl,'rgba(255,160,60,.5)',.6);
+ glow(48,124,22,'rgba(255,220,150,.6)',.7);
+ for(let i=0;i<7;i++){const q=t*.5+i*1.9;if(Math.sin(q*1.3)>-.2)glow(70+hash(i)*200+Math.sin(q)*14,128+Math.cos(q*1.7)*10,4,'rgba(200,255,120,.9)',.4+.4*Math.sin(q*4))}
+ g.globalCompositeOperation='source-over';g.drawImage(vignette(),0,0)}
 function chalkSegs(){return[
  // Strichmaennchen
  ['c',48,58,4],['l',48,62,48,74],['l',48,66,43,70],['l',48,66,53,70],['l',48,74,44,81],['l',48,74,52,81],
