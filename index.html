@@ -1611,11 +1611,13 @@ function stepFly(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.msg
   if(r.cnt>0){r.cnt-=dt;if(r.cnt<=0){snd('up');r.msg={s:'Schub geben!',t:1.4}}}
   else if(!r.over){const inp=rkLaunchIn(r,dt),b=r.b,kr=uv('kreisel'),q=r.h>LQ[0]&&r.h<LQ[1];let thr=r.lf>0?inp.thr:0;r.thr=thr;r.tL+=dt;
    if(q&&!r.qMsg){r.qMsg=1;r.msg={s:'Max Q! Schub drosseln!',t:2}}
-   const sh=(.35+1.7*thr*thr)*(q?1.9:1)*(1-.2*kr);r.sh=sh;
-   r.nT-=dt;if(r.nT<=0){r.nx=rnd(-1,1);r.ny=rnd(-1,1);r.nT=rnd(.15,.45)}
-   b.vx+=(r.nx*sh*3.2+inp.bx*4.6)*dt;b.vy+=(r.ny*sh*3.2+inp.by*4.6)*dt;const dm=1-dt*(1.3+.7*uv('daempfer'));b.vx*=dm;b.vy*=dm;b.x+=b.vx*dt;b.y+=b.vy*dt;
-   let d=Math.hypot(b.x,b.y);if(d>1){b.x/=d;b.y/=d;b.vx*=-.4;b.vy*=-.4;d=1}
-   if(d<.35)r.green+=dt;else if(d>.7){r.hull-=dt*(d-.6)*1.4/(1+.6*uv('rumpf'));if(Math.random()<dt*12)r.parts.push({x:160+r.rx+rnd(-6,6),y:96+rnd(0,26),vx:rnd(-40,40),vy:rnd(-20,30),l:.4,c:'#ffb04a',gr:60})}
+   // Gewackel wächst progressiv mit dem Abstand zur Mitte: innen ruhig, außen wild
+   let d=Math.hypot(b.x,b.y);const prog=.3+3.5*d*d,sh=(.4+.9*thr*thr)*(q?1.6:1)*(1-.2*kr)*prog;r.sh=sh;
+   r.nT-=dt;if(r.nT<=0){r.nx=rnd(-1,1);r.ny=rnd(-1,1);r.nT=rnd(.2,.5)}
+   const out=(2.2+1.4*thr)*d*(1-.15*kr);
+   b.vx+=(r.nx*sh*2.6+b.x*out+inp.bx*6.5)*dt;b.vy+=(r.ny*sh*2.6+b.y*out+inp.by*6.5)*dt;const dm=1-dt*(2.4+.9*uv('daempfer'));b.vx*=dm;b.vy*=dm;b.x+=b.vx*dt;b.y+=b.vy*dt;
+   d=Math.hypot(b.x,b.y);if(d>1){b.x/=d;b.y/=d;b.vx*=-.4;b.vy*=-.4;d=1}
+   if(d<.35)r.green+=dt;else if(d>.75){r.hull-=dt*(d-.7)*1.1/(1+.6*uv('rumpf'));if(Math.random()<dt*12)r.parts.push({x:160+r.rx+rnd(-6,6),y:96+rnd(0,26),vx:rnd(-40,40),vy:rnd(-20,30),l:.4,c:'#ffb04a',gr:60})}
    const eff=1-.6*Math.max(0,d-.35);r.v+=(thr*115*eff-38-r.v*.22)*dt;if(r.h<=0&&r.v<0){r.v=0;r.h=0}r.h=Math.max(0,r.h+r.v*dt);
    r.lf-=thr*dt;if(r.lf<=0&&r.stage<STG.length){r.lf=0;r.sepT=(r.sepT||0)+dt;if(r.sepT>.3){r.sepT=0;sepStage(r)}}
    r.tilt+=(b.x*.7-r.tilt)*Math.min(1,dt*6);r.rx=clamp(r.rx+b.x*40*dt-r.rx*.5*dt,-50,50);
