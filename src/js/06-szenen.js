@@ -14,6 +14,8 @@ function tSky(){return cache.tSky||(cache.tSky=mk(W,H,()=>{g.drawImage(grad(['#0
  g.globalAlpha=.06;for(let i=0;i<40;i++){const f=i/40;D(f*W,150-f*150+Math.sin(i)*6,10+hash(i)*8,'#8a7ac8')}g.globalAlpha=1}))}
 function tCity(){return cache.tCity||(cache.tCity=mk(W,60,()=>{let x=0,n=0;while(x<W){const w=8+hash(n*3.1)*16,h=6+hash(n*1.7)*22*(Math.abs(x-150)<70?.5:1);P(x,60-h,w,h,'#1c1426');if(hash(n*5)>.6){P(x+w/2,60-h-6,1,6,'#1c1426')}
   for(let yy=60-h+3;yy<58;yy+=4)for(let xx=x+2;xx<x+w-2;xx+=3)if(hash(xx*1.3+yy*7.1)>.8)px(xx,yy,hash(xx+yy)>.5?'#ffb85a':'#d8904a');x+=w+1+hash(n*7)*4;n++}}))}
+// Zeichnet in eine eigene Ebene und färbt sie nächtlich dunkel ein
+function nightTint(fn,a){const c=cache.tintC||(cache.tintC=document.createElement('canvas'));c.width=W;c.height=H;const p=g;g=c.getContext('2d');fn();g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle='#140c24';g.fillRect(0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';g=p;g.drawImage(c,0,0)}
 function sceneNight(t){const fx=40,fy=146,fl=1+Math.sin(t*11)*.06+Math.sin(t*17)*.04;
  g.drawImage(tSky(),0,0);
  for(let i=0;i<90;i++){const x=hash(i)*W,y=hash(i+99)*115,tw=Math.sin(t*(1+hash(i*3)*3)+i*7);px(x,y,tw>.7?'#fff':tw>-.2?'#b0aad0':'#5a5680');if(tw>.95&&hash(i*11)>.6){px(x-1,y,'#8a86b8');px(x+1,y,'#8a86b8');px(x,y-1,'#8a86b8');px(x,y+1,'#8a86b8')}}
@@ -34,7 +36,7 @@ function sceneNight(t){const fx=40,fy=146,fl=1+Math.sin(t*11)*.06+Math.sin(t*17)
  g.drawImage(hills('#3a2228','#2a1a20',4,60),0,118);
  // Schrotthaufen-Treppe, Figur, Katze am Feuer
  for(let i=0;i<9;i++){const w=50-i*5;P(110-w/2+i,150-i*3,w,3,i%2?'#4a2f2a':'#5a3a30')}P(80,147,4,4,'#8a8f98');O(140,146,4,'#2a2a38');
- avDraw(112,123,S.av,t,{back:(t%14)>9});
+ nightTint(()=>avDraw(112,123,S.av,t,{back:(t%14)>9}),.45);
  P(0,150,W,30,'#1a1014');
  for(let x=0;x<W;x+=2){const h=hash(x*.37);if(h>.45)P(x,150-(h*6|0),1,h*6|0,'#120a10')}
  // Laterne am alten Pfosten
@@ -43,7 +45,7 @@ function sceneNight(t){const fx=40,fy=146,fl=1+Math.sin(t*11)*.06+Math.sin(t*17)
  P(fx-7,fy+2,14,2,'#3a2418');L(fx-6,fy+3,fx+6,fy,'#5a3a22');L(fx-6,fy,fx+6,fy+3,'#4a2a18');
  for(let i=0;i<10;i++){const q=(t*2.2+i/10)%1;g.globalAlpha=1-q;D(fx+Math.sin(t*9+i*2)*2*(1-q)+(i%3-1)*2,fy-q*12,(1-q)*3+.5,q<.25?'#ffe070':q<.55?'#ff8a2a':'#c8301a')}g.globalAlpha=1;
  for(let i=0;i<8;i++){const p=(t*.6+i/8)%1;px(fx+Math.sin(i*3+t)*4+p*6,fy-6-p*70,p<.5?'#ffb04a':'#7a3a2a')}
- sleepCat(72,151,t);
+ nightTint(()=>sleepCat(72,151,t),.4);
  if(uv('drohne'))drone(150,108+Math.sin(t*2)*3,Math.sin(t*.7)*.3,t);
  // Licht: Feuer, Laterne, Glühwürmchen, Vignette
  g.globalCompositeOperation='lighter';
