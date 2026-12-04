@@ -69,7 +69,7 @@ Diese Begriffe benutzt der Autor so:
 - **Startrampe**: der Raketenturm als Silhouette auf dem Müllberg im Hintergrund des Hubs (`farPad`).
 - **Seltene Teile**: `S.found`. Sie schalten Teile im Spiegel frei.
 - **Kisten**: Drops aus den Minispielen. Sie enthalten prozedurale Kosmetik (`itemGen(seed)`) in vier Seltenheiten: Gewöhnlich, Selten, Episch, Legendär.
-- **Cheats**: über ⚙ im Hub, 5× auf den Titel tippen oder 5× auf die Katze tippen.
+- **Cheats**: 5× auf die Katze im Hub tippen (oder 5× auf den Titel über dem Spiel). Einen sichtbaren Cheat-Button gibt es absichtlich nicht.
 
 ## Zusammenarbeit
 

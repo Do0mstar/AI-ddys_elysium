@@ -99,7 +99,7 @@ function hubGoal(){const b=Math.max(...S.best);let t='';
  else if(!S.u.mond)t='Nächstes Ziel: Mit der Rakete zum Mond.';
  return t?`<div class="goal">${t}</div>`:''}
 function showHub(){mode='hub';setTouch('');R=null;const n=need(S.lvl),hp=['h1','h2','h3','h4','h5'].filter(uv).length;
- setUI(`<div class="panel side hubp"><button class="b g" data-a="cheats" aria-label="Cheats" style="position:absolute;top:.5em;right:.5em;padding:.25em .5em;min-height:0;font-size:1.1em">⚙</button><div class="stats">
+ setUI(`<div class="panel side hubp"><div class="stats">
  <div class="row"><span>${esc(S.av.name)} · Level ${S.lvl}</span></div>
  <div class="row"><span class="bar" role="img" aria-label="${S.xp} von ${n} XP"><i style="width:${S.xp/n*100}%"></i></span><span class="dim">${S.xp}/${n} XP</span></div>
  <div class="row"><span class="gold">${S.coins} Münzen</span><span class="teal">${S.found} Teile</span>${uv('drohne')?`<span>Gleiter <span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span></span>`:''}</div></div>
