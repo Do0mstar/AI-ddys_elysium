@@ -159,7 +159,7 @@ kbd{border-color:var(--brass2)}
 #touch .brake span{position:absolute;left:-50%;right:-50%;top:-2.2em;text-align:center;color:#f3e6d0;font:400 clamp(7px,1.3cqw,11px) "Press Start 2P",monospace;text-shadow:1px 1px 0 #000}
 #touch .stick{pointer-events:auto;touch-action:none;position:relative;width:22cqw;height:22cqw;min-width:104px;min-height:104px;align-self:flex-end;border-radius:50%;border:.6cqw solid #b8862e;background:radial-gradient(circle,rgba(20,12,6,.35),rgba(20,12,6,.6));box-shadow:inset 0 0 0 .4cqw rgba(255,230,160,.25);display:block;font-size:clamp(8px,1.6cqw,16px)}
 #touch .stick::before{content:"";position:absolute;border:.15em dashed rgba(255,230,160,.3);border-radius:2em}
-#touch #stL::before{left:43%;right:43%;top:12%;bottom:12%}#touch #stR::before{top:43%;bottom:43%;left:12%;right:12%}
+#touch #stL::before{left:43%;right:43%;top:12%;bottom:12%}#touch #stR::before{top:43%;bottom:43%;left:12%;right:12%}#touch .stick[data-ax=xy]::before{inset:14%;border-radius:50%}
 #touch .stick b{position:absolute;left:50%;top:50%;width:9cqw;height:9cqw;min-width:44px;min-height:44px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a0,#b8862e 60%,#5a3a12);box-shadow:0 .3cqw 0 #000}
 #touch .stick.on{box-shadow:inset 0 0 0 .4cqw rgba(255,230,160,.3),0 0 2cqw rgba(242,193,78,.5)}
 #touch .stick span{position:absolute;left:-40%;right:-40%;top:-2.2em;text-align:center;color:#f3e6d0;font:400 clamp(7px,1.3cqw,11px) "Press Start 2P",monospace;text-shadow:1px 1px 0 #000}

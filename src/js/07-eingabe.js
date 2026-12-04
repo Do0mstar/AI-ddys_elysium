@@ -3,17 +3,17 @@ const K={};
 const KM={ArrowUp:'up',KeyW:'up',Space:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 let mode='title';
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=KM[e.code];
- if(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide'){if(k){K[k]=true;e.preventDefault()}if(e.code==='Escape'||e.code==='KeyP'){pause();e.preventDefault()}}
+ if(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide'){K[e.code]=true;if(k){K[k]=true;e.preventDefault()}if(e.code==='Escape'||e.code==='KeyP'){pause();e.preventDefault()}}
  else if(mode==='pause'&&(e.code==='Escape'||e.code==='KeyP'))resume();
  else if(mode==='story'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowRight')){storyNext();e.preventDefault()}
  if(e.code==='KeyM'){S.mute=!S.mute;save()}});
-addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=false});
+addEventListener('keyup',e=>{const k=KM[e.code];K[e.code]=false;if(k)K[k]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;if(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide'))pause()});
 scr.addEventListener('pointerdown',e=>{if(mode==='story'&&!e.target.closest('button')){storyNext();e.preventDefault()}});
 function setTouch(m){touch.className=m?'on':'';const btn=(k,t)=>`<button data-k="${k}">${t}</button>`;
- touch.innerHTML=m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div><div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div class="stick" id="stL" data-ax="y"><b></b><span>hoch / runter</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>neigen</span></div>`:m==='glide'?`<div>${uv('h4')?'<button id="gboost" data-k="none">Dampf</button>':''}</div><div class="brake" id="gpad" style="height:30cqw"><span>Nase</span><b style="top:35%"></b></div>`:m==='fly'?(R&&R.ph=='land'?`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>drehen</span></div>`:`<div></div><div>${btn('up','Abwerfen!')}</div>`):'';
- touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike'){bindCrank();bindBrake()}if(m==='glide')bindGlide();if(m==='drone'||m==='fly'){DS.thr=0;DS.roll=0;bindStick('stL');bindStick('stR')}}
+ touch.innerHTML=m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div><div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div class="stick" id="stL" data-ax="y"><b></b><span>hoch / runter</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>neigen</span></div>`:m==='glide'?`<div>${uv('h4')?'<button id="gboost" data-k="none">Dampf</button>':''}</div><div class="brake" id="gpad" style="height:30cqw"><span>Nase</span><b style="top:35%"></b></div>`:m==='fly'?(R&&R.ph=='land'?`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>drehen</span></div>`:`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="xy"><b></b><span>Ball in die Mitte</span></div>`):'';
+ touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike'){bindCrank();bindBrake()}if(m==='glide')bindGlide();if(m==='drone'||m==='fly'){DS.thr=0;DS.roll=0;DS.py=0;bindStick('stL');bindStick('stR')}}
 const CR={w:0,thr:0,id:null,a:0,t:0,used:false};
 function bindCrank(){const el=document.getElementById('crank');if(!el)return;CR.w=0;CR.thr=0;CR.id=null;const knob=el.querySelector('i');let rot=0;
  const ang=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
@@ -24,9 +24,9 @@ function bindCrank(){const el=document.getElementById('crank');if(!el)return;CR.
 const BRK={v:0,id:null};
 // Daumen-Hebel: federt zurück, eine Achse pro Hebel
 function bindStick(id){const el=document.getElementById(id);if(!el)return;const kn=el.querySelector('b'),ax=el.dataset.ax;let pid=null,x0=0,y0=0;
- const set=v=>{v=clamp(v,-1,1);if(ax=='y'){DS.thr=-v;kn.style.transform=`translate(-50%,calc(-50% + ${v*3.5}em))`}else{DS.roll=v;kn.style.transform=`translate(calc(-50% + ${v*3.5}em),-50%)`}el.classList.toggle('on',Math.abs(v)>.15)};
- el.addEventListener('pointerdown',e=>{pid=e.pointerId;el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();x0=r.left+r.width/2;y0=r.top+r.height/2;const R_=r.width*.36;set(ax=='y'?(e.clientY-y0)/R_:(e.clientX-x0)/R_);e.preventDefault()});
- el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const R_=el.getBoundingClientRect().width*.36;set(ax=='y'?(e.clientY-y0)/R_:(e.clientX-x0)/R_);e.preventDefault()});
+ const set=(v,w=0)=>{if(ax=='xy'){const m=Math.hypot(v,w);if(m>1){v/=m;w/=m}DS.roll=v;DS.py=w;kn.style.transform=`translate(calc(-50% + ${v*3.5}em),calc(-50% + ${w*3.5}em))`;el.classList.toggle('on',m>.15);return}v=clamp(v,-1,1);if(ax=='y'){DS.thr=-v;kn.style.transform=`translate(-50%,calc(-50% + ${v*3.5}em))`}else{DS.roll=v;kn.style.transform=`translate(calc(-50% + ${v*3.5}em),-50%)`}el.classList.toggle('on',Math.abs(v)>.15)};
+ el.addEventListener('pointerdown',e=>{pid=e.pointerId;el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();x0=r.left+r.width/2;y0=r.top+r.height/2;const R_=r.width*.36;if(ax=='xy')set((e.clientX-x0)/R_,(e.clientY-y0)/R_);else set(ax=='y'?(e.clientY-y0)/R_:(e.clientX-x0)/R_);e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const R_=el.getBoundingClientRect().width*.36;if(ax=='xy')set((e.clientX-x0)/R_,(e.clientY-y0)/R_);else set(ax=='y'?(e.clientY-y0)/R_:(e.clientX-x0)/R_);e.preventDefault()});
  const up=e=>{if(e.pointerId===pid){pid=null;set(0)}};['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,up))}
 function bindBrake(){const el=document.getElementById('brake');if(!el)return;const kn=el.querySelector('b');BRK.v=0;BRK.id=null;
  const set=e=>{const r=el.getBoundingClientRect(),k=kn.getBoundingClientRect().height;BRK.v=clamp((e.clientY-r.top-k/2)/(r.height-k),0,1);kn.style.top=`calc(${BRK.v} * (100% - ${k}px))`};

@@ -24,11 +24,14 @@ const U=[
  {id:'h5',br:2,n:'5 · Großer Kessel',d:'Das große Sparziel: genug Dampf für Elysium.',c:[1500],lv:[8],req:()=>[[uv('h4'),'Dampf-Booster']]},
  {id:'stab',br:2,n:'Böen-Dämpfer',d:'Vögel und Smog bremsen dich weniger.',c:[300],req:()=>[[uv('h2'),'Lange Flügel']]},
  {id:'ztank',br:2,n:'Dampftank',d:'+1 s Dampf pro Stufe.',c:[300,550],req:()=>[[uv('h4'),'Dampf-Booster']]},
- {id:'rtank',br:4,n:'Treibstofftank',d:'Mehr Treibstoff für die Landung.',c:[400,700,1100],req:()=>[[uv('ely'),'Elysium erreicht']]},
+ {id:'rtank',br:4,n:'Treibstofftank',d:'Mehr Treibstoff für Start und Landung.',c:[400,700,1100],req:()=>[[uv('ely'),'Elysium erreicht']]},
  {id:'duese',br:4,n:'Lenkdüsen',d:'Dreht schneller, mehr Schub.',c:[500,900],req:()=>[[uv('ely'),'Elysium erreicht']]},
  {id:'schild',br:4,n:'Hitzeschild',d:'Fängt eine harte Landung einmal ab.',c:[800],req:()=>[[uv('ely'),'Elysium erreicht']]},
  {id:'radar',br:4,n:'Landeradar',d:'Zeigt die Flugbahn beim Landen.',c:[1000],req:()=>[[uv('ely'),'Elysium erreicht']]},
  {id:'beine',br:4,n:'Landebeine',d:'Verzeihen härtere Landungen. +200 Münzen bei jeder Landung.',c:[1200],req:()=>[[uv('rtank')>=2,'Treibstofftank II']]},
+ {id:'kreisel',br:4,n:'Kreiselstabilisator',d:'Die Rakete wackelt beim Start weniger.',c:[350,700,1200],req:()=>[[uv('ely'),'Elysium erreicht']]},
+ {id:'daempfer',br:4,n:'Schwingungsdämpfer',d:'Der Balance-Ball beruhigt sich schneller.',c:[600],req:()=>[[uv('kreisel'),'Kreiselstabilisator I']]},
+ {id:'rumpf',br:4,n:'Verstärkter Rumpf',d:'Hält mehr Gewackel aus.',c:[800],req:()=>[[uv('kreisel')>=2,'Kreiselstabilisator II']]},
  {id:'magnet',br:3,n:'Münzmagnet',d:'Sammelt Münzen aus größerer Entfernung.',c:[60,150,300]},
  {id:'klee',br:3,n:'Glücksklee',d:'+15 % Münzen pro Lauf.',c:[200,450]},
  {id:'rabatt',br:3,n:'Werkstatt-Rabatt',d:'Alles 10 % billiger.',c:[500],lv:[6]}
@@ -37,7 +40,7 @@ const price=(u,st)=>Math.round(u.c[st]*(uv('rabatt')?.9:1));
 function reqs(u,st){const r=[];if(u.lv&&u.lv[st])r.push([S.lvl>=u.lv[st],'Level '+u.lv[st]]);if(u.nd)r.push([uv('drohne')>0,'Drohnen-Bausatz']);if(u.req)r.push(...u.req());return r}
 let shopTab=0;
 const BC=['#e57a33','#3fbfae','#f2c14e','#e9e1d3','#a98bff'];
-const TIER={kette:1,puste:1,feder:2,reifen:2,rahmen:3,korb:3,strecke:4,drohne:0,akku:1,motor:1,winde:2,polster:2,greif:3,navi:3,doppel:4,h1:1,rampe:2,h2:3,stab:4,h3:4,h4:5,ztank:6,h5:6,rtank:1,duese:1,schild:2,radar:2,beine:3,magnet:1,klee:1,rabatt:1};
+const TIER={kette:1,puste:1,feder:2,reifen:2,rahmen:3,korb:3,strecke:4,drohne:0,akku:1,motor:1,winde:2,polster:2,greif:3,navi:3,doppel:4,h1:1,rampe:2,h2:3,stab:4,h3:4,h4:5,ztank:6,h5:6,rtank:1,duese:1,kreisel:1,daempfer:2,rumpf:3,schild:2,radar:2,beine:3,magnet:1,klee:1,rabatt:1};
 const ICO={
  kette:()=>{O(8,8,5,'#cfd3da');O(8,8,4,'#8a8f98');for(let i=0;i<8;i++){const a=i/8*TAU;P(8+Math.cos(a)*6-1,8+Math.sin(a)*6-1,2,2,'#cfd3da')}D(8,8,1.5,'#4a4a58')},
  puste:()=>{P(5,2,6,12,'#3fbfae');P(5,6,6,3,'#e8e8ef');P(6,3,1,2,'#9ff');P(5,13,6,1,'#1f6f66')},
@@ -69,6 +72,9 @@ const ICO={
  schild:()=>{P(3,2,10,8,'#ff8a2a');P(4,10,8,2,'#ff8a2a');P(6,12,4,2,'#ff8a2a');P(5,4,6,4,'#ffd23f')},
  radar:()=>{O(8,9,6,'#3fbfae');O(8,9,3,'#3fbfae');L(8,9,13,4,'#9ff');px(11,7,'#e04848')},
  beine:()=>{P(6,2,4,8,'#e8e8ef');L(6,9,2,14,'#8a8f98');L(10,9,14,14,'#8a8f98');P(1,14,3,1,'#cfd3da');P(12,14,3,1,'#cfd3da')},
+ kreisel:()=>{O(8,8,6,'#cfd3da');L(2,8,14,8,'#a98bff');L(8,2,8,14,'#a98bff');D(8,8,2.5,'#f2c14e');px(8,8,'#fff')},
+ daempfer:()=>{P(6,1,4,4,'#8a8f98');for(let i=0;i<4;i++)L(4,6+i*2,12,7+i*2,'#cfd3da');P(6,13,4,3,'#8a8f98')},
+ rumpf:()=>{P(4,2,8,12,'#8a8f98');P(4,2,8,1,'#cfd3da');for(let i=0;i<3;i++)P(5,4+i*4,6,1,'#5a5f70');px(5,3,'#fff');px(10,3,'#fff')},
  rabatt:()=>{P(3,4,10,8,'#f2c14e');px(4,5,'#1b1208');L(6,11,10,5,'#7a3a2a');P(6,6,2,2,'#7a3a2a');P(9,9,2,2,'#7a3a2a')}
 };
 const icoC={};

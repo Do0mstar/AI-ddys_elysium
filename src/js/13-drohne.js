@@ -68,7 +68,7 @@ const nearR=(rs,x)=>rs.filter(q=>q.x<x+60&&q.x+q.w>x-60);
 const pkMass=m=>{let k=m&&m.typ=='schwer'?1-.2*uv('motor'):.5;if(uv('doppel'))k+=.3;return k};
 function hurtDrone(){const r=R;if(r.inv>0||r.over)return;r.hearts--;r.inv=1.3;r.shake=.3;snd('hit');part(r.D.x,r.D.y,'#ffb04a',10,60);if(r.hearts<=0){r.over=1.6;r.endMsg='Absturz!';r.msg={s:'Absturz!',t:3};snd('crash')}}
 // Eingabe: Daumen-Hebel (DS) oder Tasten
-const DS={thr:0,roll:0};
+const DS={thr:0,roll:0,py:0};
 function dInput(){const kt=(K.up?1:0)-(K.down?1:0),kr=(K.right?1:0)-(K.left?1:0);return{thr:clamp(DS.thr+kt,-1,1),roll:clamp(DS.roll+kr,-1,1)}}
 const DKAM=[2189,2390];
 function stepDrone(dt){const r=R,D_=r.D;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.msg=null}if(r.inv>0)r.inv-=dt;if(r.shake>0)r.shake-=dt;

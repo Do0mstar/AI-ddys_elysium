@@ -25,24 +25,36 @@ function moonT(){if(cache.moonT)return cache.moonT;const h=[];
 function moonH(x){const h=moonT(),f=clamp(x,0,MW)/4,i=Math.min(h.length-2,Math.floor(f));return h[i]+(h[i+1]-h[i])*(f-i)}
 function startFly(k){const F=FL.rocket;moonT();
  R={k:'rocket',F,t:0,over:0,endMsg:'',ph:'launch',alt:0,coins:0,found:0,parts:[],msg:{s:'Countdown!',t:1.6},shake:0,win:false,
-  h:0,v:0,stage:0,sf:1,bonus:0,deb:[],upPrev:false,rate:[],cnt:1.6,
+  h:0,v:0,stage:0,sf:1,bonus:0,deb:[],upPrev:false,rate:[],cnt:1.6,b:{x:0,y:0,vx:0,vy:0},hull:1,green:0,tL:0,nT:0,nx:0,ny:0,rx:0,tilt:0,lf:STG[0].fuel*(1+.15*uv('rtank')),thr:0,sh:0,
   L:null,fuel:0,fm:1,cam:{x:0,y:0},shUsed:0,pad:-1,mcs:[]};
  mode='fly';setUI(pzBtn());setTouch('fly')}
-const STG=[{n:'Stufe 1',burn:3.4,w:16,h:16,c:'#8a8f98',s:'#e04848'},{n:'Stufe 2',burn:3,w:12,h:11,c:'#e8e8ef',s:'#2a2a38'}];
+const STG=[{n:'Stufe 1',fuel:6,burn:3.4,w:16,h:16,c:'#8a8f98',s:'#e04848'},{n:'Stufe 2',fuel:6,burn:3,w:12,h:11,c:'#e8e8ef',s:'#2a2a38'}];
 function rkInput(){return{thr:clamp(DS.thr+(K.up?1:0),0,1),rot:clamp(DS.roll+(K.right?1:0)-(K.left?1:0),-1,1)}}
-function dropStage(r,late){const st=STG[r.stage],f=r.sf;let q,b;
- if(late){q='Zu spät!';b=-2}else if(f<.16){q='Perfekt!';b=4}else if(f<.36){q='Gut!';b=2}else{q='Zu früh!';b=0}
- r.bonus+=b;r.rate.push(q);r.msg={s:q+(b>0?' +'+b+' s Treibstoff':''),t:1.4};snd(b>=4?'ok':b>0?'flip':'no');if(b>=4)r.shake=.15;
- r.deb.push({x:160,y:124+r.stage*0,vx:rnd(-14,14),vy:20,a:0,va:rnd(-2,2),st});r.stage++;r.sf=1;r.v+=b>0?30:10;
- if(r.stage>=STG.length){r.ph='cruise';r.ct=0;r.msg={s:'Kurs auf den Mond',t:2}}}
+// Start: Schub geben und den Wackel-Ball in der Mitte halten
+const LH=1200,LQ=[350,650];
+function sepStage(r){const st=STG[r.stage];r.deb.push({x:160+r.rx,y:124,vx:rnd(-14,14),vy:20,a:r.tilt,va:rnd(-2,2),st});r.stage++;r.lf=STG[Math.min(r.stage,1)].fuel*(1+.15*uv('rtank'));
+ const a=rnd(0,TAU);r.b.vx+=Math.cos(a)*1.6;r.b.vy+=Math.sin(a)*1.6;r.shake=.35;snd('hit');r.msg={s:r.stage<STG.length?'Stufentrennung!':'Ausgebrannt!',t:1.2}}
+function rkLaunchIn(r,dt){const kt=(K.KeyW?1:0)-(K.KeyS?1:0);r.thK=clamp((r.thK||0)+kt*dt*1.4,0,1);
+ return{thr:Math.max(clamp(DS.thr,0,1),r.thK),bx:clamp(DS.roll+(K.ArrowRight?1:0)-(K.ArrowLeft?1:0),-1,1),by:clamp(DS.py+(K.ArrowDown?1:0)-(K.ArrowUp?1:0),-1,1)}}
 function stepFly(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.msg=null}if(r.shake>0)r.shake-=dt;
- const up=!!(K.up||DS.thr>.5),tap=up&&!r.upPrev;r.upPrev=up;
  if(r.ph=='launch'){
-  if(r.cnt>0){r.cnt-=dt;if(r.cnt<=0){snd('up');r.msg={s:'Abheben!',t:1}}}
-  else{r.v=Math.min(260,r.v+dt*(70+r.stage*30));r.h+=r.v*dt;r.sf-=dt/STG[r.stage].burn;
-   if(tap&&!r.over)dropStage(r,false);else if(r.sf<=0){r.sf=0;r.late=(r.late||0)+dt;r.v*=1-dt*.8;if(r.late>.6){r.late=0;dropStage(r,true)}}
-   r.alt=Math.min(40,r.h/25);for(let i=0;i<2;i++)r.parts.push({x:160+rnd(-3,3),y:150+rnd(0,4),vx:rnd(-20,20),vy:rnd(40,90),l:.6,c:Math.random()<.5?'#c8c8d0':'#8a8f98',gr:0})}}
- else if(r.ph=='cruise'){r.ct+=dt;r.h+=200*dt;r.alt=40+r.ct*3;if(r.ct>3.6){r.ph='land';const L_={x:90,y:40,vx:34,vy:4,a:.9,px:0};r.L=L_;r.fm=r.fuel=18+5*uv('rtank')+r.bonus;r.msg={s:'Weich landen!',t:2.4};
+  if(r.cnt>0){r.cnt-=dt;if(r.cnt<=0){snd('up');r.msg={s:'Schub geben!',t:1.4}}}
+  else if(!r.over){const inp=rkLaunchIn(r,dt),b=r.b,kr=uv('kreisel'),q=r.h>LQ[0]&&r.h<LQ[1];let thr=r.lf>0?inp.thr:0;r.thr=thr;r.tL+=dt;
+   if(q&&!r.qMsg){r.qMsg=1;r.msg={s:'Max Q! Schub drosseln!',t:2}}
+   const sh=(.35+1.7*thr*thr)*(q?1.9:1)*(1-.2*kr);r.sh=sh;
+   r.nT-=dt;if(r.nT<=0){r.nx=rnd(-1,1);r.ny=rnd(-1,1);r.nT=rnd(.15,.45)}
+   b.vx+=(r.nx*sh*3.2+inp.bx*4.6)*dt;b.vy+=(r.ny*sh*3.2+inp.by*4.6)*dt;const dm=1-dt*(1.3+.7*uv('daempfer'));b.vx*=dm;b.vy*=dm;b.x+=b.vx*dt;b.y+=b.vy*dt;
+   let d=Math.hypot(b.x,b.y);if(d>1){b.x/=d;b.y/=d;b.vx*=-.4;b.vy*=-.4;d=1}
+   if(d<.35)r.green+=dt;else if(d>.7){r.hull-=dt*(d-.6)*1.4/(1+.6*uv('rumpf'));if(Math.random()<dt*12)r.parts.push({x:160+r.rx+rnd(-6,6),y:96+rnd(0,26),vx:rnd(-40,40),vy:rnd(-20,30),l:.4,c:'#ffb04a',gr:60})}
+   const eff=1-.6*Math.max(0,d-.35);r.v+=(thr*115*eff-38-r.v*.22)*dt;if(r.h<=0&&r.v<0){r.v=0;r.h=0}r.h=Math.max(0,r.h+r.v*dt);
+   r.lf-=thr*dt;if(r.lf<=0&&r.stage<STG.length){r.lf=0;r.sepT=(r.sepT||0)+dt;if(r.sepT>.3){r.sepT=0;sepStage(r)}}
+   r.tilt+=(b.x*.7-r.tilt)*Math.min(1,dt*6);r.rx=clamp(r.rx+b.x*40*dt-r.rx*.5*dt,-50,50);
+   r.alt=Math.min(40,r.h/LH*40);
+   if(thr>.05)for(let i=0;i<2;i++)r.parts.push({x:160+r.rx+rnd(-3,3),y:150+rnd(0,4),vx:rnd(-20,20),vy:rnd(40,90)*thr+20,l:.6,c:Math.random()<.5?'#c8c8d0':'#8a8f98',gr:0});
+   if(r.hull<=0){r.over=2.2;r.endMsg='Rakete zerlegt!';r.msg={s:'Rakete zerlegt!',t:3};snd('crash');r.shake=.6;for(let i=0;i<30;i++)r.parts.push({x:160+r.rx,y:110,vx:rnd(-90,90),vy:rnd(-90,60),l:1,c:['#ff8a2a','#ffd23f','#8a8f98','#c8703a'][i%4],gr:60})}
+   else if(r.stage>=STG.length&&r.h<LH&&r.v<-5){r.over=2;r.endMsg='Zu wenig Schub!';r.msg={s:'Zu wenig Schub!',t:3};snd('no')}
+   else if(r.h>=LH){const st=r.green/Math.max(1,r.tL);r.bonus=Math.round(6*st);r.ph='cruise';r.ct=0;r.msg={s:'Im All! Ruhe-Bonus: +'+r.bonus+' s Treibstoff',t:2.4};snd('ok');setTouch('fly')}}}
+ else if(r.ph=='cruise'){r.ct+=dt;r.h+=200*dt;r.alt=40+r.ct*3;if(r.ct>3.6){r.ph='land';const L_={x:90,y:40,vx:34,vy:4,a:.9,px:0};r.L=L_;r.fm=r.fuel=22+5*uv('rtank')+r.bonus;r.msg={s:'Weich landen!',t:2.4};
    for(const p of MPADS)for(let i=0;i<3;i++)r.mcs.push({x:p.x+p.w/2+(i-1)*12,y:p.y-34-Math.abs(i-1)*-6,got:0});for(const[x,y]of[[300,200],[330,190],[600,220],[630,240],[880,250]])r.mcs.push({x,y,got:0});setTouch('fly')}}
  else if(r.ph=='land'){const L_=r.L;
   if(!r.over&&!L_.done){const inp=rkInput(),thr=r.fuel>0?inp.thr:0,du=uv('duese');
@@ -82,7 +94,7 @@ function moonFoot(){return cache.moonFoot||(cache.moonFoot=mk(MW,MGY+60,()=>{con
  {const x=168,y=moonH(168);P(x,y-14,1,14,'#cfd3da');P(x+1,y-14,8,5,'#e8e8ef');P(x+1,y-12,8,1,'#e04848');P(x+3,y-14,2,2,'#3a5ad0')}
  for(const p of MPADS){P(p.x,p.y,p.w,2,'#d8d8e0');for(let i=0;i<p.w;i+=6)P(p.x+i,p.y+2,3,1,'#b0b0bc')}}))}
 function drawFly(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd(-2,2));oy=Math.round(rnd(-2,2))}g.save();g.translate(ox,oy);
- if(r.ph!='land'){const h=r.h,sp=clamp(h/1600,0,1);
+ if(r.ph!='land'){const h=r.h,sp=clamp(h/1100,0,1);
   g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],180),0,0);g.globalAlpha=sp;P(0,0,W,H,'#05061a');
   for(let i=0;i<80;i++){const y=(hash(i+5)*H+h*(.05+hash(i)*.1))%H;px(hash(i)*W,y,hash(i*3)>.8?'#fff':'#8a86a8')}g.globalAlpha=1;
   // Elysium zieht vorbei, die Leute winken
@@ -93,13 +105,18 @@ function drawFly(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd
   const gy=150+h;if(gy<H+60){g.drawImage(hills('#6b4a3a','#5a3a30',2,70),0,gy-60);P(0,gy,W,60,'#3a2418');P(150,gy-4,20,4,'#5a5f70');for(let yy=gy-70;yy<gy;yy+=8){L(176,yy,186,yy+8,'#2a2a38');L(186,yy,176,yy+8,'#2a2a38')}P(176,gy-74,2,74,'#2a2a38');P(185,gy-74,2,74,'#2a2a38');L(176,gy-50,170,gy-50,'#2a2a38')}
   if(r.ph=='cruise'){const q=r.ct/3.6;g.globalAlpha=.6;for(let i=0;i<30;i++){const x=hash(i*3)*W,y=((hash(i)*H+t*400*(1+hash(i*2)))%H);L(x,y,x,y+6+q*10,'#c8c8ff')}g.globalAlpha=1;D(160,-60+q*q*120,10+q*q*90,'#d8d6cc');D(160-20*q,-60+q*q*120,4+q*q*20,'#b0aea4')}
   for(const d of r.deb){g.save();g.translate(d.x,d.y);g.rotate(d.a);P(-d.st.w/2,-d.st.h/2,d.st.w,d.st.h,d.st.c);P(-d.st.w/2,-d.st.h/2+2,d.st.w,2,d.st.s);g.restore()}
-  const bob=r.cnt>0?0:Math.sin(t*20)*.5,rx=160,ry=96+bob-(r.ph=='cruise'?r.ct*8:0);
-  rocket(rx,ry,t,r.cnt<=0&&r.ph=='cruise');rkStack(rx,ry,r.stage,t,r.cnt<=0&&r.ph=='launch');
+  const sk=r.ph=='launch'&&r.cnt<=0?r.sh*.6:0,rx=160+r.rx+rnd(-sk,sk),ry=96+rnd(-sk,sk)-(r.ph=='cruise'?r.ct*8:0);
+  g.save();g.translate(rx,ry+13);g.rotate(r.tilt||0);rocket(0,-13,t,r.ph=='cruise');rkStack(0,-13,r.stage,t,r.cnt<=0&&r.ph=='launch'&&r.thr>.05);g.restore();
   drawParts(0,0);
-  // Stufen-Anzeige
-  if(r.ph=='launch'){const gx=236,gy2=50,gh=80;P(gx,gy2,10,gh,'#1a1014');P(gx+1,gy2+gh-gh*.36,8,gh*.2,'#c8a020');P(gx+1,gy2+gh-gh*.16,8,gh*.16,'#3a9a4a');const fy=gy2+gh-gh*r.sf;P(gx-3,fy,16,2,'#fff');
-   TX(STG[Math.min(r.stage,1)].n,gx+5,gy2-12,'#f3e6d0','center');if(r.sf<.16&&r.cnt<=0&&(t*8|0)%2)TX('JETZT!',gx+5,gy2+gh+4,'#5aff8a','center');
-   for(let i=0;i<r.rate.length;i++)TX(r.rate[i],gx+16,gy2+gh-20+i*12,r.rate[i]=='Perfekt!'?'#5aff8a':r.rate[i]=='Gut!'?'#f2c14e':'#ff7a6a');
+  if(r.ph=='launch'){
+   // Wackel-Ball: in der Mitte halten
+   const bx=236,by=62,br=22,b=r.b,d=Math.hypot(b.x,b.y);D(bx,by,br+2,'#1a1014');D(bx,by,br,'#5a2020');D(bx,by,br*.7,'#6a5a20');D(bx,by,br*.35,'#205a30');O(bx,by,br,'#8a8f98');L(bx-br,by,bx+br,by,'#00000060');L(bx,by-br,bx,by+br,'#00000060');
+   const cx=bx+b.x*br*.92,cy=by+b.y*br*.92;D(cx,cy,3.5,d<.35?'#5aff8a':d<.7?'#f2c14e':'#ff5a3a');px(cx-1,cy-1,'#fff');TX('Balance',bx,by+br+4,'#f3e6d0','center');
+   // Schub, Treibstoff der Stufe, Rumpf, Höhe
+   const tx=84,ty=46,th=34;P(tx,ty,8,th,'#1a1014');P(tx+1,ty+th-th*r.thr,6,th*r.thr,r.thr>.75?'#ff8a2a':'#f2c14e');TX('Schub',tx+4,ty+th+4,'#f3e6d0','center');
+   if(r.h>LQ[0]-80&&r.h<LQ[1]&&(t*4|0)%2)TX('MAX Q',tx+4,ty-12,'#ff7a6a','center');
+   bar(4,3,46,clamp(r.lf/(STG[Math.min(r.stage,1)].fuel*(1+.15*uv('rtank'))),0,1),'#f2c14e',STG[Math.min(r.stage,1)].n);bar(60,3,40,Math.max(0,r.hull),r.hull<.35&&(t*4|0)%2?'#e04848':'#cfd3da','Rumpf');
+   P(W-12,30,4,120,'#000');P(W-11,31+118*(1-Math.min(1,r.h/LH)),2,118*Math.min(1,r.h/LH),'#a98bff');P(W-14,31+118*(1-LQ[1]/LH),8,118*(LQ[1]-LQ[0])/LH,'#ff5a3a40');TX('All',W-10,19,'#f3e6d0','center');
    if(r.cnt>0)TX(String(Math.ceil(r.cnt)),160,40,'#f2c14e','center',16)}}
  else{const L_=r.L,cx=Math.round(r.cam.x),cy=Math.round(r.cam.y);
   P(0,0,W,H,'#05061a');for(let i=0;i<80;i++)px((hash(i)*W*1.4-cx*.1)%W,(hash(i+5)*H*1.2-cy*.1)%H,hash(i*3)>.8?'#fff':'#8a86a8');
@@ -122,8 +139,8 @@ function drawFly(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd
   const mp=MPADS[2],tx=mp.x+mp.w/2-cx;if(tx>W-6||tx<6){const d=tx>W?1:-1;const ax=d>0?W-8:8,ay=H/2;g.fillStyle='#5aff8a';g.beginPath();g.moveTo(ax+d*5,ay);g.lineTo(ax-d*3,ay-5);g.lineTo(ax-d*3,ay+5);g.fill();TX('x3',ax-d*8,ay+7,'#5aff8a','center')}}
  g.restore();
  if(r.ph=='land'){bar(4,3,60,r.fuel/r.fm,r.fuel<3&&(t*4|0)%2?'#e04848':'#f2c14e','Tank');if(uv('schild'))TX(r.shUsed?'Schild weg':'Schild',72,2,r.shUsed?'#8a6a5a':'#9ff')}
- TX(r.ph=='land'?'Mond':Math.floor(r.h*2).toLocaleString('de-DE')+' m',W/2+30,2,'#f3e6d0','center');
+ TX(r.ph=='land'?'Mond':Math.floor(r.h*2).toLocaleString('de-DE')+' m',W/2+40,2,'#f3e6d0','center');
  hudCoins(r,7,t);
- if(r.ph=='launch'&&r.t<5)TX(touch.className=='on'?'Tippen, wenn der Balken im Grünen ist':'Leertaste, wenn der Balken im Grünen ist',W/2,H-12,'#f3e6d0','center');
+ if(r.ph=='launch'&&r.t<5)TX(touch.className=='on'?'Links: Schub · Rechts: Ball in die Mitte':'W S: Schub · Pfeile: Ball in die Mitte',W/2,H-12,'#f3e6d0','center');
  if(r.ph=='land'&&r.L&&r.t-(r.landT0||(r.landT0=r.t))<5)TX(touch.className=='on'?'Links: Schub · Rechts: drehen':'W: Schub · A D: drehen',W/2,H-12,'#f3e6d0','center');
  msgDraw()}
