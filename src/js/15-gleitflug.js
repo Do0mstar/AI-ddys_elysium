@@ -6,41 +6,6 @@ function glPoly(pts,c){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(([x,y])=>{x
 function glEdge(pts,c){for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];L(a[0],a[1],b[0],b[1],c)}}
 const GLK=[{n:'Holz-Segler',d:'Lackiertes Holz mit Messingbeschlägen'},{n:'Fledermaus',d:'Lederflügel, du hängst darunter',req:'Lande einmal auf Elysium'}];
 const glSkin=()=>(S.gsk==1&&S.u.ely)?1:0;
-// Kessel (Upgrade Dampf-Booster) mit Düse nach hinten
-function glBoiler(x,y,big,boost,f,idle){const o='#2a1608',cu='#c8703a',cl='#e89a5a',br='#d8a845',w=big?11:8,h=big?5:4;P(x-1,y-1,w+2,h+2,o);P(x,y,w,h,cu);P(x,y,w,1,cl);P(x,y+h-1,w,1,'#8a4a22');px(x+2,y+1,br);px(x+w-3,y+1,br);
- if(big){D(x+w-3,y+2,1.5,'#f0e2c0');px(x+w-3,y+2,'#c83a2a')}P(x-4,y+1,4,2,o);P(x-3,y+1,3,1,br);
- if(boost){P(x-9,y+1,5,2,'#ffd27a');P(x-11-f,y+1,2,2,'#fff3b0');g.globalAlpha=.6;D(x-13-f*2,y+2,2,'#e8e0d8');g.globalAlpha=1}else if(idle){g.globalAlpha=.5;D(x-6,y,1.5,'#e8e0d8');g.globalAlpha=1}}
-function glSpr(sk,p,boost,t,layer){const f=(t*12|0)%2,idle=(t*3|0)%2,k='gl'+sk+layer+p.map(Number).join('')+(boost?1:0)+f+idle;if(cache[k])return cache[k];
- return cache[k]=mk(64,40,()=>{g.translate(0,8);const o='#2a1608',br='#d8a845',w1='#8a4a22',w2='#b06a3a',w3='#d89a5a',w4='#f0c890';
-  if(sk==0){if(layer==0){// Leitwerk
-    glPoly([[4,5],[10,5],[14,14],[7,14]],o);glPoly([[5,6],[9,6],[12,13],[8,13]],w2);P(5,6,4,1,br);P(6,9,4,1,'#c83a2a');P(2,14,11,2,o);P(3,14,9,1,w3);
-    // Rumpf
-    const rows=[[10,50],[8,55],[8,58],[12,55],[20,48]];rows.forEach(([a,b],i)=>P(a-1,14+i,b-a+2,1,o));rows.forEach(([a,b],i)=>P(a,14+i,b-a,1,i==0?w3:i<3?w2:w1));
-    for(let x=12;x<54;x+=6)px(x,16,w1);[20,32].forEach(x=>P(x,14,1,5,br));P(55,15,4,3,br);px(58,16,'#fff3b0');
-    // Cockpit-Öffnung
-    P(41,13,11,2,o);P(42,13,9,2,'#2a1a10');
-    // Doppeldecker: unterer Flügel am Rumpf, Streben zum oberen
-    const x0=p[1]?28:32;glPoly([[x0,19],[54,18],[55,19],[52,20],[x0,20]],w2);glEdge([[x0,19],[54,18],[55,19],[52,20],[x0,20]],o);P(x0,19,2,1,br);
-    L(37,-2,36,14,o);L(38,-2,37,14,br);
-    // oberer Flügel über der Figur, ferne Spitze nach hinten oben
-    const wt=[[x0-6,-10],[x0+2,-5],[x0+2,-4],[x0-5,-8]];glPoly(wt,w2);glEdge(wt,o);
-    const af=[[x0,-4],[x0+5,-6],[50,-7],[55,-6],[57,-4],[54,-3],[x0,-3]];glPoly(af,w3);P(x0+5,-6,46-x0,1,w4);glEdge(af,o);for(let x=x0+4;x<54;x+=4)px(x,-5,w1);P(x0,-4,2,1,br);
-    // Kufe
-    P(34,19,14,1,o);P(35,20,12,1,br);L(38,18,37,19,o);L(45,18,46,19,o);
-    if(p[3])glBoiler(20,19,p[4],boost,f,idle)}
-   else{// vorn: Cockpitrand, vordere Strebe und Windschutz bzw. Glaskanzel
-    L(54,-3,54,14,o);L(55,-3,55,14,br);
-    P(40,14,13,1,'#f0c890');P(40,14,1,1,o);P(52,14,1,1,o);
-    if(p[2]){g.globalAlpha=.35;glPoly([[41,13],[42,5],[46,0],[51,2],[53,13]],'#8fd8c8');g.globalAlpha=1;glEdge([[41,13],[42,5],[46,0],[51,2],[53,13]],'#5a8a84');px(49,2,'#e8fff8');px(50,3,'#e8fff8')}
-    else{P(51,9,2,5,o);P(51,9,1,4,'#8fd8c8')}}}
-  else{const l1='#4a2222',l2='#6a3030',l3='#8a4038';
-   if(layer==0){const big=p[1],tx=big?2:8,pts=big?[[54,9],[40,6],[24,3],[tx,2],[7,8],[12,11],[17,10],[21,13],[27,12],[31,14],[36,13],[41,14],[45,12]]:[[54,9],[42,6],[28,4],[tx,3],[12,8],[16,11],[20,10],[24,13],[29,12],[33,14],[38,13],[42,14],[46,12]];
-    glPoly(pts,l2);for(let x=tx+4;x<48;x+=3)L(x,5,x+1,6,l3);[[pts[4]],[pts[6]],[pts[8]],[pts[10]]].forEach(([q])=>L(52,9,q[0],q[1],'#8a6224'));L(54,9,pts[2][0],pts[2][1],br);L(pts[2][0],pts[2][1],tx,pts[3][1],br);glEdge(pts,o);
-    // Gurte zur Figur
-    L(42,11,38,17,o);L(42,11,46,17,o);D(42,11,1.5,br);
-    if(p[3])glBoiler(24,15,p[4],boost,f,idle)}
-   else{// Steuerbügel vor der Figur
-    L(42,11,46,25,o);L(42,11,53,24,o);P(45,24,9,1,'#8a8f98');if(p[2]){g.globalAlpha=.4;P(52,17,2,7,'#8fd8c8');g.globalAlpha=1}}}})}
 // Großer, detaillierter Holz-Doppeldecker für den Flug (Pixelgröße 1). Ebene 0 hinter, Ebene 1 vor der Figur.
 function glBig(p,boost,t,layer){const f=(t*12|0)%2,idle=(t*3|0)%2,k='glB'+layer+p.map(Number).join('')+(boost?1:0)+f+idle;if(cache[k])return cache[k];
  return cache[k]=mk(120,60,()=>{const o='#2a1608',w1='#6a3418',w2='#8a4a22',w3='#b06a3a',w4='#d89a5a',w5='#f0c890',br='#d8a845',brd='#8a6224',brl='#fff3b0',fa='#efe4c8',fs='#c8b898',rd='#c83a2a',x0=p[1]?48:54,x1=p[1]?102:100;
@@ -81,16 +46,38 @@ function glBig(p,boost,t,layer){const f=(t*12|0)%2,idle=(t*3|0)%2,k='glB'+layer+
    // oberer Flügel über der Figur: Stoffbespannung, Rippen, Holz-Vorderkante
    const af=[[x0,11],[x0+8,8],[x1-12,7],[x1-3,8],[x1,10],[x1-4,12],[x0,12]];glPoly(af,fa);P(x0+8,8,x1-x0-20,1,'#fff8e8');P(x0+1,11,x1-x0-5,1,fs);for(let x=x0+5;x<x1-5;x+=6)P(x,9,1,3,fs);
    P(x1-6,8,4,4,w3);P(x1-6,8,4,1,w5);glEdge(af,o);P(x0,11,3,1,br);P(x0+1,12,x1-x0-6,1,brd)}})}
+// Großer Fledermaus-Gleiter (Pixelgröße 1): gepfeilter Lederflügel mit Bambusfingern, Figur liegt darunter
+function glBat(p,boost,t,layer){const f=(t*12|0)%2,idle=(t*3|0)%2,k='glF'+layer+p.map(Number).join('')+(boost?1:0)+f+idle;if(cache[k])return cache[k];
+ return cache[k]=mk(120,60,()=>{const o='#2a1608',br='#d8a845',brd='#8a6224',bam='#a8823a',l1='#3a1a1c',l2='#5a2628',l3='#7a3634',l4='#9a4a40',sx=x=>Math.round(104-(104-x)*(p[1]?1.1:1));
+  if(layer==0){const sp=[[104,24],[80,17],[50,12],[14,8],[4,8]].map(([x,y])=>[sx(x),y]),fe=[[16,24],[34,31],[52,35],[70,36],[86,33]].map(([x,y])=>[sx(x),y]);
+   const pts=[...sp];let prev=sp[sp.length-1];fe.forEach(q=>{pts.push([Math.round((prev[0]+q[0])/2),Math.round((prev[1]+q[1])/2)-3]);pts.push(q);prev=q});pts.push([98,27]);
+   glPoly(pts,l2);
+   // Schattierung: hell an der Vorderkante, dunkel zur Hinterkante, Adern
+   for(let i=0;i<sp.length-1;i++){const [ax,ay]=sp[i],[bx,by]=sp[i+1];for(let s=0;s<=1;s+=.02){const x=Math.round(ax+(bx-ax)*s),y=Math.round(ay+(by-ay)*s);P(x,y+1,1,2,l4);px(x,y+3,l3)}}
+   fe.forEach(([fx,fy],i)=>{const hx=96,hy=24;for(let s=.15;s<1;s+=.03){const x=Math.round(hx+(fx-hx)*s),y=Math.round(hy+(fy-hy)*s);px(x,y+1,l1);px(x,y+2,l1)}});
+   for(let i=0;i<18;i++){const x=sx(18+hash(i)*76),y=13+hash(i*3)*16;L(x,y,x-3-hash(i*7)*4,y+3+hash(i*5)*3,l3)}
+   glEdge(pts,o);
+   // Bambusfinger mit Messinggelenken, Vorderkanten-Holm
+   fe.forEach(([fx,fy])=>{L(96,24,fx,fy,brd);L(96,23,fx,fy-1,bam);D(Math.round((96+fx)/2),Math.round((24+fy)/2)-1,1,br)});
+   for(let i=0;i<sp.length-1;i++){L(sp[i][0],sp[i][1],sp[i+1][0],sp[i+1][1],br);L(sp[i][0],sp[i][1]+1,sp[i+1][0],sp[i+1][1]+1,brd)}
+   P(sp[sp.length-1][0]-2,7,4,3,o);px(sp[sp.length-1][0]-1,8,br);D(96,24,2.5,o);D(96,24,1.5,br);px(96,23,'#fff3b0');
+   // Haltegurte zur Figur
+   L(92,25,86,40,o);L(93,25,87,40,'#5a3a22');L(90,25,72,40,o);L(91,25,73,40,'#5a3a22');
+   // Dampfkessel unter dem Flügel, Düse nach hinten
+   if(p[3]){const big=p[4],bx=big?38:42,bw=big?20:15,by=39,bh=big?7:5;L(bx+4,by,bx+8,30,o);L(bx+bw-4,by,bx+bw-6,32,o);P(bx-1,by-1,bw+2,bh+2,o);P(bx,by,bw,bh,'#c8703a');P(bx,by,bw,1,'#e89a5a');P(bx,by+bh-1,bw,1,'#8a4a22');for(let x=bx+3;x<bx+bw;x+=4)px(x,by+1,br);
+    if(big){O(bx+bw-4,by+3,2,o);px(bx+bw-4,by+3,'#c83a2a')}P(bx-6,by+1,6,3,o);P(bx-5,by+2,5,1,br);
+    if(boost){P(bx-14,by+1,8,3,'#ffd27a');P(bx-17-f*2,by+1,4,3,'#fff3b0');g.globalAlpha=.6;D(bx-20-f*3,by+2,3,'#e8e0d8');g.globalAlpha=1}else if(idle){g.globalAlpha=.5;D(bx-9,by,2,'#e8e0d8');g.globalAlpha=1}}}
+  else{// Steuerbügel vor der Figur, optional Windschutz
+   L(96,25,90,53,o);L(97,25,91,53,brd);L(96,25,104,52,o);L(97,25,105,52,brd);P(88,52,19,3,o);P(89,53,17,1,br);D(89,53,1.5,'#3a2618');D(105,53,1.5,'#3a2618');
+   if(p[2]){g.globalAlpha=.35;glPoly([[100,38],[106,37],[107,50],[101,51]],'#8fd8c8');g.globalAlpha=1;glEdge([[100,38],[106,37],[107,50],[101,51]],'#4a7a74');px(103,40,'#e8fff8')}}})}
 // Ganzer Gleiter ohne Figur (Hub, Story)
 function gliderSprite(p,boost,t){const sk=glSkin(),k='glc'+sk+p.map(Number).join('')+(boost?1:0)+((t*12|0)%2)+((t*3|0)%2);if(cache[k])return cache[k];
- const a=glSpr(sk,p,boost,t,0),b=glSpr(sk,p,boost,t,1);return cache[k]=mk(64,40,()=>{g.drawImage(a,0,0);g.drawImage(b,0,0)})}
+ const fn=sk?glBat:glBig,a=fn(p,boost,t,0),b=fn(p,boost,t,1);return cache[k]=mk(120,60,()=>{g.drawImage(a,0,0);g.drawImage(b,0,0)})}
 // Gleiter mit Figur, im schon verschobenen und gedrehten Koordinatensystem; s = Pixelgröße des Gleiters
-function gliderDraw(p,boost,t,s){const sk=glSkin();
- if(sk==0){// großer Holz-Doppeldecker, Figur sitzt im Cockpit unter dem oberen Flügel
-  g.imageSmoothingEnabled=false;g.drawImage(glBig(p,boost,t,0),-60,-34);g.save();g.beginPath();g.rect(-80,-60,160,57);g.clip();avatar(14,9,S.av,t);g.restore();g.drawImage(glBig(p,boost,t,1),-60,-34);return}
- g.save();g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(glSpr(sk,p,boost,t,0),-32,-25);g.restore();
- g.save();g.translate(Math.round(.5*s),Math.round(3*s));g.rotate(Math.PI/2);avatar(0,0,S.av,t);g.restore();
- g.save();g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(glSpr(sk,p,boost,t,1),-32,-25);g.restore()}
+function gliderDraw(p,boost,t){const sk=glSkin(),fn=sk?glBat:glBig;g.imageSmoothingEnabled=false;g.drawImage(fn(p,boost,t,0),-60,-34);
+ // Figur: sitzt im Cockpit unter dem oberen Flügel bzw. liegt bäuchlings unter dem Lederflügel
+ g.save();if(sk==0){g.beginPath();g.rect(-80,-60,160,57);g.clip();avatar(14,9,S.av,t)}else{g.translate(5,10);g.rotate(Math.PI/2);avatar(0,0,S.av,t)}g.restore();
+ g.drawImage(fn(p,boost,t,1),-60,-34)}
 function startGlide(){const p=['h1','h2','h3','h4','h5'].map(uv),ramp=uv('rampe');
  R={k:'glide',t:0,over:0,endMsg:'',p,x:-140,y:48+22*ramp,v:0,a:0,launched:false,ph:'charge',q:0,idle:0,wob:0,upP:false,h0:48+22*ramp,v0:108+16*ramp,steam:(p[3]?2:0)+(p[4]?2.5:0)+uv('ztank'),sm:0,maxY:0,stall:0,coins:0,found:0,parts:[],msg:{s:'Kurbeln zum Spannen!',t:2.5},objs:[],shake:0,landed:0,win:false,boosting:false};
  R.sm=R.steam;const r=R;
@@ -201,8 +188,12 @@ function zepSprite(f,v){const k='zep'+f+v;if(cache[k])return cache[k];return cac
  L(26,16,28,19,o);L(42,16,40,19,o);zepPoly([[18,21],[48,21],[44,24],[22,24]],o);P(23,22,20,1,'#c8945a');
  P(27,18,16,6,o);P(28,19,14,4,'#8a4a22');P(28,19,14,1,'#b06a3a');D(39,21,1.5,'#f2c14e');P(31,16,3,3,o);P(32,17,1,1,'#e0a878')})}
 function drawZeps(r,camX,camY,t){if(!r.zp)r.zp=[0,1].map(i=>({x:i*360+rnd(0,120),y:rnd(30,95),v:rnd(5,10),c:(Math.random()*3|0)}));
- g.globalAlpha=.82;for(const z of r.zp){const wl=W+400,x=Math.round(((z.x+t*z.v-camX*.22)%wl+wl)%wl-80),y=Math.round(z.y+camY*.18+Math.sin(t*.6+z.x)*2);if(x<-70||x>W+10||y>H)continue;
-  g.drawImage(zepSprite((t*10|0)%2,z.c),x,y);if((t*2+z.x|0)%3==0){g.globalAlpha=.3;D(x+2,y+6-(t*4%1)*4,2,'#e8e0d8');g.globalAlpha=.82}}g.globalAlpha=1}
+ const hp=clamp(camY/700,0,1);g.globalAlpha=.7;for(const z of r.zp){const wl=W+400,x=Math.round(((z.x+t*z.v-camX*.22)%wl+wl)%wl-80),y=Math.round(z.y+camY*.18+Math.sin(t*.6+z.x)*2);if(x<-70||x>W+10||y>H)continue;
+  g.drawImage(zepHaze((t*10|0)%2,z.c,hp>.5),x,y);
+  // Dunstschleier vor dem Zeppelin
+  g.globalAlpha=.16;for(let i=0;i<5;i++)D(x+6+i*13+Math.sin(t*.4+i+z.x)*3,y+18+hash(i+z.c)*8,9+hash(i*3)*5,hp>.5?'#a87a8a':'#e8b088');g.globalAlpha=.82}g.globalAlpha=1}
+// Zeppelin in Dunstfarbe getaucht, damit er im Hintergrund bleibt
+function zepHaze(f,v,night){const k='zh'+f+v+(night?1:0);if(cache[k])return cache[k];return cache[k]=mk(64,32,()=>{g.drawImage(zepSprite(f,v),0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=.55;g.fillStyle=night?'#5a4a6a':'#c88a6a';g.fillRect(0,0,64,32);g.globalAlpha=1;g.globalCompositeOperation='source-over'})}
 function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd(-2,2));oy=Math.round(rnd(-2,2))}g.save();g.translate(ox,oy);
  const camX=r.x-110,camY=Math.max(0,r.y-70),SX=x=>x-camX,SY=y=>150-(y-camY),hp=clamp(camY/700,0,1);
  g.drawImage(grad(hp<.5?['#3b2a3a','#7a4a3a','#c87a4a','#e8a060']:['#1a1a3a','#3a2f5a','#7a4a6a','#c87a6a'],180),0,0);
@@ -225,12 +216,12 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
  if(r.catch&&!r.landed){const hx=SX(GXE+120),hy=SY(GYE)-4,gx=SX(r.x),gy=SY(r.y);g.globalAlpha=.6+.3*Math.sin(t*12);L(hx,hy,gx,gy,'#9ff');L(hx+1,hy,gx+1,gy,'#e8fff8');g.globalAlpha=1;D(hx,hy,2,'#3fbfae')}
  for(const p of r.parts)P(SX(p.x),SY(p.y),p.l>.2?2:1,p.l>.2?2:1,p.c);
  // Katapult-Seil und Anzeigen vor dem Start
- if(!r.launched){const ex=SX(0),ey=SY(r.h0)+7,gx=SX(r.x)+(glSkin()?14:46),gy2=SY(r.y)+(glSkin()?0:2);if(r.ph=='charge'||r.pull){L(ex,ey,gx,gy2,'#2a1a10');L(ex,ey+1,gx,gy2+1,'#5a3a22')}
+ if(!r.launched){const ex=SX(0),ey=SY(r.h0)+7,gx=SX(r.x)+(glSkin()?44:46),gy2=SY(r.y)+(glSkin()?-10:2);if(r.ph=='charge'||r.pull){L(ex,ey,gx,gy2,'#2a1a10');L(ex,ey+1,gx,gy2+1,'#5a3a22')}
   const bx=SX(-200),by=SY(r.h0)+26;
   if(r.ph=='charge'){P(bx,by,70,6,'#1a1014');P(bx+1,by+1,68*r.q,4,r.q>.9?'#5aff8a':'#f2c14e');TX('Spannung',bx+35,by+8,'#f3e6d0','center')}
   else{const w=Math.abs(r.xs);P(bx,by,70,6,'#1a1014');P(bx+1,by+1,41,4,'#8a3020');P(bx+42,by+1,14,4,'#c8a020');P(bx+56,by+1,13,4,'#3a9a4a');if(r.pull){const p=clamp((r.x-r.xs)/w,0,1);P(bx+p*68,by-2,2,10,'#fff')}TX('Ausklinken',bx+35,by+8,'#f3e6d0','center')}}
  // Gleiter
- g.save();g.translate(Math.round(SX(r.x)),Math.round(SY(r.y)));g.rotate(-r.a);gliderDraw(r.p,r.boosting,t,1.5);g.restore();
+ g.save();g.translate(Math.round(SX(r.x)),Math.round(SY(r.y)));g.rotate(-r.a);gliderDraw(r.p,r.boosting,t);g.restore();
  g.restore();
  // HUD
  const hm=Math.max(0,Math.floor(r.y/10)),dm=Math.max(0,Math.floor(r.x/10));TX(dm+' m',W/2-30,4,'#f3e6d0','center');TX('Höhe '+hm+' m',W/2+40,4,'#f3e6d0','center');
