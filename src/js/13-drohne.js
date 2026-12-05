@@ -178,6 +178,7 @@ function dLights(ox,oy,t){const r=R,D_=r.D;g.globalCompositeOperation='lighter';
  if(r.charging)glow(1200-ox,340-oy,30,'rgba(120,255,240,.5)',.5+.3*Math.sin(t*8));
  if(r.sparkOn)glow(474-ox,520-oy,40,'rgba(255,170,80,.6)',.6);
  if(r.beam>0)glow(2405-ox,58-oy,20,'rgba(150,255,255,.8)',.7);
+ if(r.blk&&!r.over){const b=r.blk,x=D_.x-ox,y=D_.y-oy,c=b.c=='#3fbfae'?'rgba(80,255,230,.8)':'rgba(255,200,80,.8)';if(Math.abs(b.dx)>10)glow(x+Math.sign(b.dx)*8,y-1,13,c,1);if(Math.abs(b.dy)>24&&Math.abs(b.dy)>Math.abs(b.dx)*.4)glow(x,y+(b.dy<0?-5:2),6,c,.7)}
  // Scheinwerfer der Drohne
  if(!r.over){const x=D_.x-ox,y=D_.y-oy+1;g.save();g.translate(x,y);g.rotate(-r.tilt*.5);cone(0,0,3,40,60,'rgba(255,245,200,.5)',.35);g.restore();glow(x+2,y-1,4,(t*4|0)%2?'rgba(90,255,140,.9)':'rgba(0,0,0,0)',1)}
  g.drawImage(sunRays(),Math.round(Math.sin(t*.2)*8),0);
@@ -209,6 +210,12 @@ function dFig(rc,x,y,t,happy){if(rc=='shiba'){shiba(x,y,.5);if(happy)for(let i=0
  if(rc=='mast')return;
  const hop=happy?Math.abs(Math.sin(t*8))*4:0;P(x-3,y-8-hop,6,6,'#8a8f98');px(x-2,y-7-hop,'#9ff');px(x+1,y-7-hop,'#9ff');P(x-2,y-2-hop,1,2,'#5a5f70');P(x+1,y-2-hop,1,2,'#5a5f70');px(x,y-9-hop,(t*3|0)%2?'#ff5a3a':'#f2c14e');
  if(happy)for(let i=0;i<2;i++){const q=(t+i/2)%1;P(x-6+i*12,y-18-q*10,2,2,'#ff6a8a')}}
+// Blinker: Die Drohne blinkt zur Seite des Ziels, je näher, desto schneller
+function dGoal(r){const D_=r.D;if(r.carry){const L_=DLOC[r.carry.m.to];return{x:L_.x,y:L_.y-8,c:'#3fbfae'}}let best=null;for(const pk of r.pks)if(!pk.done&&!pk.broken&&!pk.att){const d=Math.hypot(pk.x-D_.x,pk.y-D_.y);if(!best||d<best.d)best={d,pk}}return best?{x:best.pk.x,y:best.pk.y-8,c:'#f2c14e'}:null}
+function dBlink(r,x,y,t){const G=dGoal(r);if(!G)return;const dx=G.x-r.D.x,dy=G.y-r.D.y,d=Math.hypot(dx,dy);if(d<14)return;
+ const per=clamp(d/500,.14,.7),on=(t%per)<per*.5;r.blk=on?{dx,dy,c:G.c}:null;if(!on)return;x=Math.round(x);y=Math.round(y);
+ if(Math.abs(dx)>10){const s=Math.sign(dx),bx=x+s*8-(s<0?2:0);P(bx-1,y-3,4,3,'#1b1208');P(bx,y-2,2,2,G.c);px(bx+(s>0?2:-1),y-2,G.c)}
+ if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(dx)*.4){if(dy<0)P(x-1,y-5,2,1,G.c);else P(x-1,y+2,2,1,G.c)}}
 function dMini(x,y,tilt,t){x=Math.round(x);y=Math.round(y);const tl=Math.round(tilt*1.5);
  L(x-6,y-2+tl,x+6,y-2-tl,'#2a2a38');P(x-3,y-2,6,3,'#a8582a');P(x-2,y-3,4,1,'#d8a845');px(x+2,y-1,(t*4|0)%2?'#5aff8a':'#1b4a2a');px(x-2,y-1,'#ffe39a');P(x-1,y+1,2,1,'#2a2a38');
  const f=(t*30|0)%2;for(const s of[-1,1]){const ex=x+s*6,ey=y-3-s*tl;px(ex,ey+1,'#2a2a38');if(f)P(ex-3,ey,7,1,'#f0d890');else P(ex-1,ey,3,1,'#b8862e')}}
@@ -271,7 +278,7 @@ function drawDroneRun(){const r=R,t=r.t,D_=r.D;let sx=0,sy=0;if(r.shake>0){sx=Ma
  for(const s of r.secs)if(!s.got){if(s.k=='crate'){const x=s.x-ox,y=s.y-oy;P(x-5,y-4,10,8,'#8a5a30');P(x-5,y-4,10,2,'#9aa0aa');px(x,y,'#d8a845')}else bolt(s.x-ox,s.y-oy,t)}
  for(const pk of r.pks){if(pk.att)L(D_.x-ox,D_.y+1-oy,pk.x-ox,pk.y-3-oy,'#1b1208');if(!pk.done)dPk(pk)}
  for(const pk of r.pks)if(!pk.att&&!pk.done&&!pk.broken)TX('!',pk.x-ox,pk.y-oy-18+Math.sin(t*5)*2,'#f2c14e','center');
- if(!(r.inv>0&&(t*20|0)%2))dMini(D_.x-ox,D_.y-oy,r.tilt,t);
+ if(!(r.inv>0&&(t*20|0)%2)){dMini(D_.x-ox,D_.y-oy,r.tilt,t);dBlink(r,D_.x-ox,D_.y-oy,t)}
  // Dampf und Funken vorn
  for(const kx of DKAM){const top=kx<2300?360:330,on=Math.sin(t*1.4+kx)>-.2;for(let i=0;i<6;i++){const q=(t*1.1+i/6)%1;g.globalAlpha=(on?.5:.15)*(1-q);D(kx-ox+Math.sin(q*5+i)*3,top-oy-4-q*80,2+q*6,'#e8e0d8')}g.globalAlpha=1}
  {P(462-ox,454-oy,24,4,'#4a4a58');if(r.sparkOn)for(let i=0;i<16;i++)px(466-ox+hash(i+Math.floor(t*20))*16,458-oy+hash(i*3+Math.floor(t*20))*(GYD-458),i%2?'#fff3b0':'#ffb04a');else if((t*8|0)%2)px(474-ox,460-oy,'#ffb04a')}
@@ -279,7 +286,7 @@ function drawDroneRun(){const r=R,t=r.t,D_=r.D;let sx=0,sy=0;if(r.shake>0){sx=Ma
  // Ziel-Marker und Randpfeil
  let tx,ty,col;if(r.carry){const L_=DLOC[r.carry.m.to];tx=L_.x;ty=L_.y-8;col='#3fbfae'}else{let best=null;for(const pk of r.pks)if(!pk.done&&!pk.broken&&!pk.att){const d=Math.hypot(pk.x-D_.x,pk.y-D_.y);if(!best||d<best.d)best={d,pk}}if(best){tx=best.pk.x;ty=best.pk.y-8;col='#f2c14e'}}
  if(tx!=null){const sx_=tx-ox,sy_=ty-oy;if(sx_>8&&sx_<W-8&&sy_>20&&sy_<H-8){if(r.carry){const ay=sy_-8+Math.sin(t*5)*2;for(let i=0;i<4;i++)P(sx_-i,ay+i,i*2+1,1,col)}}
-  else{const cx=W/2,cy=H/2,a=Math.atan2(sy_-cy,sx_-cx),ex=clamp(cx+Math.cos(a)*200,10,W-10),ey=clamp(cy+Math.sin(a)*200,22,H-12);g.save();g.translate(ex,ey);g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(6,0);g.lineTo(-4,-5);g.lineTo(-4,5);g.fill();g.restore();TX(Math.round(Math.hypot(tx-D_.x,ty-D_.y)/10)+'m',ex,ey+(ey>H/2?-14:7),col,'center')}}
+  else TX(Math.round(Math.hypot(tx-D_.x,ty-D_.y)/10)+' m',W/2+10,12,col,'center')}
  // HUD
  for(let i=0;i<3;i++)heart(4+i*9,3,i<r.hearts);
  bar(34,3,50,r.bat/r.bm,r.bat<10&&(t*4|0)%2?'#e04848':r.charging?'#9ff':'#5aff8a',r.charging?'Lädt':'Akku');
