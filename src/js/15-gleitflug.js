@@ -51,15 +51,15 @@ function gRock(x,y){const xc=GXE+100,hw=96;if(Math.abs(x-xc)>hw||y>GYE)return fa
 function stepGlide(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.msg=null}if(r.shake>0)r.shake-=dt;
  for(const p of r.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=(p.gr||0)*dt;p.l-=dt}r.parts=r.parts.filter(p=>p.l>0);
  if(!r.launched){// Katapult: kurbeln spannt das Seil, loslassen startet, rechtzeitig ausklinken gibt Extra-Schwung
-  crankTick(dt);const up=!!(K.up||K.right),tap=up&&!r.upP;r.upP=up;r.y=r.h0;
+  crankTick(dt);const up=!!(K.up||K.right||K.klink),tap=up&&!r.upP;r.upP=up;r.y=r.h0;
   if(r.ph=='charge'){const inp=Math.max(CR.thr,K.left?1:0);
    if(inp>.1){r.q=Math.min(1,r.q+inp*.6*dt);r.idle=0;const qs=Math.floor(r.q*12);if(qs!=r.qs){r.qs=qs;snd('click')}}
    else if(r.q>.12){r.idle+=dt;if(r.idle>.3){r.ph='roll';r.xs=r.x;r.pull=true;r.v=0;r.msg=null;snd('hook')}}
    r.x=-140-r.q*50;r.a=.1-r.q*.06;return}
   r.v+=(r.pull?150+260*r.q:40)*dt;r.x+=r.v*dt;r.a=.12;const p=(r.x-r.xs)/(-r.xs);
   const rate=(m,s,w)=>{r.mult=m;r.wob=w;r.pull=false;r.msg={s,t:1.6};snd(m>=1.2?'ok':m>1?'flip':'no');if(m>=1.2){r.shake=.15;gpart(r.x,r.y,'#f2c14e',12,50)}};
-  if(tap&&r.pull){if(p<.6)rate(.85,'Zu früh! Der Gleiter wackelt',1.2);else if(p<.82)rate(1.1,'Gut!',0);else rate(1.25,'Perfekt! Extra-Schwung',0)}
-  if(r.x>=0){if(r.pull){rate(.8,'Zu spät! Das Seil reißt dich herum',1.6);r.shake=.3}r.launched=true;r.v=r.v0*(.75+.5*r.q)*r.mult;r.a=.3;setTouch('glide')}return}
+  if(tap&&r.pull){if(p<.6)rate(.7+.2*p/.6,'Zu früh! Der Gleiter wackelt',1.2);else if(p<.82)rate(1.1,'Gut!',0);else rate(1.25,'Perfekt! Extra-Schwung',0)}
+  if(r.x>=0||r.mult){if(r.pull){rate(.8,'Zu spät! Das Seil reißt dich herum',1.6);r.shake=.3}r.launched=true;r.v=r.v0*(.75+.5*r.q)*r.mult;r.a=.3;K.klink=K.left=false;GL.u=0;setTouch('glide')}return}
  if(r.wob>0){r.wob-=dt;r.a+=Math.sin(r.t*16)*r.wob*1.6*dt;r.v-=r.wob*10*dt}
  if(r.over){r.over-=dt;if(!r.landed){r.v*=1-dt*2.5;r.x+=r.v*dt}if(r.over<=0)finish();return}
  const kb=(K.up?1:0)-(K.down?1:0),u=kb||GL.u,boost=(K.right||GL.b)&&r.steam>0&&r.p[3];r.boosting=boost;

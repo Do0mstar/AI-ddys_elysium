@@ -875,14 +875,14 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;if(mode==='bike'||mode=
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide'))pause()});
 scr.addEventListener('pointerdown',e=>{if(mode==='story'&&!e.target.closest('button')){storyNext();e.preventDefault()}});
 function setTouch(m){touch.className=m?'on':'';const btn=(k,t)=>`<button data-k="${k}">${t}</button>`;
- touch.innerHTML=m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div>${uv('klingel')?'<button class="bellb" data-k="bell" aria-label="Klingeln">Kling</button>':''}<div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div class="stick" id="stL" data-ax="y"><b></b><span>hoch / runter</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>neigen</span></div>`:m==='glide'?(R&&R.k=='glide'&&!R.launched?`<div class="crank" id="crank"><i></i><span>kurbeln = spannen</span></div><div>${btn('up','Ausklinken')}</div>`:`<div>${uv('h4')?'<button id="gboost" data-k="none">Dampf</button>':''}</div><div class="brake" id="gpad" style="height:30cqw"><span>Nase</span><b style="top:35%"></b></div>`):m==='fly'?(R&&R.ph=='land'?`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>drehen</span></div>`:`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="xy"><b></b><span>Ball in die Mitte</span></div>`):'';
- touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike'){bindCrank();bindBrake()}if(m==='glide'){if(R&&R.k=='glide'&&!R.launched)bindCrank();else bindGlide()}if(m==='drone'||m==='fly'){DS.thr=0;DS.roll=0;DS.py=0;bindStick('stL');bindStick('stR')}}
+ touch.innerHTML=m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div>${uv('klingel')?'<button class="bellb" data-k="bell" aria-label="Klingeln">Kling</button>':''}<div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div class="stick" id="stL" data-ax="y"><b></b><span>hoch / runter</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>neigen</span></div>`:m==='glide'?(R&&R.k=='glide'&&!R.launched?`<div class="crank" id="crank"><i></i><span>↺ kurbeln = spannen</span></div><div>${btn('klink','Ausklinken')}</div>`:`<div>${uv('h4')?'<button id="gboost" data-k="none">Dampf</button>':''}</div><div class="brake" id="gpad" style="height:30cqw"><span>Nase</span><b style="top:35%"></b></div>`):m==='fly'?(R&&R.ph=='land'?`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>drehen</span></div>`:`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="xy"><b></b><span>Ball in die Mitte</span></div>`):'';
+ touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike'){bindCrank();bindBrake()}if(m==='glide'){if(R&&R.k=='glide'&&!R.launched)bindCrank(-1);else bindGlide()}if(m==='drone'||m==='fly'){DS.thr=0;DS.roll=0;DS.py=0;bindStick('stL');bindStick('stR')}}
 const CR={w:0,thr:0,id:null,a:0,t:0,used:false};
-function bindCrank(){const el=document.getElementById('crank');if(!el)return;CR.w=0;CR.thr=0;CR.id=null;const knob=el.querySelector('i');let rot=0;
+function bindCrank(sg=1){const el=document.getElementById('crank');if(!el)return;CR.w=0;CR.thr=0;CR.id=null;const knob=el.querySelector('i');let rot=0;
  const ang=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
  el.addEventListener('pointerdown',e=>{CR.id=e.pointerId;el.setPointerCapture(e.pointerId);CR.a=ang(e);CR.t=performance.now();CR.used=true;e.preventDefault()});
- el.addEventListener('pointermove',e=>{if(e.pointerId!==CR.id)return;const a=ang(e),n=performance.now();let d=a-CR.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;const dt=Math.max(8,n-CR.t)/1000;CR.a=a;CR.t=n;
-  if(d>0){CR.w=Math.min(30,CR.w*.6+(d/dt)*.4);rot+=d}else CR.w*=.8;knob.style.transform=`rotate(${rot}rad)`;e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==CR.id)return;const a=ang(e),n=performance.now();let d=a-CR.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;d*=sg;const dt=Math.max(8,n-CR.t)/1000;CR.a=a;CR.t=n;
+  if(d>0){CR.w=Math.min(30,CR.w*.6+(d/dt)*.4);rot+=d*sg}else CR.w*=.8;knob.style.transform=`rotate(${rot}rad)`;e.preventDefault()});
  const up=e=>{if(e.pointerId===CR.id)CR.id=null};['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,up))}
 const BRK={v:0,id:null};
 // Daumen-Hebel: federt zurück, eine Achse pro Hebel
@@ -1808,15 +1808,15 @@ function gRock(x,y){const xc=GXE+100,hw=96;if(Math.abs(x-xc)>hw||y>GYE)return fa
 function stepGlide(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.msg=null}if(r.shake>0)r.shake-=dt;
  for(const p of r.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=(p.gr||0)*dt;p.l-=dt}r.parts=r.parts.filter(p=>p.l>0);
  if(!r.launched){// Katapult: kurbeln spannt das Seil, loslassen startet, rechtzeitig ausklinken gibt Extra-Schwung
-  crankTick(dt);const up=!!(K.up||K.right),tap=up&&!r.upP;r.upP=up;r.y=r.h0;
+  crankTick(dt);const up=!!(K.up||K.right||K.klink),tap=up&&!r.upP;r.upP=up;r.y=r.h0;
   if(r.ph=='charge'){const inp=Math.max(CR.thr,K.left?1:0);
    if(inp>.1){r.q=Math.min(1,r.q+inp*.6*dt);r.idle=0;const qs=Math.floor(r.q*12);if(qs!=r.qs){r.qs=qs;snd('click')}}
    else if(r.q>.12){r.idle+=dt;if(r.idle>.3){r.ph='roll';r.xs=r.x;r.pull=true;r.v=0;r.msg=null;snd('hook')}}
    r.x=-140-r.q*50;r.a=.1-r.q*.06;return}
   r.v+=(r.pull?150+260*r.q:40)*dt;r.x+=r.v*dt;r.a=.12;const p=(r.x-r.xs)/(-r.xs);
   const rate=(m,s,w)=>{r.mult=m;r.wob=w;r.pull=false;r.msg={s,t:1.6};snd(m>=1.2?'ok':m>1?'flip':'no');if(m>=1.2){r.shake=.15;gpart(r.x,r.y,'#f2c14e',12,50)}};
-  if(tap&&r.pull){if(p<.6)rate(.85,'Zu früh! Der Gleiter wackelt',1.2);else if(p<.82)rate(1.1,'Gut!',0);else rate(1.25,'Perfekt! Extra-Schwung',0)}
-  if(r.x>=0){if(r.pull){rate(.8,'Zu spät! Das Seil reißt dich herum',1.6);r.shake=.3}r.launched=true;r.v=r.v0*(.75+.5*r.q)*r.mult;r.a=.3;setTouch('glide')}return}
+  if(tap&&r.pull){if(p<.6)rate(.7+.2*p/.6,'Zu früh! Der Gleiter wackelt',1.2);else if(p<.82)rate(1.1,'Gut!',0);else rate(1.25,'Perfekt! Extra-Schwung',0)}
+  if(r.x>=0||r.mult){if(r.pull){rate(.8,'Zu spät! Das Seil reißt dich herum',1.6);r.shake=.3}r.launched=true;r.v=r.v0*(.75+.5*r.q)*r.mult;r.a=.3;K.klink=K.left=false;GL.u=0;setTouch('glide')}return}
  if(r.wob>0){r.wob-=dt;r.a+=Math.sin(r.t*16)*r.wob*1.6*dt;r.v-=r.wob*10*dt}
  if(r.over){r.over-=dt;if(!r.landed){r.v*=1-dt*2.5;r.x+=r.v*dt}if(r.over<=0)finish();return}
  const kb=(K.up?1:0)-(K.down?1:0),u=kb||GL.u,boost=(K.right||GL.b)&&r.steam>0&&r.p[3];r.boosting=boost;
