@@ -3,8 +3,8 @@ const BR=['Fahrrad','Drohne','Gleiter','Allgemein','Rakete'];
 const U=[
  {id:'kette',br:0,n:'Kettenblatt',d:'Mehr Kraft beim Treten, steilere Hügel.',c:[20,50,100]},
  {id:'puste',br:0,n:'Ausdauer',d:'Mehr Puste. Energieriegel füllen unterwegs auf.',c:[25,60,120]},
- {id:'feder',br:0,n:'Federung',d:'Weichere Landungen, du hüpfst weniger.',c:[40,90]},
- {id:'reifen',br:0,n:'Stollenreifen',d:'Mehr Grip auf Öl und steilen Hängen.',c:[40,90]},
+ {id:'feder',br:0,n:'Federung',d:'Schluckt Stöße: weniger Hüpfen, kaum Tempoverlust bei harten Landungen, ruhiger über Holperstrecken.',c:[40,90]},
+ {id:'reifen',br:0,n:'Stollenreifen',d:'Stollenprofil: deutlich mehr Grip auf Öl und an Hängen, bessere Bremsen.',c:[40,90]},
  {id:'rahmen',br:0,n:'Leichtbaurahmen',d:'Schneller drehen in der Luft. Saltos bringen mehr Münzen.',c:[120],req:()=>[[uv('feder')>=1,'Federung I']]},
  {id:'korb',br:0,n:'Lieferkorb',d:'+20 % Münzen pro Fahrt.',c:[70,150]},
  {id:'strecke',br:0,n:'Neue Strecken',d:'I: Schrottwerk (x1.5 Münzen). II: Ölsee (x2).',c:[100,250],lv:[2,4]},

@@ -57,12 +57,19 @@ function elysium(cx,cy,t,s=1){cy+=6*s;
 }
 function stars(n,t,maxY=120){for(let i=0;i<n;i++){const tw=hash(i*7+Math.floor(t*2+i))>.85;px(hash(i)*W,hash(i+99)*maxY,tw?'#fff':'#8a86a8')}}
 function junkGround(y,off,c1,c2){P(0,y,W,H-y,c2);for(let x=0;x<W;x+=4){const wx=Math.floor((x+off)/4);const h=hash(wx)*3;P(x,y-h,4,h+2,c1);if(hash(wx*3)>.9)P(x,y-5,6,3,'#8a8f98');if(hash(wx*5)>.94){O(x+3,y-3,3,'#2a2a38')}}}
-function wheel(cx,cy,a){O(cx,cy,5,'#1b1208');O(cx,cy,4.4,'#2a2a38');O(cx,cy,3.4,'#b89a5a');for(let k=0;k<2;k++){const q=a+k*Math.PI/2;L(cx-Math.cos(q)*3,cy-Math.sin(q)*3,cx+Math.cos(q)*3,cy+Math.sin(q)*3,'#8a6a3a')}px(cx,cy,'#ffe39a')}
-function bikeFrame(R,F,wa){const cx=(R.x+F.x)/2,cy=(R.y+F.y)/2,d=Math.hypot(F.x-R.x,F.y-R.y)||1,ux=(F.x-R.x)/d,uy=(F.y-R.y)/d,vx=uy,vy=-ux;
+function wheel(cx,cy,a,rf){if(rf>1)O(cx,cy,5.6,'#1b1208');O(cx,cy,5,'#1b1208');O(cx,cy,4.4,'#2a2a38');O(cx,cy,3.4,'#b89a5a');for(let k=0;k<2;k++){const q=a+k*Math.PI/2;L(cx-Math.cos(q)*3,cy-Math.sin(q)*3,cx+Math.cos(q)*3,cy+Math.sin(q)*3,'#8a6a3a')}px(cx,cy,'#ffe39a');
+ // Stollenprofil: Stufe 1 grobe Stollen, Stufe 2 dicht und breiter
+ if(rf){const n=rf>1?12:8,r=rf>1?6.1:5.6;for(let i=0;i<n;i++){const q=a*1.4+i*TAU/n;px(cx+Math.cos(q)*r,cy+Math.sin(q)*r,rf>1?'#3a3a48':'#1b1208')}}}
+// Spiralfeder als Zickzack zwischen zwei Punkten
+function coil(x1,y1,x2,y2,c,n=4){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;let px0=x1,py0=y1;for(let i=1;i<=n*2;i++){const f=i/(n*2),s=i==n*2?0:(i%2?1.4:-1.4),x=x1+dx*f+nx*s,y=y1+dy*f+ny*s;L(px0,py0,x,y,c);px0=x;py0=y}}
+function bikeFrame(R,F,wa,o){o=o||{};const fe=o.fe||0,sq=o.sq||[0,0],d=Math.hypot(F.x-R.x,F.y-R.y)||1,ux=(F.x-R.x)/d,uy=(F.y-R.y)/d,vx=uy,vy=-ux,lift=fe?1.6*(1-(sq[0]+sq[1])/2)+.4*fe:0,cx=(R.x+F.x)/2+vx*lift,cy=(R.y+F.y)/2+vy*lift;
  const pt=(a,b)=>[cx+ux*a+vx*b,cy+uy*a+vy*b];
- wheel(R.x,R.y,wa);wheel(F.x,F.y,wa);
+ wheel(R.x,R.y,wa,o.rf);wheel(F.x,F.y,wa,o.rf);
  const B=pt(-1,0),Sd=pt(-4,8),Hd=pt(6,8),Hb=pt(5,11),fr='#d8a845';
  L(R.x,R.y,B[0],B[1],fr);L(B[0],B[1],Sd[0],Sd[1],fr);L(R.x,R.y,Sd[0],Sd[1],fr);L(B[0],B[1],Hd[0],Hd[1],fr);L(Hd[0],Hd[1],F.x,F.y,'#c8703a');{const tk=pt(-7,4);P(tk[0]-2,tk[1]-2,4,4,'#c8703a');px(tk[0]-1,tk[1]-2,'#f0c080');px(tk[0]+1,tk[1]+1,'#7a3a14');px(tk[0],tk[1]-3,'#3a2a20')}L(Hd[0],Hd[1],Hb[0],Hb[1],'#2a2a38');
+ // Federung sichtbar: Federgabel vorn, ab Stufe 2 roter Hinterbau-Dämpfer
+ if(fe){const a=.25,b=.7;coil(F.x+(Hd[0]-F.x)*a,F.y+(Hd[1]-F.y)*a,F.x+(Hd[0]-F.x)*b,F.y+(Hd[1]-F.y)*b,'#cfd3da',3+(sq[1]>.3?0:1))}
+ if(fe>1){coil(R.x+(Sd[0]-R.x)*.3,R.y+(Sd[1]-R.y)*.3,R.x+(Sd[0]-R.x)*.75,R.y+(Sd[1]-R.y)*.75,'#e04848',3)}
  const s2=pt(-6,9);L(s2[0],s2[1],Sd[0]+ux*2,Sd[1]+uy*2,'#1b1208');
  return {pt,B,Sd,Hb,ux,uy,vx,vy};
 }

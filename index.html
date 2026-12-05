@@ -441,12 +441,19 @@ function elysium(cx,cy,t,s=1){cy+=6*s;
 }
 function stars(n,t,maxY=120){for(let i=0;i<n;i++){const tw=hash(i*7+Math.floor(t*2+i))>.85;px(hash(i)*W,hash(i+99)*maxY,tw?'#fff':'#8a86a8')}}
 function junkGround(y,off,c1,c2){P(0,y,W,H-y,c2);for(let x=0;x<W;x+=4){const wx=Math.floor((x+off)/4);const h=hash(wx)*3;P(x,y-h,4,h+2,c1);if(hash(wx*3)>.9)P(x,y-5,6,3,'#8a8f98');if(hash(wx*5)>.94){O(x+3,y-3,3,'#2a2a38')}}}
-function wheel(cx,cy,a){O(cx,cy,5,'#1b1208');O(cx,cy,4.4,'#2a2a38');O(cx,cy,3.4,'#b89a5a');for(let k=0;k<2;k++){const q=a+k*Math.PI/2;L(cx-Math.cos(q)*3,cy-Math.sin(q)*3,cx+Math.cos(q)*3,cy+Math.sin(q)*3,'#8a6a3a')}px(cx,cy,'#ffe39a')}
-function bikeFrame(R,F,wa){const cx=(R.x+F.x)/2,cy=(R.y+F.y)/2,d=Math.hypot(F.x-R.x,F.y-R.y)||1,ux=(F.x-R.x)/d,uy=(F.y-R.y)/d,vx=uy,vy=-ux;
+function wheel(cx,cy,a,rf){if(rf>1)O(cx,cy,5.6,'#1b1208');O(cx,cy,5,'#1b1208');O(cx,cy,4.4,'#2a2a38');O(cx,cy,3.4,'#b89a5a');for(let k=0;k<2;k++){const q=a+k*Math.PI/2;L(cx-Math.cos(q)*3,cy-Math.sin(q)*3,cx+Math.cos(q)*3,cy+Math.sin(q)*3,'#8a6a3a')}px(cx,cy,'#ffe39a');
+ // Stollenprofil: Stufe 1 grobe Stollen, Stufe 2 dicht und breiter
+ if(rf){const n=rf>1?12:8,r=rf>1?6.1:5.6;for(let i=0;i<n;i++){const q=a*1.4+i*TAU/n;px(cx+Math.cos(q)*r,cy+Math.sin(q)*r,rf>1?'#3a3a48':'#1b1208')}}}
+// Spiralfeder als Zickzack zwischen zwei Punkten
+function coil(x1,y1,x2,y2,c,n=4){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;let px0=x1,py0=y1;for(let i=1;i<=n*2;i++){const f=i/(n*2),s=i==n*2?0:(i%2?1.4:-1.4),x=x1+dx*f+nx*s,y=y1+dy*f+ny*s;L(px0,py0,x,y,c);px0=x;py0=y}}
+function bikeFrame(R,F,wa,o){o=o||{};const fe=o.fe||0,sq=o.sq||[0,0],d=Math.hypot(F.x-R.x,F.y-R.y)||1,ux=(F.x-R.x)/d,uy=(F.y-R.y)/d,vx=uy,vy=-ux,lift=fe?1.6*(1-(sq[0]+sq[1])/2)+.4*fe:0,cx=(R.x+F.x)/2+vx*lift,cy=(R.y+F.y)/2+vy*lift;
  const pt=(a,b)=>[cx+ux*a+vx*b,cy+uy*a+vy*b];
- wheel(R.x,R.y,wa);wheel(F.x,F.y,wa);
+ wheel(R.x,R.y,wa,o.rf);wheel(F.x,F.y,wa,o.rf);
  const B=pt(-1,0),Sd=pt(-4,8),Hd=pt(6,8),Hb=pt(5,11),fr='#d8a845';
  L(R.x,R.y,B[0],B[1],fr);L(B[0],B[1],Sd[0],Sd[1],fr);L(R.x,R.y,Sd[0],Sd[1],fr);L(B[0],B[1],Hd[0],Hd[1],fr);L(Hd[0],Hd[1],F.x,F.y,'#c8703a');{const tk=pt(-7,4);P(tk[0]-2,tk[1]-2,4,4,'#c8703a');px(tk[0]-1,tk[1]-2,'#f0c080');px(tk[0]+1,tk[1]+1,'#7a3a14');px(tk[0],tk[1]-3,'#3a2a20')}L(Hd[0],Hd[1],Hb[0],Hb[1],'#2a2a38');
+ // Federung sichtbar: Federgabel vorn, ab Stufe 2 roter Hinterbau-Dämpfer
+ if(fe){const a=.25,b=.7;coil(F.x+(Hd[0]-F.x)*a,F.y+(Hd[1]-F.y)*a,F.x+(Hd[0]-F.x)*b,F.y+(Hd[1]-F.y)*b,'#cfd3da',3+(sq[1]>.3?0:1))}
+ if(fe>1){coil(R.x+(Sd[0]-R.x)*.3,R.y+(Sd[1]-R.y)*.3,R.x+(Sd[0]-R.x)*.75,R.y+(Sd[1]-R.y)*.75,'#e04848',3)}
  const s2=pt(-6,9);L(s2[0],s2[1],Sd[0]+ux*2,Sd[1]+uy*2,'#1b1208');
  return {pt,B,Sd,Hb,ux,uy,vx,vy};
 }
@@ -1051,8 +1058,8 @@ const BR=['Fahrrad','Drohne','Gleiter','Allgemein','Rakete'];
 const U=[
  {id:'kette',br:0,n:'Kettenblatt',d:'Mehr Kraft beim Treten, steilere Hügel.',c:[20,50,100]},
  {id:'puste',br:0,n:'Ausdauer',d:'Mehr Puste. Energieriegel füllen unterwegs auf.',c:[25,60,120]},
- {id:'feder',br:0,n:'Federung',d:'Weichere Landungen, du hüpfst weniger.',c:[40,90]},
- {id:'reifen',br:0,n:'Stollenreifen',d:'Mehr Grip auf Öl und steilen Hängen.',c:[40,90]},
+ {id:'feder',br:0,n:'Federung',d:'Schluckt Stöße: weniger Hüpfen, kaum Tempoverlust bei harten Landungen, ruhiger über Holperstrecken.',c:[40,90]},
+ {id:'reifen',br:0,n:'Stollenreifen',d:'Stollenprofil: deutlich mehr Grip auf Öl und an Hängen, bessere Bremsen.',c:[40,90]},
  {id:'rahmen',br:0,n:'Leichtbaurahmen',d:'Schneller drehen in der Luft. Saltos bringen mehr Münzen.',c:[120],req:()=>[[uv('feder')>=1,'Federung I']]},
  {id:'korb',br:0,n:'Lieferkorb',d:'+20 % Münzen pro Fahrt.',c:[70,150]},
  {id:'strecke',br:0,n:'Neue Strecken',d:'I: Schrottwerk (x1.5 Münzen). II: Ölsee (x2).',c:[100,250],lv:[2,4]},
@@ -1195,22 +1202,35 @@ function genAhead(){R.feat=R.feat.filter(f=>f.b>R.cam.x-200);while(R.gen<R.cam.x
  else if(Math.random()<.6){const n=4+(Math.random()*3|0);for(let i=0;i<n;i++)R.cs.push({x:x+i*12,got:0})}
  if(x>400&&Math.random()<R.T.oil){const a=x+30;R.oil.push({a,b:a+rnd(40,90)})}
  R.gen+=rnd(160,260)}}
+let CIMP=0;
 function collide(p,r,b){const s=gs(p.x),l=Math.hypot(1,s),nx=s/l,ny=-1/l,d=(gy(p.x)-p.y)/l;if(d>=r)return false;
+ {const vn0=(p.x-p.px)*nx+(p.y-p.py)*ny;if(vn0<0)CIMP=Math.max(CIMP,-vn0)}
  const pen=r-d;p.x+=nx*pen;p.y+=ny*pen;let vx=p.x-p.px,vy=p.y-p.py;const tx=1/l,ty=s/l;let vn=vx*nx+vy*ny,vt=vx*tx+vy*ty;
- if(vn<0)vn=-vn*(.22-.08*uv('feder'));vt*=onOil(p.x)?.9995:.9985;vx=tx*vt+nx*vn;vy=ty*vt+ny*vn;p.px=p.x-vx;p.py=p.y-vy;return true}
+ if(vn<0){vn=-vn*(.26-.115*uv('feder'))}vt*=onOil(p.x)?.9995:.9985;vx=tx*vt+nx*vn;vy=ty*vt+ny*vn;p.px=p.x-vx;p.py=p.y-vy;return true}
 function rot(pts,cx,cy,a){const c=Math.cos(a),s=Math.sin(a);for(const p of pts){const dx=p.x-cx,dy=p.y-cy;p.x=cx+dx*c-dy*s;p.y=cy+dx*s+dy*c}}
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
 // Kleine Klingel am Lenker, dreht sich mit dem Rahmen
 function bikeBell(f,it,t,ring){const p=f.pt(4,12),c=it?it.c1:'#9aa0aa',w=ring?Math.sin(t*40)*.35:0;g.save();g.translate(Math.round(p[0]),Math.round(p[1]));g.rotate(Math.atan2(f.uy,f.ux)+w);
  P(-2,-3,4,1,'#1b1208');P(-2,-2,4,2,c);px(-1,-2,'#ffffffa0');P(-3,0,6,1,'#1b1208');px(0,-4,'#5a5f70');g.restore()}
+// Aufprall: Federung schluckt Stöße (weniger Tempoverlust, kein Durchrütteln), sichtbar am Einfedern
+function bikeImpact(b,imp,dt,live){const fe=uv('feder');b.sq=b.sq||[0,0];
+ for(let i=0;i<2;i++){b.sq[i]=Math.max(0,b.sq[i]-dt*3.5);const v=imp[i];if(!v||!live)continue;b.sq[i]=Math.max(b.sq[i],clamp(v/180,0,1));
+  const cx=(b.pts[0].x+b.pts[1].x)/2,cy=(b.pts[0].y+b.pts[1].y)/2;
+  // kleine Stöße (Holperstrecke): ohne Federung rüttelt es den Rahmen
+  if(v>40&&v<=110&&fe<2){rot(b.pts,cx,cy,rnd(-1,1)*v*.00006*(1-fe*.5));for(const p of b.pts){p.px=p.x-(p.x-p.px)*(1-.015*(1-fe*.5))}}
+  // harte Landung: Tempo geht verloren, es knallt
+  if(v>110){const loss=clamp((v-110)/300,0,.28)*(1-.42*fe);for(const p of b.pts){p.px=p.x-(p.x-p.px)*(1-loss);p.py=p.y-(p.y-p.py)*(1-loss)}
+   if(fe<2)rot(b.pts,cx,cy,rnd(-1,1)*Math.min(.012,(v-110)*.00006)*(1-fe*.5));
+   if(v>160&&!(b.landT>0)){b.landT=.3;if(fe){snd('click');if(fe>1&&b.air>.5)b.msg=b.msg||{s:'Sanft gelandet',t:.8}}else{snd('hit');b.shk=Math.max(b.shk||0,.14)}}}}
+ if(b.landT>0)b.landT-=dt}
 function stepBike(dt){const b=R;b.t+=dt;{const bl=uv('klingel')&&(K.bell||K.KeyB||K.KeyE);if(bl&&!b.bellP){const it=wearIt(S.av,'b');bellSnd(it?it.snd:'ring');b.bellT=.7;b.bellW=it?BELLK[it.snd]:'Kling'}b.bellP=bl;if(b.bellT>0)b.bellT-=dt}if(b.msg){b.msg.t-=dt;if(b.msg.t<=0)b.msg=null}
  crankTick(dt);const kg=K.right||K.up,gf=kg?1:CR.thr;const[Rw,Fw,Hd]=b.pts,live=!b.over,wantGas=live&&gf>.05,gas=wantGas&&b.puste>0,kb=K.left||K.down,bf=kb?1:BRK.v,brk=live&&bf>.05;
  for(const p of b.pts){const vx=(p.x-p.px)*.9996,vy=(p.y-p.py)*.9996;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+GRAV*dt*dt}
  const g0=b.gr[0],anyG=b.gr[0]||b.gr[1];
  if(gas&&g0){const s=gs(Rw.x),l=Math.hypot(1,s),tx=1/l,ty=s/l,vt=((Rw.x-Rw.px)*tx+(Rw.y-Rw.py)*ty)/dt;
-  let a=480+90*uv('kette');if(onOil(Rw.x))a*=.3+.22*uv('reifen');else a*=1+Math.min(.6,Math.abs(s))*.45*uv('reifen');
+  let a=480+90*uv('kette');const rf=uv('reifen');if(onOil(Rw.x)){a*=.3+.3*rf;if(Math.random()<.6-.25*rf)part(Rw.x,Rw.y+4,'#15121c',1,40)}else a*=1+Math.min(.6,Math.abs(s))*.6*rf;
   a*=gf;if(vt<(105+18*uv('kette'))*(.35+.65*gf)){Rw.x+=tx*a*dt*dt;Rw.y+=ty*a*dt*dt}}
- if(brk&&anyG)for(let i=0;i<2;i++)if(b.gr[i]){const p=b.pts[i];p.px+=(p.x-p.px)*2.5*bf*dt;p.py+=(p.y-p.py)*2.5*bf*dt}
+ if(brk&&anyG)for(let i=0;i<2;i++)if(b.gr[i]){const p=b.pts[i],rf=uv('reifen'),k=2.5*(1+.4*rf)*(onOil(p.x)?.35+.3*rf:1);p.px+=(p.x-p.px)*k*bf*dt;p.py+=(p.y-p.py)*k*bf*dt}
  const ang=Math.atan2(Fw.y-Rw.y,Fw.x-Rw.x),pang=Math.atan2(Fw.py-Rw.py,Fw.px-Rw.px),w=angD(ang,pang)/dt;
  let al=0,pv=null;const ra=6+2*uv('rahmen'),acap=4+.5*uv('rahmen');
  if(!anyG&&live){if(wantGas)al=-ra*gf;else if(brk)al=ra*bf;else al=-w*1.2}
@@ -1218,7 +1238,7 @@ function stepBike(dt){const b=R;b.t+=dt;{const bl=uv('klingel')&&(K.bell||K.KeyB
  if(live&&b.gr[0]&&!b.gr[1]){if(!gas)al+=brk?WB*2*bf+3*(1-bf):3;al-=w*3;pv=Rw}
  if(al&&(Math.abs(w+al*dt)<(pv?2.6:acap)||Math.abs(w+al*dt)<Math.abs(w)))rot(b.pts,pv?pv.x:(Rw.x+Fw.x)/2,pv?pv.y:(Rw.y+Fw.y)/2,al*dt*dt);
  for(let it=0;it<5;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
- b.gr=[collide(Rw,5),collide(Fw,5)];
+ CIMP=0;const g1=collide(Rw,5),i1=CIMP;CIMP=0;const g2=collide(Fw,5),i2=CIMP;b.gr=[g1,g2];bikeImpact(b,[i1/dt,i2/dt],dt,live);
  for(let it=0;it<2;it++)for(const[a_,c_,len]of b.cons){const p=b.pts[a_],q=b.pts[c_],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,df=(d-len)/d*.5;p.x+=dx*df;p.y+=dy*df;q.x-=dx*df;q.y-=dy*df}
  const hd=(gy(Hd.x)-Hd.y)/Math.hypot(1,gs(Hd.x));
  if(hd<2.5&&live){b.over=1.6;b.endMsg='Sturz!';b.shk=.45;b.msg={s:'Sturz!',t:3};snd('crash');part(Hd.x,Hd.y,'#c8a080',14,70);part(Hd.x,Hd.y,'#f2c14e',6,50)}
@@ -1300,7 +1320,7 @@ function drawBike0(){const b=R,T_=b.T,cx=b.cam.x,cy=b.cam.y,yo=clamp(-(cy+20)*.1
  const bm=S.best[b.tr];if(bm>0){const x=60+bm*10-cx,y=gy(60+bm*10)-cy;if(x>-20&&x<W+20){P(x,y-28,1,28,'#f3e6d0');P(x+1,y-28,10,6,'#e04848');TX('Rekord',x,y-40,'#f3e6d0','center',8)}}
  for(const c of b.cs)if(!c.got&&(c.dy!=null||!inGap(c.x)))coin(c.x-cx,(c.dy!=null?gyB(c.x)+c.dy:gy(c.x)-13)-cy,b.t);
  for(const c of b.bars)if(!c.got){const x=c.x-cx,y=gy(c.x)-13-cy+Math.sin(b.t*4)*1.5;P(x-2,y-5,5,10,'#3fbfae');P(x-2,y-2,5,3,'#e8e8ef');px(x-1,y-4,'#9ff')}
- const[Rw,Fw]=b.pts;const rs=(p)=>({x:p.x-cx,y:p.y-cy});const f=bikeFrame(rs(Rw),rs(Fw),b.wa);rider(f,S.av,b.crank,b.t);if(uv('klingel')){const hb=f.Hb,it=wearIt(S.av,'b');bikeBell(f,it,b.t,b.bellT>0);if(b.bellT>0)TX(b.bellW+'!',hb[0]+4,hb[1]-18-(.7-b.bellT)*10,'#f2c14e','center')}
+ const[Rw,Fw]=b.pts;const rs=(p)=>({x:p.x-cx,y:p.y-cy});const f=bikeFrame(rs(Rw),rs(Fw),b.wa,{fe:uv('feder'),rf:uv('reifen'),sq:b.sq});rider(f,S.av,b.crank,b.t);if(uv('klingel')){const hb=f.Hb,it=wearIt(S.av,'b');bikeBell(f,it,b.t,b.bellT>0);if(b.bellT>0)TX(b.bellW+'!',hb[0]+4,hb[1]-18-(.7-b.bellT)*10,'#f2c14e','center')}
  drawParts(cx,cy);
  bar(4,4,60,b.puste/b.pm,b.puste<6&&(b.t*4|0)%2?'#e04848':'#3fbfae','Puste');
  TX(b.dist+' m',W/2,4,'#f3e6d0','center');
