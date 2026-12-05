@@ -11,26 +11,28 @@ function glBoiler(x,y,big,boost,f,idle){const o='#2a1608',cu='#c8703a',cl='#e89a
  if(big){D(x+w-3,y+2,1.5,'#f0e2c0');px(x+w-3,y+2,'#c83a2a')}P(x-4,y+1,4,2,o);P(x-3,y+1,3,1,br);
  if(boost){P(x-9,y+1,5,2,'#ffd27a');P(x-11-f,y+1,2,2,'#fff3b0');g.globalAlpha=.6;D(x-13-f*2,y+2,2,'#e8e0d8');g.globalAlpha=1}else if(idle){g.globalAlpha=.5;D(x-6,y,1.5,'#e8e0d8');g.globalAlpha=1}}
 function glSpr(sk,p,boost,t,layer){const f=(t*12|0)%2,idle=(t*3|0)%2,k='gl'+sk+layer+p.map(Number).join('')+(boost?1:0)+f+idle;if(cache[k])return cache[k];
- return cache[k]=mk(64,32,()=>{const o='#2a1608',br='#d8a845',w1='#8a4a22',w2='#b06a3a',w3='#d89a5a',w4='#f0c890';
+ return cache[k]=mk(64,40,()=>{g.translate(0,8);const o='#2a1608',br='#d8a845',w1='#8a4a22',w2='#b06a3a',w3='#d89a5a',w4='#f0c890';
   if(sk==0){if(layer==0){// Leitwerk
     glPoly([[4,5],[10,5],[14,14],[7,14]],o);glPoly([[5,6],[9,6],[12,13],[8,13]],w2);P(5,6,4,1,br);P(6,9,4,1,'#c83a2a');P(2,14,11,2,o);P(3,14,9,1,w3);
-    // ferne Flügelspitze (perspektivisch nach hinten oben)
-    const wl=p[1]?8:13;glPoly([[wl,2],[18,7],[18,8],[wl+1,4]],w2);glEdge([[wl,2],[18,7],[18,8],[wl+1,4]],o);
     // Rumpf
     const rows=[[10,50],[8,55],[8,58],[12,55],[20,48]];rows.forEach(([a,b],i)=>P(a-1,14+i,b-a+2,1,o));rows.forEach(([a,b],i)=>P(a,14+i,b-a,1,i==0?w3:i<3?w2:w1));
     for(let x=12;x<54;x+=6)px(x,16,w1);[20,32].forEach(x=>P(x,14,1,5,br));P(55,15,4,3,br);px(58,16,'#fff3b0');
     // Cockpit-Öffnung
     P(41,13,11,2,o);P(42,13,9,2,'#2a1a10');
-    // Hochdecker-Flügel auf Streben
-    const x0=p[1]?12:16,x1=40,af=[[x0,8],[x0+6,6],[x1-8,5],[x1-2,6],[x1,8],[x1-3,9],[x0,9]];glPoly(af,w3);P(x0+5,6,x1-x0-10,1,w4);glEdge(af,o);for(let x=x0+4;x<x1-3;x+=4)px(x,7,w1);P(x0,8,2,1,br);
-    L(22,9,20,14,o);L(23,9,21,14,br);L(34,9,37,14,o);L(35,9,38,14,br);
+    // Doppeldecker: unterer Flügel am Rumpf, Streben zum oberen
+    const x0=p[1]?28:32;glPoly([[x0,19],[54,18],[55,19],[52,20],[x0,20]],w2);glEdge([[x0,19],[54,18],[55,19],[52,20],[x0,20]],o);P(x0,19,2,1,br);
+    L(37,-2,36,14,o);L(38,-2,37,14,br);
+    // oberer Flügel über der Figur, ferne Spitze nach hinten oben
+    const wt=[[x0-6,-10],[x0+2,-5],[x0+2,-4],[x0-5,-8]];glPoly(wt,w2);glEdge(wt,o);
+    const af=[[x0,-4],[x0+5,-6],[50,-7],[55,-6],[57,-4],[54,-3],[x0,-3]];glPoly(af,w3);P(x0+5,-6,46-x0,1,w4);glEdge(af,o);for(let x=x0+4;x<54;x+=4)px(x,-5,w1);P(x0,-4,2,1,br);
     // Kufe
     P(34,19,14,1,o);P(35,20,12,1,br);L(38,18,37,19,o);L(45,18,46,19,o);
     if(p[3])glBoiler(20,19,p[4],boost,f,idle)}
-   else{// vorn: Cockpitrand und Windschutz bzw. Glaskanzel
+   else{// vorn: Cockpitrand, vordere Strebe und Windschutz bzw. Glaskanzel
+    L(54,-3,54,14,o);L(55,-3,55,14,br);
     P(40,14,13,1,'#f0c890');P(40,14,1,1,o);P(52,14,1,1,o);
-    if(p[2]){g.globalAlpha=.35;glPoly([[41,13],[43,6],[48,4],[52,7],[53,13]],'#8fd8c8');g.globalAlpha=1;glEdge([[41,13],[43,6],[48,4],[52,7],[53,13]],'#5a8a84');px(49,6,'#e8fff8');px(50,7,'#e8fff8')}
-    else{P(52,10,2,4,o);P(52,10,1,3,'#8fd8c8')}}}
+    if(p[2]){g.globalAlpha=.35;glPoly([[41,13],[42,5],[46,0],[51,2],[53,13]],'#8fd8c8');g.globalAlpha=1;glEdge([[41,13],[42,5],[46,0],[51,2],[53,13]],'#5a8a84');px(49,2,'#e8fff8');px(50,3,'#e8fff8')}
+    else{P(51,9,2,5,o);P(51,9,1,4,'#8fd8c8')}}}
   else{const l1='#4a2222',l2='#6a3030',l3='#8a4038';
    if(layer==0){const big=p[1],tx=big?2:8,pts=big?[[54,9],[40,6],[24,3],[tx,2],[7,8],[12,11],[17,10],[21,13],[27,12],[31,14],[36,13],[41,14],[45,12]]:[[54,9],[42,6],[28,4],[tx,3],[12,8],[16,11],[20,10],[24,13],[29,12],[33,14],[38,13],[42,14],[46,12]];
     glPoly(pts,l2);for(let x=tx+4;x<48;x+=3)L(x,5,x+1,6,l3);[[pts[4]],[pts[6]],[pts[8]],[pts[10]]].forEach(([q])=>L(52,9,q[0],q[1],'#8a6224'));L(54,9,pts[2][0],pts[2][1],br);L(pts[2][0],pts[2][1],tx,pts[3][1],br);glEdge(pts,o);
@@ -41,13 +43,13 @@ function glSpr(sk,p,boost,t,layer){const f=(t*12|0)%2,idle=(t*3|0)%2,k='gl'+sk+l
     L(42,11,46,25,o);L(42,11,53,24,o);P(45,24,9,1,'#8a8f98');if(p[2]){g.globalAlpha=.4;P(52,17,2,7,'#8fd8c8');g.globalAlpha=1}}}})}
 // Ganzer Gleiter ohne Figur (Hub, Story)
 function gliderSprite(p,boost,t){const sk=glSkin(),k='glc'+sk+p.map(Number).join('')+(boost?1:0)+((t*12|0)%2)+((t*3|0)%2);if(cache[k])return cache[k];
- const a=glSpr(sk,p,boost,t,0),b=glSpr(sk,p,boost,t,1);return cache[k]=mk(64,32,()=>{g.drawImage(a,0,0);g.drawImage(b,0,0)})}
+ const a=glSpr(sk,p,boost,t,0),b=glSpr(sk,p,boost,t,1);return cache[k]=mk(64,40,()=>{g.drawImage(a,0,0);g.drawImage(b,0,0)})}
 // Gleiter mit Figur, im schon verschobenen und gedrehten Koordinatensystem; s = Pixelgröße des Gleiters
-function gliderDraw(p,boost,t,s){const sk=glSkin();g.save();g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(glSpr(sk,p,boost,t,0),-32,-17);g.restore();
+function gliderDraw(p,boost,t,s){const sk=glSkin();g.save();g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(glSpr(sk,p,boost,t,0),-32,-25);g.restore();
  // Figur in normaler Pixelgröße: sitzend im Cockpit bzw. liegend unter dem Lederflügel
  g.save();if(sk==0){g.beginPath();g.rect(-60,-60,120,60-4*s);g.clip();avatar(Math.round(15*s),Math.round(-4*s+12),S.av,t)}
  else{g.translate(Math.round(.5*s),Math.round(3*s));g.rotate(Math.PI/2);avatar(0,0,S.av,t)}g.restore();
- g.save();g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(glSpr(sk,p,boost,t,1),-32,-17);g.restore()}
+ g.save();g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(glSpr(sk,p,boost,t,1),-32,-25);g.restore()}
 function startGlide(){const p=['h1','h2','h3','h4','h5'].map(uv),ramp=uv('rampe');
  R={k:'glide',t:0,over:0,endMsg:'',p,x:-140,y:48+22*ramp,v:0,a:0,launched:false,ph:'charge',q:0,idle:0,wob:0,upP:false,h0:48+22*ramp,v0:108+16*ramp,steam:(p[3]?2:0)+(p[4]?2.5:0)+uv('ztank'),sm:0,maxY:0,stall:0,coins:0,found:0,parts:[],msg:{s:'Kurbeln zum Spannen!',t:2.5},objs:[],shake:0,landed:0,win:false,boosting:false};
  R.sm=R.steam;const r=R;

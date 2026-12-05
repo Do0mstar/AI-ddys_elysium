@@ -54,7 +54,7 @@ function showWardrobe(sl){if(sl)wardSl=sl;const op=ui.querySelector('.wg'),sy=mo
 A('ward',v=>showWardrobe(v));
 A('wear',v=>{const sd=+v,it=itemGen(sd);S.av.wear=S.av.wear||{};if(it.sl=='b')bellSnd(it.snd);if(S.av.wear[it.sl]===sd)delete S.av.wear[it.sl];else S.av.wear[it.sl]=sd;save();showWardrobe(it.sl)});
 A('gsk',v=>{S.gsk=+v;save();snd('click');showWardrobe('g')});
-const glIcon=i=>mk(64,32,()=>{const q=[1,0,0,0,0];g.drawImage(glSpr(i,q,false,0,0),0,0);g.drawImage(glSpr(i,q,false,0,1),0,0)}).toDataURL();
+const glIcon=i=>mk(64,40,()=>{const q=[1,0,0,0,0];g.drawImage(glSpr(i,q,false,0,0),0,0);g.drawImage(glSpr(i,q,false,0,1),0,0)}).toDataURL();
 A('unwear',()=>{delete S.av.wear[wardSl];save();showWardrobe()});
 A('scrap',v=>{const sd=+v,it=itemGen(sd);S.inv=S.inv.filter(q=>q!==sd);if(S.av.wear[it.sl]===sd)delete S.av.wear[it.sl];S.coins+=[5,15,40,150][it.rar];save();snd('buy');showWardrobe()});
 function openCrate(){if(!S.crates)return showWardrobe();S.crates--;S.inv=S.inv||[];const seed=((Math.random()*2147483647)|0)*(Math.random()<.25?-1:1)||1;S.inv.push(seed);save();CRT={t0:T,seed,it:itemGen(seed),shown:false};mode='crate';setTouch('');setUI('');snd('click')}
