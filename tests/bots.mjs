@@ -21,7 +21,7 @@ console.log('Fahrrad (m):',bike.join(', '));
 expect(Math.max(...bike)>=150,'Fahrrad-Bot schafft mindestens einmal 150 m');
 // Gleiter: Bot mit verschiedenen Ausbaustufen
 const glide=async u=>JSON.parse(await X(`(()=>{S.u=${JSON.stringify(u)};startGlide();let n=0;
- while(mode==='glide'&&n<120*150){const r=R;if(r.launched&&!r.over){const tgt=r.steam>0?.55:(r.v>95?.3:r.v<70?-.25:0),d=tgt-r.a;K.up=d>.05;K.down=d<-.05;K.right=true}stepGlide(1/120);n++}
+ while(mode==='glide'&&n<120*150){const r=R;if(!r.launched){K.left=r.ph=='charge'&&r.q<1;K.up=r.ph=='roll'&&(r.x-r.xs)/(-r.xs)>.88}if(r.launched&&!r.over){K.left=false;const tgt=r.steam>0?.55:(r.v>95?.3:r.v<70?-.25:0),d=tgt-r.a;K.up=d>.05;K.down=d<-.05;K.right=true}stepGlide(1/120);n++}
  K.up=K.down=K.right=false;return JSON.stringify({x:Math.round(R.x/10),h:Math.round(R.maxY/10)})})()`));
 const g0=await glide({h1:1}),gMax=await glide({h1:1,rampe:3,h2:1,h3:1,h4:1,h5:1,ztank:2});
 console.log('Gleiter Basis:',g0,' Gleiter voll:',gMax);
@@ -62,7 +62,7 @@ expect(Math.max(...bikeM)>=100,'Fahrrad: menschlicher Bot schafft mindestens ein
 expect(Math.max(...bikeG)<=30,'Fahrrad: Dauergas ohne Ausbalancieren endet nach höchstens 30 m');
 // Gleiter: Mensch mit vollem Ausbau erreicht Elysiums Höhe, mit Basis-Gestell nicht
 const glideH=async u=>JSON.parse(await X(`(()=>{S.u=${JSON.stringify(u)};startGlide();let n=0;const q=[];
- while(mode==='glide'&&n<120*150){const r=R;let w=[false,false,false];if(r.launched&&!r.over){const tgt=r.steam>0?.55:(r.v>95?.3:r.v<70?-.25:0),d=tgt-r.a;w=[d>.05,d<-.05,true]}
+ while(mode==='glide'&&n<120*150){const r=R;let w=[false,false,false];if(!r.launched){K.left=r.ph=='charge'&&r.q<.9;w=[r.ph=='roll'&&(r.x-r.xs)/(-r.xs)>.7,false,false]}if(r.launched&&!r.over){K.left=false;const tgt=r.steam>0?.55:(r.v>95?.3:r.v<70?-.25:0),d=tgt-r.a;w=[d>.05,d<-.05,true]}
   q.push(w);const x=q.length>MENSCH_?q.shift():[false,false,false];K.up=x[0];K.down=x[1];K.right=x[2];stepGlide(1/120);n++}
  K.up=K.down=K.right=false;return JSON.stringify({x:Math.round(R.x/10),h:Math.round(R.maxY/10)})})()`.replace('MENSCH_',MENSCH)));
 const gM0=await glideH({h1:1}),gMm=await glideH({h1:1,rampe:3,h2:1,h3:1,h4:1,h5:1,ztank:2});

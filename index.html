@@ -196,7 +196,7 @@ kbd{border-color:var(--brass2)}
 <div class="keys">
  <div><b>Fahrrad</b><br><kbd>→</kbd> / <kbd>D</kbd> treten, <kbd>←</kbd> / <kbd>A</kbd> bremsen, <kbd>B</kbd> klingeln (mit Klingel-Upgrade). Gas kippt das Rad nach hinten: Halte den Wheelie in Balance, sonst überschlägst du dich. Bremsen drückt die Front runter. In der Luft drehst du damit das Rad.</div>
  <div><b>Drohne</b><br><kbd>W</kbd> <kbd>S</kbd> hoch/runter (sie hält die Höhe von selbst), <kbd>A</kbd> <kbd>D</kbd> neigen. Erkunde die Stadt, hol Pakete mit „!“ ab und setz sie sanft beim Empfänger ab. Auf dem Startfeld lädt der Akku.</div>
- <div><b>Gleiter</b><br><kbd>↑</kbd> <kbd>↓</kbd> Nase heben und senken, <kbd>→</kbd> Dampf-Booster. Aufwinde über Schloten tragen dich hoch.</div><div><b>Rakete</b><br>Start: <kbd>W</kbd> <kbd>S</kbd> Schub, Pfeiltasten halten den Balance-Ball in der Mitte. Bei Max Q den Schub drosseln. Landung: <kbd>W</kbd> Schub, <kbd>A</kbd> <kbd>D</kbd> drehen. Langsam und gerade aufsetzen.</div>
+ <div><b>Gleiter</b><br>Start: <kbd>←</kbd> halten (Touch: links kurbeln) spannt das Seil, loslassen startet, <kbd>↑</kbd> im grünen Bereich ausklinken gibt Extra-Schwung. Flug: <kbd>↑</kbd> <kbd>↓</kbd> Nase heben und senken, <kbd>→</kbd> Dampf-Booster. Aufwinde über Schloten tragen dich hoch.</div><div><b>Rakete</b><br>Start: <kbd>W</kbd> <kbd>S</kbd> Schub, Pfeiltasten halten den Balance-Ball in der Mitte. Bei Max Q den Schub drosseln. Landung: <kbd>W</kbd> Schub, <kbd>A</kbd> <kbd>D</kbd> drehen. Langsam und gerade aufsetzen.</div>
  <div><b>Allgemein</b><br><kbd>Esc</kbd> Pause, <kbd>M</kbd> Ton an/aus. Am Handy erscheinen Tasten im Bild. Dein Fortschritt wird in diesem Browser gespeichert.</div>
 </div>
 <p class="note">Vom Schrottplaneten über Elysium bis zum Mond: Fahrrad, Drohne, Gleiter und Rakete. Dein Fortschritt bleibt in diesem Browser gespeichert.</p>
@@ -875,8 +875,8 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;if(mode==='bike'||mode=
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide'))pause()});
 scr.addEventListener('pointerdown',e=>{if(mode==='story'&&!e.target.closest('button')){storyNext();e.preventDefault()}});
 function setTouch(m){touch.className=m?'on':'';const btn=(k,t)=>`<button data-k="${k}">${t}</button>`;
- touch.innerHTML=m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div>${uv('klingel')?'<button class="bellb" data-k="bell" aria-label="Klingeln">Kling</button>':''}<div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div class="stick" id="stL" data-ax="y"><b></b><span>hoch / runter</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>neigen</span></div>`:m==='glide'?`<div>${uv('h4')?'<button id="gboost" data-k="none">Dampf</button>':''}</div><div class="brake" id="gpad" style="height:30cqw"><span>Nase</span><b style="top:35%"></b></div>`:m==='fly'?(R&&R.ph=='land'?`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>drehen</span></div>`:`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="xy"><b></b><span>Ball in die Mitte</span></div>`):'';
- touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike'){bindCrank();bindBrake()}if(m==='glide')bindGlide();if(m==='drone'||m==='fly'){DS.thr=0;DS.roll=0;DS.py=0;bindStick('stL');bindStick('stR')}}
+ touch.innerHTML=m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div>${uv('klingel')?'<button class="bellb" data-k="bell" aria-label="Klingeln">Kling</button>':''}<div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`:m==='drone'?`<div class="stick" id="stL" data-ax="y"><b></b><span>hoch / runter</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>neigen</span></div>`:m==='glide'?(R&&R.k=='glide'&&!R.launched?`<div class="crank" id="crank"><i></i><span>kurbeln = spannen</span></div><div>${btn('up','Ausklinken')}</div>`:`<div>${uv('h4')?'<button id="gboost" data-k="none">Dampf</button>':''}</div><div class="brake" id="gpad" style="height:30cqw"><span>Nase</span><b style="top:35%"></b></div>`):m==='fly'?(R&&R.ph=='land'?`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>drehen</span></div>`:`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="xy"><b></b><span>Ball in die Mitte</span></div>`):'';
+ touch.querySelectorAll('button').forEach(b=>{const on=v=>e=>{K[b.dataset.k]=v;b.classList.toggle('on',v);e.preventDefault()};b.addEventListener('pointerdown',on(true));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(false)))});if(m==='bike'){bindCrank();bindBrake()}if(m==='glide'){if(R&&R.k=='glide'&&!R.launched)bindCrank();else bindGlide()}if(m==='drone'||m==='fly'){DS.thr=0;DS.roll=0;DS.py=0;bindStick('stL');bindStick('stR')}}
 const CR={w:0,thr:0,id:null,a:0,t:0,used:false};
 function bindCrank(){const el=document.getElementById('crank');if(!el)return;CR.w=0;CR.thr=0;CR.id=null;const knob=el.querySelector('i');let rot=0;
  const ang=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
@@ -1787,7 +1787,7 @@ function gliderSprite(p,boost,t){const k='gs'+p.join('')+(boost?1:0)+((t*12|0)%2
    if(!boost&&(t*3|0)%2){g.globalAlpha=.5;D(cx-12,cy+3,1.5,'#e8e0d8');g.globalAlpha=1}}
   if(boost){const f=(t*12|0)%2;P(cx-15,cy+4,5,2,'#ffd27a');P(cx-17-f,cy+4,2,2,'#fff3b0');g.globalAlpha=.6;D(cx-19-f*2,cy+5,2,'#e8e0d8');g.globalAlpha=1}})}
 function startGlide(){const p=['h1','h2','h3','h4','h5'].map(uv),ramp=uv('rampe');
- R={k:'glide',t:0,over:0,endMsg:'',p,x:-140,y:40+22*ramp,v:0,a:0,launched:false,h0:40+22*ramp,v0:95+16*ramp,steam:(p[3]?2:0)+(p[4]?2.5:0)+uv('ztank'),sm:0,maxY:0,stall:0,coins:0,found:0,parts:[],msg:{s:'Gleitflug',t:2},objs:[],shake:0,landed:0,win:false,boosting:false};
+ R={k:'glide',t:0,over:0,endMsg:'',p,x:-140,y:48+22*ramp,v:0,a:0,launched:false,ph:'charge',q:0,idle:0,wob:0,upP:false,h0:48+22*ramp,v0:108+16*ramp,steam:(p[3]?2:0)+(p[4]?2.5:0)+uv('ztank'),sm:0,maxY:0,stall:0,coins:0,found:0,parts:[],msg:{s:'Kurbeln zum Spannen!',t:2.5},objs:[],shake:0,landed:0,win:false,boosting:false};
  R.sm=R.steam;const r=R;
  // Welt erzeugen
  r.th=[];for(let x=420;x<GXE-200;x+=rnd(480,800))r.th.push({x,s:rnd(36,58)});
@@ -1807,13 +1807,22 @@ function gTherm(x,y){for(const t of R.th)if(Math.abs(x-t.x)<28&&y<220)return t.s
 function gRock(x,y){const xc=GXE+100,hw=96;if(Math.abs(x-xc)>hw||y>GYE)return false;return y>GYE-90*(1-Math.abs(x-xc)/hw)-6}
 function stepGlide(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.msg=null}if(r.shake>0)r.shake-=dt;
  for(const p of r.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=(p.gr||0)*dt;p.l-=dt}r.parts=r.parts.filter(p=>p.l>0);
- if(!r.launched){// Rampe
-  r.v+=(70+r.v0*.6)*dt;r.x+=r.v*dt;r.y=r.h0-Math.max(0,-r.x)*.0;r.a=.12;if(r.x>=0){r.launched=true;r.v=r.v0;r.a=.3;snd('flip')}return}
+ if(!r.launched){// Katapult: kurbeln spannt das Seil, loslassen startet, rechtzeitig ausklinken gibt Extra-Schwung
+  crankTick(dt);const up=!!(K.up||K.right),tap=up&&!r.upP;r.upP=up;r.y=r.h0;
+  if(r.ph=='charge'){const inp=Math.max(CR.thr,K.left?1:0);
+   if(inp>.1){r.q=Math.min(1,r.q+inp*.6*dt);r.idle=0;const qs=Math.floor(r.q*12);if(qs!=r.qs){r.qs=qs;snd('click')}}
+   else if(r.q>.12){r.idle+=dt;if(r.idle>.3){r.ph='roll';r.xs=r.x;r.pull=true;r.v=0;r.msg=null;snd('hook')}}
+   r.x=-140-r.q*50;r.a=.1-r.q*.06;return}
+  r.v+=(r.pull?150+260*r.q:40)*dt;r.x+=r.v*dt;r.a=.12;const p=(r.x-r.xs)/(-r.xs);
+  const rate=(m,s,w)=>{r.mult=m;r.wob=w;r.pull=false;r.msg={s,t:1.6};snd(m>=1.2?'ok':m>1?'flip':'no');if(m>=1.2){r.shake=.15;gpart(r.x,r.y,'#f2c14e',12,50)}};
+  if(tap&&r.pull){if(p<.6)rate(.85,'Zu früh! Der Gleiter wackelt',1.2);else if(p<.82)rate(1.1,'Gut!',0);else rate(1.25,'Perfekt! Extra-Schwung',0)}
+  if(r.x>=0){if(r.pull){rate(.8,'Zu spät! Das Seil reißt dich herum',1.6);r.shake=.3}r.launched=true;r.v=r.v0*(.75+.5*r.q)*r.mult;r.a=.3;setTouch('glide')}return}
+ if(r.wob>0){r.wob-=dt;r.a+=Math.sin(r.t*16)*r.wob*1.6*dt;r.v-=r.wob*10*dt}
  if(r.over){r.over-=dt;if(!r.landed){r.v*=1-dt*2.5;r.x+=r.v*dt}if(r.over<=0)finish();return}
  const kb=(K.up?1:0)-(K.down?1:0),u=kb||GL.u,boost=(K.right||GL.b)&&r.steam>0&&r.p[3];r.boosting=boost;
  r.a=clamp(r.a+u*1.6*dt,-1.25,1.05);
  let th=0;if(boost){th=r.p[4]?175:125;r.steam-=dt;if(Math.random()<.5)r.parts.push({x:r.x-12*Math.cos(r.a),y:r.y-12*Math.sin(r.a),vx:-20,vy:rnd(-5,10),l:.6,c:'#e8e0d8',gr:-10})}
- const sinkB=9*(1-.4*(r.p[1]?1:0)),drag=.00075*(r.p[2]?.85:1);
+ const sinkB=7.8*(1-.4*(r.p[1]?1:0)),drag=.00075*(r.p[2]?.85:1);
  let dragM=1;for(const o of r.objs)if(o.k=='smog'&&Math.abs(r.x-o.x)<o.w/2&&Math.abs(r.y-o.y)<o.h/2)dragM=3*(1-.4*uv('stab'));
  r.v+=(-120*Math.sin(r.a)-drag*dragM*r.v*r.v+th)*dt;r.v=Math.max(8,r.v);
  let sink=sinkB;if(r.v<48){if(!r.stall){r.msg={s:'Strömungsabriss!',t:1}}r.stall=1;r.a-=(48-r.v)*.6*dt;sink+=(48-r.v)*1.4}else r.stall=0;
@@ -1843,7 +1852,7 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
   P(0,gy,W,H,'#4a3020');P(0,gy,W,3,'#b0703a');for(let sx=0;sx<W;sx+=2){const c=Math.floor((camX+sx)/8);if(hash(c)>.8)P(sx,gy+4+hash(c*3)*14,2,2,'#6b4630')}
   for(const th of r.th){const x=SX(th.x);if(x<-30||x>W+30)continue;P(x-6,gy-34,12,34,'#3a2a22');P(x-8,gy-36,16,3,'#5a4030');P(x-6,gy-28,12,1,'#c8703a');steam(x,gy-38,t*1.2,1.2,6,th.x);
    g.globalAlpha=.07;P(x-26,SY(220),52,gy-SY(220)-36,'#fff3d0');g.globalAlpha=1}
-  if(SX(-140)>-60){const rx=SX(-140),ry=SY(r.h0);P(rx-20,ry,160,3,'#7a5030');for(let i=0;i<6;i++){P(rx-18+i*28,ry+3,2,gy-ry-3,'#5a3a22');L(rx-18+i*28,ry+3,rx-4+i*28,gy,'#5a3a22')}}}
+  if(SX(-140)>-120){const rx=SX(-140),ry=SY(r.h0);P(rx-70,ry,210,3,'#7a5030');for(let i=0;i<8;i++){P(rx-68+i*28,ry+3,2,gy-ry-3,'#5a3a22');L(rx-68+i*28,ry+3,rx-54+i*28,gy,'#5a3a22')}P(SX(0)-2,ry-10,4,10,'#3a2618');D(SX(0),ry-10,2,'#8a8f98')}}
  // Objekte
  for(const o of r.objs){if(o.got)continue;const x=SX(o.x),y=SY(o.y);if(x<-80||x>W+80||y<-60||y>H+60)continue;
   if(o.k=='coin')coin(x,y,t);else if(o.k=='bird'){const f=(t*8+o.ph|0)%2;P(x-3,y,6,2,'#2a1a14');L(x-3,y,x-7,y-(f?3:-1),'#2a1a14');L(x+2,y,x+6,y-(f?3:-1),'#2a1a14');px(x+3,y-1,'#f2c14e')}
@@ -1851,6 +1860,11 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
   else if(o.k=='smog'){g.globalAlpha=.55;for(let i=0;i<6;i++)D(x-o.w/2+o.w*hash(i+o.x)+Math.sin(t+i)*3,y-o.h/4+o.h/2*hash(i*3+o.x),o.h*.45,i%2?'#6a5a4a':'#7a6a58');g.globalAlpha=1}}
  if(r.catch&&!r.landed){const hx=SX(GXE+120),hy=SY(GYE)-4,gx=SX(r.x),gy=SY(r.y);g.globalAlpha=.6+.3*Math.sin(t*12);L(hx,hy,gx,gy,'#9ff');L(hx+1,hy,gx+1,gy,'#e8fff8');g.globalAlpha=1;D(hx,hy,2,'#3fbfae')}
  for(const p of r.parts)P(SX(p.x),SY(p.y),p.l>.2?2:1,p.l>.2?2:1,p.c);
+ // Katapult-Seil und Anzeigen vor dem Start
+ if(!r.launched){const ex=SX(0),ey=SY(r.h0)-10,gx=SX(r.x)-14,gy2=SY(r.y)-2;if(r.ph=='charge'||r.pull){L(ex,ey,gx,gy2,'#2a1a10');L(ex,ey+1,gx,gy2+1,'#5a3a22')}
+  const bx=SX(-200),by=SY(r.h0)+10;
+  if(r.ph=='charge'){P(bx,by,70,6,'#1a1014');P(bx+1,by+1,68*r.q,4,r.q>.9?'#5aff8a':'#f2c14e');TX('Spannung',bx+35,by+8,'#f3e6d0','center')}
+  else{const w=Math.abs(r.xs);P(bx,by,70,6,'#1a1014');P(bx+1,by+1,41,4,'#8a3020');P(bx+42,by+1,14,4,'#c8a020');P(bx+56,by+1,13,4,'#3a9a4a');if(r.pull){const p=clamp((r.x-r.xs)/w,0,1);P(bx+p*68,by-2,2,10,'#fff')}TX('Ausklinken',bx+35,by+8,'#f3e6d0','center')}}
  // Gleiter
  const sp=gliderSprite(r.p,r.boosting,t);g.save();g.translate(Math.round(SX(r.x)),Math.round(SY(r.y)));g.rotate(-r.a);g.scale(1.5,1.5);g.imageSmoothingEnabled=false;g.drawImage(sp,-28,-13);
  const a=S.av;P(5,-6,4,4,SKIN[a.skin]||SKIN[0]);P(5,-7,4,2,HAIRC[a.hc]||HAIRC[0]);if(r.p[0]){P(4,-4,6,1,'#d8a845')}g.restore();
@@ -1864,7 +1878,8 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
  P(W-12,26,4,130,'#000');const ty=26+130*(1-GYE/800);P(W-16,ty,12,1,'#f2c14e');TX('E',W-22,ty-4,'#f2c14e','right',8);const my=26+130*(1-clamp(r.y/800,0,1));P(W-13,my-1,6,3,'#fff');
  if(r.p[2]){const bm=S.bestG||0,by=26+130*(1-clamp(bm*10/800,0,1));P(W-14,by,8,1,'#e04848')}
  if(r.msg)TX(r.msg.s,W/2,40,'#f2c14e','center',12);
- if(r.t<5&&r.launched)TX(touch.className=='on'&&matchMedia('(pointer:coarse)').matches?'Rechts hoch/runter ziehen = Nase':'↑ ↓ Nase heben/senken'+(r.p[3]?'  → Dampf':''),W/2,H-12,'#f3e6d0','center')}
+ const tch=touch.className=='on'&&matchMedia('(pointer:coarse)').matches;if(!r.launched)TX(r.ph=='charge'?(tch?'Links kurbeln zum Spannen, dann loslassen':'← / A halten zum Spannen, dann loslassen'):(tch?'Ausklinken, wenn der Strich im Grünen ist':'↑ ausklinken, wenn der Strich im Grünen ist'),W/2,H-12,'#f3e6d0','center');
+ if(r.t<5&&r.launched&&r.t-(r.lt0||(r.lt0=r.t))<4)TX(touch.className=='on'&&matchMedia('(pointer:coarse)').matches?'Rechts hoch/runter ziehen = Nase':'↑ ↓ Nase heben/senken'+(r.p[3]?'  → Dampf':''),W/2,H-12,'#f3e6d0','center')}
 
 /* ---------- Ende eines Laufs ---------- */
 function finish(){const r=R,klee=1+.15*uv('klee');let coins,xp,lines=[],rec=false;
