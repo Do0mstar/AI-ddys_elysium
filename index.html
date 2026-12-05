@@ -1885,11 +1885,25 @@ function stepGlide(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.m
  if(gRock(r.x,r.y)){r.over=2;r.endMsg='Gegen Elysium geprallt!';r.msg={s:'Autsch!',t:2};r.shake=.4;snd('crash');r.v=-30;return}
  if(r.y<=0){r.y=0;const hard=r.a<-.45||r.v*Math.sin(-r.a)>70;r.landed=0;r.over=1.8;r.endMsg=hard?'Bruchlandung!':'Gelandet!';r.msg={s:r.endMsg,t:2};gpart(r.x,2,'#b0703a',12,50);if(hard){r.shake=.4;snd('crash')}else snd('flip');r.a=0}
  if(r.x>GXE+700){r.over=1.4;r.endMsg='Am Horizont verschwunden';r.msg={s:r.endMsg,t:2}}}
+// Mini-Zeppeline schweben im Hintergrund vorbei (reine Deko)
+function zepPoly(pts,c){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+ for(let y=Math.floor(y0);y<=y1;y++)for(let x=Math.floor(x0);x<=x1;x++){let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y+.5)!=(yj>y+.5)&&x+.5<(xj-xi)*(y+.5-yi)/(yj-yi)+xi)ins=!ins}if(ins)px(x,y,c)}}
+function zepSprite(f,v){const k='zep'+f+v;if(cache[k])return cache[k];return cache[k]=mk(64,32,()=>{const o='#2a1608',br='#d8a845',cs=[['#c8b898','#efe4c8','#9a8a70','#c83a2a'],['#9ab8b0','#d8ece4','#6a8a84','#c8703a'],['#c8a0a8','#f0d8d8','#9a7078','#3a6a9a']][v];
+ const ell=(cx,cy,rx,ry,c)=>{for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(1-(y/(ry+.5))**2));P(cx-w,cy+y,w*2,1,c)}};
+ ell(34,10,23,7,o);ell(34,10,22,6,cs[0]);ell(34,8,19,3,cs[1]);for(let x=16;x<54;x+=6)P(x,5,1,11,cs[2]);P(14,10,42,1,cs[3]);P(46,4,2,13,br);
+ zepPoly([[8,4],[16,8],[16,12],[8,16],[10,10]],o);zepPoly([[9,6],[15,9],[15,11],[9,14],[11,10]],cs[3]);
+ P(5,9,3,3,o);px(6,10,br);if(f){P(3,5,2,4,'#8a8f98');P(3,12,2,4,'#8a8f98')}else P(2,9,2,3,'#8a8f98');
+ L(26,16,28,19,o);L(42,16,40,19,o);zepPoly([[18,21],[48,21],[44,24],[22,24]],o);P(23,22,20,1,'#c8945a');
+ P(27,18,16,6,o);P(28,19,14,4,'#8a4a22');P(28,19,14,1,'#b06a3a');D(39,21,1.5,'#f2c14e');P(31,16,3,3,o);P(32,17,1,1,'#e0a878')})}
+function drawZeps(r,camX,camY,t){if(!r.zp)r.zp=[0,1].map(i=>({x:i*360+rnd(0,120),y:rnd(30,95),v:rnd(5,10),c:(Math.random()*3|0)}));
+ g.globalAlpha=.82;for(const z of r.zp){const wl=W+400,x=Math.round(((z.x+t*z.v-camX*.22)%wl+wl)%wl-80),y=Math.round(z.y+camY*.18+Math.sin(t*.6+z.x)*2);if(x<-70||x>W+10||y>H)continue;
+  g.drawImage(zepSprite((t*10|0)%2,z.c),x,y);if((t*2+z.x|0)%3==0){g.globalAlpha=.3;D(x+2,y+6-(t*4%1)*4,2,'#e8e0d8');g.globalAlpha=.82}}g.globalAlpha=1}
 function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd(-2,2));oy=Math.round(rnd(-2,2))}g.save();g.translate(ox,oy);
  const camX=r.x-110,camY=Math.max(0,r.y-70),SX=x=>x-camX,SY=y=>150-(y-camY),hp=clamp(camY/700,0,1);
  g.drawImage(grad(hp<.5?['#3b2a3a','#7a4a3a','#c87a4a','#e8a060']:['#1a1a3a','#3a2f5a','#7a4a6a','#c87a6a'],180),0,0);
  if(hp>.3)stars(30,t,100);
  // Elysium in der Ferne/Nähe
+ drawZeps(r,camX,camY,t);
  const ex=SX(GXE+100),ey=SY(GYE);if(ex>-200&&ex<W+200)elysium(ex,ey-6*3,t,3);else{const dx=GXE+100-r.x;if(dx>0){const q=clamp(1-dx/GXE,0,1),k=.3+.7*q;elysium(Math.min(W-50,110+dx*.03+40),clamp(150-(GYE-camY)*k-6,40,125),t,.7+q*1.3)}}
  // Ferne Skyline und Hügel am Boden
  const gy=SY(0);if(gy<H+60){tile(bgFar(TR[0],0),camX*.06,gy-96);tile(hills('#5a3a30','#4a2f28',1.3,80),camX*.12,gy-62);tile(hills(shade('#6b4630'),'#4a2f28',4.3,60),camX*.3,gy-40);
