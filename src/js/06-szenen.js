@@ -136,7 +136,7 @@ function paperPlane(x,y,a){g.save();g.translate(Math.round(x),Math.round(y));g.r
 function deckScene(t){g.drawImage(grad(['#2a1a30','#5a2f3a','#a0503a','#e08a4a','#f0b070'],150),0,0);elysium(262,44,t,.7);
  g.drawImage(hills('#5a3a30','#4a2f28',1.3,80),0,90);P(0,150,W,30,'#4a3020');P(0,150,W,3,'#b0703a');
  P(96,118,224,4,'#7a5030');P(96,118,224,1,'#9a6a40');for(let i=0;i<8;i++){P(100+i*30,122,3,28,'#5a3a22');L(100+i*30,122,114+i*30,150,'#5a3a22')}}
-function bigGlider(x,y,a,t,cat){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(gliderSprite([1,0,0,0,0],false,t),-28,-13);g.restore();
+function bigGlider(x,y,a,t,cat){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(gliderSprite([1,0,0,0,0],false,t),-35,-15);g.restore();
  if(cat){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);sleepCat(-22,-6,t);g.restore()}}
 function sceneGliderStory(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.skin]||SKIN[0];
  if(l==0){g.drawImage(grad(['#1a1430','#3a2a4a','#7a4a4a','#c8784a','#e8a060'],180),0,0);stars(30,t,60);elysium(160,78,t,1.5);
@@ -157,7 +157,7 @@ function sceneGliderStory(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.sk
  if(lt>2.8)TX('...',ax+2,90,'#f3e6d0','center',8)}
 function sceneHeli(t){g.drawImage(grad(['#3a4a7a','#7a6a8a','#c88a6a','#f0b070'],150),0,0);elysium(236,72,t,1.4);g.drawImage(hills('#6b4630','#5a3a28',3,60),0,100);
  for(let i=0;i<10;i++){const w=260-i*18;P(160-w/2,150-i*2,w,2,i%2?'#7a5030':'#6b4630')}P(0,150,W,30,'#4a3020');
- const sp=Math.min(1,(sceneT)/4);{g.save();g.translate(150,104);g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(gliderSprite([1,0,0,0,0],false,t),0,0);g.restore()}avatar(100,150,S.av,t);
+ const sp=Math.min(1,(sceneT)/4);{g.save();g.translate(150,104);g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(gliderSprite([1,0,0,0,0],false,t),-7,-2);g.restore()}avatar(100,150,S.av,t);
  g.globalAlpha=.4*sp;for(let i=0;i<14;i++){const a=i/14*TAU+t;P(170+Math.cos(a)*(30+(t*20%20)),140+Math.sin(a)*3,2,1,'#e8c8a0')}g.globalAlpha=1}
 function shiba(x,y,s=1){g.save();g.translate(Math.round(x),Math.round(y));g.scale(s,s);const o='#3a2010',f='#e0a050',d='#c07830',w='#f8ecd8';
  // Koerper sitzend
@@ -349,7 +349,7 @@ function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],
   for(let i=0;i<6;i++){const q=(t*.5+i/6)%1;g.globalAlpha=.5*(1-q);D(dx+2+q*8+Math.sin(q*7+i)*3,dy-6-q*34,1.5+q*4,'#5a5050');}g.globalAlpha=1;
   if(Math.sin(t*7)+Math.sin(t*13.3)>1.1)for(let i=0;i<5;i++){const a=hash(i+Math.floor(t*12))*TAU,r_=2+hash(i*3+Math.floor(t*12))*7;px(dx-3+Math.cos(a)*r_,dy-4+Math.sin(a)*r_*.6,i%2?'#fff3b0':'#9ff')}}
  const hp=['h1','h2','h3','h4','h5'].map(uv);const done=hp.every(Boolean);
- if(hp.some(Boolean)){const gx=93,gy=120;for(const sx of[gx+20,gx+38]){P(sx-4,gy+17,9,2,'#5a3a22');L(sx-3,gy+19,sx-6,152,'#5a3a22');L(sx+3,gy+19,sx+6,152,'#5a3a22')}g.drawImage(gliderSprite(hp.map(Boolean),false,t),gx,gy)}else{P(118,146,56,6,'#3a2a22');P(126,140,10,6,'#8a8f98');P(140,142,16,4,'#5a5f70');TX('Bauplatz',146,128,'#f3e6d0','center',8)}
+ if(hp.some(Boolean)){const gx=93,gy=120;for(const sx of[gx+20,gx+38]){P(sx-4,gy+17,9,2,'#5a3a22');L(sx-3,gy+19,sx-6,152,'#5a3a22');L(sx+3,gy+19,sx+6,152,'#5a3a22')}g.drawImage(gliderSprite(hp.map(Boolean),false,t),gx-7,gy-2)}else{P(118,146,56,6,'#3a2a22');P(126,140,10,6,'#8a8f98');P(140,142,16,4,'#5a5f70');TX('Bauplatz',146,128,'#f3e6d0','center',8)}
 
  sleepCat(17,152,t);
  hubAv(t);
