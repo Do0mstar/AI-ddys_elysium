@@ -47,4 +47,29 @@ for(const [name,act,ms] of steps){
  if(errors.length){console.error('Fehler bei "'+name+'":\n  '+errors.join('\n  '));await browser.close();process.exit(1)}
 }
 await browser.close();
-console.log(`Smoke-Test ok: ${steps.length} Stationen ohne Fehler. Screenshots in tests/out/`);
+
+// Touch-Probe: echte Finger auf den Touch-Knöpfen eines Handys.
+// Fängt Eingaben, die hängen bleiben, wenn ein Knopf unter dem Finger verschwindet.
+{const T=await open({touch:true});const cdp=await T.page.context().newCDPSession(T.page);
+ const at=async sel=>{const b=await T.page.locator(sel).boundingBox();if(!b)throw new Error('Touch-Element fehlt: '+sel);return {x:b.x+b.width/2,y:b.y+b.height/2}};
+ const finger=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p.x,y:p.y,id:1}]:[]});
+ const want=(ok,msg)=>{if(!ok)T.errors.push(msg)};
+ try{
+  await T.X('S.started=true;S.u={h1:1,h4:1};startGlide()');await T.page.waitForTimeout(200);
+  await finger('touchStart',await at('#touch [data-k=klink]'));await T.page.waitForTimeout(100);
+  want(await T.X('!!K.klink'),'Ausklinken-Knopf reagiert nicht auf Touch');
+  // Der Knopf verschwindet, der Finger liegt noch auf dem Glas: Ob das Loslassen später ankommt,
+  // hängt vom Gerät ab. Deshalb muss die Eingabe schon beim Wechsel frei sein.
+  await T.X('setTouch("glide")');await T.page.waitForTimeout(50);
+  want(!(await T.X('Object.values(K).some(Boolean)')),'Eingabe bleibt nach Knopf-Wechsel gedrückt');
+  await finger('touchEnd');await T.page.waitForTimeout(50);
+  await T.X('R.x=0;R.launched=true;R.v=R.v0;setTouch("glide")');
+  const p=await at('#gpad');await finger('touchStart',p);await finger('touchMove',{x:p.x,y:p.y-60});await T.page.waitForTimeout(100);
+  want(await T.X('GL.u>.3'),'Nase reagiert nach dem Ausklinken nicht auf Touch');
+  await T.page.screenshot({path:OUT+String(n++).padStart(2,'0')+'-touch-gleiter.png'});
+  await finger('touchEnd');await T.page.waitForTimeout(50);
+  want(await T.X('GL.u==0'),'Nase federt nach dem Loslassen nicht zurück');
+ }catch(e){T.errors.push('Touch-Probe: '+e.message)}
+ await T.browser.close();
+ if(T.errors.length){console.error('Fehler bei der Touch-Probe:\n  '+T.errors.join('\n  '));process.exit(1)}}
+console.log(`Smoke-Test ok: ${steps.length} Stationen und Touch-Probe ohne Fehler. Screenshots in tests/out/`);

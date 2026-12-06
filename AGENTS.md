@@ -11,6 +11,8 @@ Ein 16-Bit-Browserspiel als PWA auf GitHub Pages. Vanilla JS mit Canvas, ohne Fr
   - **Profi-Bots** reagieren sofort und zeigen, dass etwas schaffbar ist.
   - **Menschliche Bots** reagieren 0,25 s verzögert, zittern und korrigieren schwächer. Gegenproben wie Dauergas oder „gar nicht gegensteuern“ dürfen nicht gewinnen.
   - Nach jeder Änderung am Spielgefühl laufen lassen. Fällt ein menschlicher Bot durch, ist das Spiel vermutlich zu schwer geworden. Fällt eine Gegenprobe durch, ist es zu leicht geworden.
+  - Der Zufall hat in den Bots einen festen Startwert. Bei gleichem Code kommt immer dasselbe heraus, ein roter Bot hat also eine echte Ursache. `SEED=<Zahl> npm run test:bots` probiert einen anderen Verlauf aus.
+- Der Smoke-Test enthält eine **Touch-Probe**: Sie drückt Touch-Knöpfe mit echten Fingern (wie am Handy). Neue Knöpfe, die während eines Laufs auftauchen oder verschwinden, gehören dort hinein.
 - Im Cloud-Container braucht Playwright `CHROME_PATH=/opt/pw-browsers/chromium`.
 - Screenshots vom Smoke-Test landen in `tests/out/`. Schau sie dir nach jeder sichtbaren Änderung an.
 - Veröffentlichen geht mit `./deploy.sh "Nachricht"`. Das Skript baut, lintet, testet, zählt die Cache-Version in `sw.js` hoch, committet und pusht. GitHub Pages liefert den Repo-Root aus.
@@ -63,6 +65,8 @@ Ein 16-Bit-Browserspiel als PWA auf GitHub Pages. Vanilla JS mit Canvas, ohne Fr
   - `crates`: ungeöffnete Kisten
   - `av`: Figur, mit `av.wear = {k,h,r}`
 - Neue Felder kommen in `fresh()`, damit alte Spielstände weiter funktionieren.
+- Touch-Knöpfe entstehen in `setTouch(m)`. Es lässt vorher alle gehaltenen Eingaben los (`releaseHeld`), weil ein Knopf, der unter dem Finger verschwindet, sein Loslassen nie bekommt.
+- **Jedes Fahrzeug wird nur an einer Stelle gezeichnet** und in Minispiel, Hub, Story und Garderobe wiederverwendet (beim Gleiter `gliderSprite`). Ändert sich das Aussehen, ändert es sich überall gleichzeitig.
 
 ## Story
 
@@ -99,5 +103,6 @@ Diese Begriffe benutzt der Autor so:
 ## Zusammenarbeit
 
 - Bei Story- und Design-Ideen will der Autor erst Vorschläge mit Varianten sehen, bevor gebaut wird.
+- Entwürfe für Figuren und Fahrzeuge zeichnen wie im Spiel: in der Seitenansicht des Spiels, in Spielgröße und mit der echten Spielfigur samt Kleidung, nicht mit einem Platzhalter-Kopf. Schräge Ansichten und hochskalierte Skizzen führen sonst zu mehreren Nachbesserungsrunden.
 - Bei mehrdeutigen Bildbeschreibungen lieber kurz nachfragen oder nachsehen, was gemeint ist, statt etwas Neues zu zeichnen.
 - Das Spiel ist öffentlich. Echte Namen kommen nicht in die Credits, dort steht „AI-ddy“.
