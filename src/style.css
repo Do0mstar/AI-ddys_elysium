@@ -169,3 +169,7 @@ kbd{border-color:var(--brass2)}
 #touch .bellb.on img{transform:rotate(-14deg)}
 .pfoot{position:sticky;bottom:-1.1em;margin:.8em -1.3em -1.1em;padding:.6em 1.3em 1.1em;background:rgba(22,14,10,.98);border-top:.15em solid #4a362a;display:flex;gap:.6em;justify-content:flex-start;z-index:2}
 .pfoot .b{flex:none}
+.rbox{display:flex;gap:1em;align-items:center}.rlines{gap:0;flex:1 1 auto}
+.rcx{flex:none;width:13em;text-align:center;font-size:.85em}.rcx[hidden]{display:none}
+.rcx canvas{position:static;display:block;width:100%;height:auto;image-rendering:pixelated;border:.2em solid #4a362a;cursor:pointer}
+.rcx p{margin:.4em 0;line-height:1.5}.rcx .row{justify-content:center}

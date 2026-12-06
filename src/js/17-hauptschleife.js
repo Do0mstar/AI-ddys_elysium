@@ -4,7 +4,7 @@ function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;sceneT
  if(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide'){acc+=dt;let n=0;while(acc>=DT&&n++<8){(mode==='bike'?stepBike:mode==='drone'?stepDrone:mode==='glide'?stepGlide:stepFly)(DT);acc-=DT;if(mode!=='bike'&&mode!=='drone'&&mode!=='fly'&&mode!=='glide')break}}else acc=0;
  if(mode==='story'&&ST&&(SCN[ST.i].dur?ST.lt>SCN[ST.i].dur[ST.l]:ST.lt>storyLine().length/40+3))storyNext();
  if(mode==='story'&&ST){ST.n+=dt*40;ST.lt+=dt;const el=document.getElementById('stx');if(el)el.textContent=storyLine().slice(0,Math.floor(ST.n))}
- if(R&&(mode==='bike'||mode==='pause'||mode==='result'||mode==='drone'||mode==='fly'||mode==='glide'))(R.k=='bike'?drawBike:R.k=='drone'?drawDroneRun:R.k=='glide'?drawGlide:drawFly)();
+ if(R&&(mode==='bike'||mode==='pause'||mode==='result'||mode==='drone'||mode==='fly'||mode==='glide')){(R.k=='bike'?drawBike:R.k=='drone'?drawDroneRun:R.k=='glide'?drawGlide:drawFly)();if(mode==='result')drawResCrate(T)}
  else if(mode==='story'&&ST){P(0,0,W,H,'#1a1410');g.save();g.translate(0,SCN[ST.i].silent?0:-30);SCENEDRAW[ST.i](T);g.restore()}
  else if(mode==='title'){sceneNight(T);titleLogo(T)}
  else if(mode==='crate')sceneCrate(T);
