@@ -12,8 +12,11 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;if(mode==='bike'||mode=
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='bike'||mode==='drone'||mode==='fly'||mode==='glide'))pause()});
 scr.addEventListener('pointerdown',e=>{if(mode==='story'&&!e.target.closest('button')){storyNext();e.preventDefault()}});
 // Touch-Bedienelemente je Minispiel
+// Klingel-Knopf zeigt die angezogene Klingel (ohne Klingel aus der Kiste: die einfache aus der Werkstatt)
+let BELLDEF=null;
+function bellIcon(){const sd=S.av&&S.av.wear?S.av.wear.b:null;if(sd!=null)return itemIcon(sd);return BELLDEF=BELLDEF||mk(16,16,()=>bellDraw(8,12,null,0,0,2)).toDataURL()}
 function touchHTML(m){const btn=(k,t)=>`<button data-k="${k}">${t}</button>`;
- return m==='bike'?`<div class="brake" id="brake"><span>Bremse</span><b></b></div>${uv('klingel')?'<button class="bellb" data-k="bell" aria-label="Klingeln">Kling</button>':''}<div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`
+ return m==='bike'?`<div class="lgrp">${uv('klingel')?`<button class="bellb" data-k="bell" aria-label="Klingeln"><img src="${bellIcon()}" alt=""></button>`:''}<div class="brake" id="brake"><span>Bremse</span><b></b></div></div><div class="crank" id="crank"><i></i><span>kreisen = treten</span></div>`
   :m==='drone'?`<div class="stick" id="stL" data-ax="y"><b></b><span>hoch / runter</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>neigen</span></div>`
   :m==='glide'?(R&&R.k=='glide'&&!R.launched?`<div class="crank" id="crank"><i></i><span>↺ kurbeln = spannen</span></div><div>${btn('klink','Ausklinken')}</div>`:`<div>${uv('h4')?'<button id="gboost" data-k="none">Dampf</button>':''}</div><div class="brake" id="gpad" style="height:30cqw"><span>Nase</span><b style="top:35%"></b></div>`)
   :m==='fly'?(R&&R.ph=='land'?`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="x"><b></b><span>drehen</span></div>`:`<div class="stick" id="stL" data-ax="y"><b></b><span>Schub</span></div><div class="stick" id="stR" data-ax="xy"><b></b><span>Ball in die Mitte</span></div>`):''}

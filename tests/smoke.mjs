@@ -69,6 +69,14 @@ await browser.close();
   await T.page.screenshot({path:OUT+String(n++).padStart(2,'0')+'-touch-gleiter.png'});
   await finger('touchEnd');await T.page.waitForTimeout(50);
   want(await T.X('GL.u==0'),'Nase federt nach dem Loslassen nicht zurück');
+  // Klingel-Knopf: zeigt die angezogene Klingel und klingelt per Finger
+  await T.X('S.u={klingel:1};S.av.wear={b:-7};startBike(0)');await T.page.waitForTimeout(200);
+  want(await T.X('document.querySelector("#touch .bellb img").src===itemIcon(-7)'),'Klingel-Knopf zeigt nicht die angezogene Klingel');
+  await finger('touchStart',await at('#touch [data-k=bell]'));await T.page.waitForTimeout(100);
+  want(await T.X('!!K.bell&&R.bellT>0'),'Klingel-Knopf reagiert nicht auf Touch');
+  await T.page.screenshot({path:OUT+String(n++).padStart(2,'0')+'-touch-fahrrad.png'});
+  await finger('touchEnd');await T.page.waitForTimeout(50);
+  want(!(await T.X('!!K.bell')),'Klingel bleibt nach dem Loslassen gedrückt');
  }catch(e){T.errors.push('Touch-Probe: '+e.message)}
  await T.browser.close();
  if(T.errors.length){console.error('Fehler bei der Touch-Probe:\n  '+T.errors.join('\n  '));process.exit(1)}}
