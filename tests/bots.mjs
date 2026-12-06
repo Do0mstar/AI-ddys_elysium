@@ -7,8 +7,10 @@
 //   korrigieren schwächer. Dazu kommen Gegenproben: Wer nichts Sinnvolles tut, darf
 //   nicht gewinnen. So fällt auf, wenn ein Spiel zu schwer oder zu leicht wird.
 // Viele Spiele würfeln (Math.random), deshalb zählen die Menschen-Proben Quoten.
+// Der Zufall hat einen festen Startwert: Fällt ein Bot durch, liegt es an einer Änderung,
+// nicht am Würfelglück. SEED=<Zahl> npm run test:bots probiert einen anderen Verlauf aus.
 import {open} from './harness.mjs';
-const {browser,errors,X}=await open({noLoop:true});
+const {browser,errors,X}=await open({noLoop:true,seed:1});
 const fails=[];const expect=(ok,msg)=>{if(!ok)fails.push(msg);console.log((ok?'  ok   ':'  FAIL ')+msg)};
 await X('S.started=true');
 const MENSCH=30;
