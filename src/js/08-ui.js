@@ -97,7 +97,10 @@ function affordable(){return U.filter(u=>{const st=uv(u.id);return st<u.c.length
 function hubGoal(){const b=Math.max(...S.best);let t='';
  if(!uv('drohne'))t=b<300?`Nächstes Ziel: ${300-b} m weiter fahren (Rekord ${b} / 300 m), dann die Drohne bauen.`:'Nächstes Ziel: Die Drohne in der Werkstatt bauen.';
  else if(!uv('h1'))t='Nächstes Ziel: Das Gleiter-Gestell in der Werkstatt bauen.';
- else if(!uv('ely'))t='Nächstes Ziel: Mit dem Gleiter bis Elysium fliegen.';
+ else if(!uv('ely')){const q=glNext();
+  if(!q)t=`Nächstes Ziel: Mit dem Gleiter bis Elysium fliegen (${GYE/10} m hoch).`;
+  else{t=`Nächstes Ziel: Gleiter-Teil ${q.k}/5, ${esc(q.n)} (Elysium braucht alle 5). `+(q.miss.length?`Fehlt noch: ${esc(q.miss.join(', '))}.`:S.coins>=q.cost?'Jetzt in der Werkstatt bauen!':`Noch ${q.cost-S.coins} Münzen sparen.`);
+   if(q.parts)t+=' Seltene Teile: im Lieferdienst versteckt und bei weiten Gleitflügen.'}}
  else if(!S.u.mond)t='Nächstes Ziel: Mit der Rakete zum Mond.';
  return t?`<div class="goal">${t}</div>`:''}
 function showHub(){mode='hub';setTouch('');R=null;const n=need(S.lvl),hp=['h1','h2','h3','h4','h5'].filter(uv).length;

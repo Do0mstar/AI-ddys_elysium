@@ -1022,7 +1022,10 @@ function affordable(){return U.filter(u=>{const st=uv(u.id);return st<u.c.length
 function hubGoal(){const b=Math.max(...S.best);let t='';
  if(!uv('drohne'))t=b<300?`Nächstes Ziel: ${300-b} m weiter fahren (Rekord ${b} / 300 m), dann die Drohne bauen.`:'Nächstes Ziel: Die Drohne in der Werkstatt bauen.';
  else if(!uv('h1'))t='Nächstes Ziel: Das Gleiter-Gestell in der Werkstatt bauen.';
- else if(!uv('ely'))t='Nächstes Ziel: Mit dem Gleiter bis Elysium fliegen.';
+ else if(!uv('ely')){const q=glNext();
+  if(!q)t=`Nächstes Ziel: Mit dem Gleiter bis Elysium fliegen (${GYE/10} m hoch).`;
+  else{t=`Nächstes Ziel: Gleiter-Teil ${q.k}/5, ${esc(q.n)} (Elysium braucht alle 5). `+(q.miss.length?`Fehlt noch: ${esc(q.miss.join(', '))}.`:S.coins>=q.cost?'Jetzt in der Werkstatt bauen!':`Noch ${q.cost-S.coins} Münzen sparen.`);
+   if(q.parts)t+=' Seltene Teile: im Lieferdienst versteckt und bei weiten Gleitflügen.'}}
  else if(!S.u.mond)t='Nächstes Ziel: Mit der Rakete zum Mond.';
  return t?`<div class="goal">${t}</div>`:''}
 function showHub(){mode='hub';setTouch('');R=null;const n=need(S.lvl),hp=['h1','h2','h3','h4','h5'].filter(uv).length;
@@ -1092,7 +1095,7 @@ const U=[
  {id:'h1',br:2,n:'1 · Gleiter-Gestell',d:'Rahmen mit Segeltuch. Schaltet den Gleitflug frei.',c:[250],req:()=>[[uv('drohne'),'Drohnen-Bausatz']]},
  {id:'rampe',br:2,n:'Startrampe',d:'Höher und schneller abheben.',c:[120,260,450],req:()=>[[uv('h1'),'Gleiter-Gestell']]},
  {id:'h2',br:2,n:'2 · Lange Flügel',d:'Der Gleiter sinkt viel langsamer.',c:[450],req:()=>[[uv('h1'),'Gleiter-Gestell'],[uv('rampe')>=1,'Startrampe I']]},
- {id:'h3',br:2,n:'3 · Cockpit',d:'Stromlinie: weniger Luftwiderstand. Zeigt deine Rekordhöhe.',c:[600],req:()=>[[uv('h2'),'Lange Flügel'],[uv('greif'),'Greifarm'],[S.found>=5,'5 seltene Teile gefunden']]},
+ {id:'h3',br:2,n:'3 · Cockpit',d:'Stromlinie: weniger Luftwiderstand. Zeigt deine Rekordhöhe.',c:[600],req:()=>[[uv('h2'),'Lange Flügel'],[uv('greif'),'Greifarm'],[S.found>=5,`Seltene Teile ${Math.min(S.found,5)}/5`]]},
  {id:'h4',br:2,n:'4 · Dampf-Booster',d:'Kurzer Schub per Dampf. Halten zum Zünden.',c:[800],req:()=>[[uv('h3'),'Cockpit'],[uv('motor')>=2,'Motoren II']]},
  {id:'h5',br:2,n:'5 · Großer Kessel',d:'Das große Sparziel: genug Dampf für Elysium.',c:[1500],lv:[8],req:()=>[[uv('h4'),'Dampf-Booster']]},
  {id:'stab',br:2,n:'Böen-Dämpfer',d:'Vögel und Smog bremsen dich weniger.',c:[300],req:()=>[[uv('h2'),'Lange Flügel']]},
@@ -1113,6 +1116,11 @@ const U=[
 const price=(u,st)=>Math.round(u.c[st]*(uv('rabatt')?.9:1));
 function reqs(u,st){const r=[];if(u.lv&&u.lv[st])r.push([S.lvl>=u.lv[st],'Level '+u.lv[st]]);if(u.nd)r.push([uv('drohne')>0,'Drohnen-Bausatz']);if(u.req)r.push(...u.req());return r}
 let shopTab=0;
+// Nächstes fehlendes Gleiter-Teil und was dafür noch fehlt (für Hub-Ziel und Ergebnis)
+const GLP=['h1','h2','h3','h4','h5'];
+function glNext(){const i=GLP.findIndex(id=>!uv(id));if(i<0)return null;const u=U.find(x=>x.id==GLP[i]);
+ const miss=reqs(u,0).filter(r=>!r[0]).map(r=>{const o=U.find(x=>r[1].startsWith(x.n));return r[1]+(o&&o.br!=2?` (${BR[o.br]}-Tab)`:'')});
+ return {u,k:i+1,n:u.n.replace(/^\d · /,''),miss,parts:S.found<5&&u.id=='h3',cost:price(u,0)}}
 const BC=['#e57a33','#3fbfae','#f2c14e','#e9e1d3','#a98bff'];
 const TIER={klingel:1,kette:1,puste:1,feder:2,reifen:2,rahmen:3,korb:3,strecke:4,drohne:0,akku:1,motor:1,winde:2,polster:2,greif:3,navi:3,doppel:4,h1:1,rampe:2,h2:3,stab:4,h3:4,h4:5,ztank:6,h5:6,rtank:1,duese:1,kreisel:1,daempfer:2,rumpf:3,schild:2,radar:2,beine:3,magnet:1,klee:1,rabatt:1};
 const ICO={
@@ -2038,7 +2046,10 @@ function finish(){const r=R,klee=1+.15*uv('klee');let coins,xp,lines=[],rec=fals
   if(m>S.best[r.tr]){S.best[r.tr]=m;rec=true}lines.push(`Strecke: ${m} m${rec?' <span class="gold rec">Neuer Rekord!</span>':''}`);if(r.flips)lines.push(`Saltos: ${r.flips}`)}
  else if(r.k=='glide'){const dm=Math.floor(Math.max(0,r.x)/10),hm=Math.floor(r.maxY/10);coins=Math.round((r.coins+Math.floor(dm/12)+Math.floor(hm/3))*klee);xp=Math.floor(dm/5)+hm+r.coins;S.found+=r.found;
   if(dm>(S.bestGd||0)){S.bestGd=dm;rec=true}if(hm>(S.bestG||0)){S.bestG=hm;rec=true}lines.push(`Weite: ${dm} m · Höhe: ${hm} m${rec?' <span class="gold rec">Neuer Rekord!</span>':''}`);if(r.found)lines.push(`<span class="teal">Seltene Teile: +${r.found}</span>`);
-  r.after=[];if(r.win&&!S.u.ely){S.u.ely=1;coins+=150;lines.push('<span class="gold">Elysium erreicht! +150 Münzen</span>');r.after.push(4)}}
+  r.after=[];if(r.win&&!S.u.ely){S.u.ely=1;coins+=150;lines.push('<span class="gold">Elysium erreicht! +150 Münzen</span>');r.after.push(4)}
+  if(!r.win&&!S.u.ely){const eh=GYE/10,q=glNext();lines.push(`<span class="dim">Elysium liegt auf ${eh} m Höhe, du warst auf ${hm} m.</span>`);
+   if(hm>=eh)lines.push('<span class="gold">Hoch genug! Jetzt nur noch auf Elysium landen.</span>');
+   else if(q)lines.push(`<span class="gold">Mehr Höhe bringt Gleiter-Teil ${q.k}/5: ${esc(q.n)} (Werkstatt).</span>`)}}
  else if(r.k=='heli'||r.k=='rocket'){const pc=Math.floor(r.alt/r.F.goal*100),key=r.k=='heli'?'bestH':'bestR';coins=Math.round((r.coins+pc*(r.k=='heli'?2:3))*klee);xp=pc*(r.k=='heli'?3:4)+r.coins;S.found+=r.found;
   if(pc>(S[key]||0)){S[key]=pc;rec=true}lines.push(`Geschafft: ${pc} %${rec?' <span class="gold rec">Neuer Rekord!</span>':''}`);if(r.found)lines.push(`<span class="teal">Seltene Teile: +${r.found}</span>`);
   r.after=[];if(r.win&&r.k=='heli'&&!S.u.ely){S.u.ely=1;coins+=150;lines.push('<span class="gold">Elysium erreicht! +150 Münzen</span>');r.after.push(4)}
