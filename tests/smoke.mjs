@@ -28,6 +28,7 @@ const steps=[
  ['gleiter-spannen','K.up=false;startGlide();K.left=true',1200],
  ['gleiter-ausklinken','K.left=false',700],
  ['gleiter','R.x=0;R.launched=true;R.v=R.v0;K.right=true'],
+ ['gleiter-siedlung','K.right=false;const o=R.bz.find(o=>o.town);if(!o)throw new Error("Wäscheleine in der Siedlung fehlt");R.x=o.x-20;R.y=o.h-48;R.a=0;R.v=110',150],
  ['gleiter-booster','K.right=false;for(const k of ["line","bal","fan"]){const o=R.bz.find(o=>o.k==k);if(!o)throw new Error("Booster fehlt: "+k)}const o=R.bz.find(o=>o.k=="line");R.x=o.x-60;R.y=o.h+20;R.a=0'],
  ['rakete','K.right=false;startFly("rocket")',1800],
  ['rakete-max-q','DS.thr=.6;R.h=500'],
