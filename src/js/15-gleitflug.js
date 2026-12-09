@@ -87,7 +87,7 @@ function startGlide(){const p=['h1','h2','h3','h4','h5'].map(uv),ramp=uv('rampe'
  for(let x=700;x<GXE;x+=rnd(400,700))r.objs.push({k:'bird',x,y:rnd(40,520),ph:rnd(0,6),bx:x});
  for(let x=900;x<GXE;x+=rnd(500,900))r.objs.push({k:'smog',x,y:rnd(150,300),w:rnd(80,140),h:rnd(30,50)});
  if(uv('greif')||Math.random()<.5)for(let x=1500;x<GXE;x+=rnd(1200,1800))r.objs.push({k:'part',x,y:rnd(150,450)});
- gBoostGen(r);mode='glide';setUI(pzBtn());setTouch('glide')}
+ gBoostGen(r);gTownGen(r);mode='glide';setUI(pzBtn());setTouch('glide')}
 const GL={u:0,id:null,y0:0,b:false};
 function bindGlide(){const el=document.getElementById('gpad'),bb=document.getElementById('gboost');GL.u=0;GL.id=null;GL.b=false;
  if(el){const kn=el.querySelector('b');el.addEventListener('pointerdown',e=>{GL.id=e.pointerId;el.setPointerCapture(e.pointerId);GL.y0=e.clientY;e.preventDefault()});
@@ -106,6 +106,35 @@ function gBoostGen(r){r.bz=[];const ks=['awn','vent','bal','fan','line','pig'];l
   else if(k=='line'){o.h=rnd(28,42);o.w=rnd(60,78)}else if(k=='bal'){o.y0=rnd(120,Math.min(360,110+x*.05));o.y=o.y0}
   else o.y=rnd(50,Math.min(280,70+x*.05));
   r.bz.push(o);x+=rnd(300,500);i++}}
+// Zonen der Strecke (Welt-x von a bis b). Später kommen hier z. B. Wald-Zonen dazu.
+// siedlung: Häuserzeile im Hintergrund, hohe Wäscheleinen zum Drunter-Durchtauchen
+const GZONES=[{k:'siedlung',a:0,b:520}];
+// Erzeugt die Datenlisten r.hs (Häuser {x,w,h,v}, x in Parallax-Koordinaten) und Leinen in r.bz ({k:'line',town:1,x,h,w})
+function gTownGen(r){r.hs=[];for(const z of GZONES)if(z.k=='siedlung')gTownZone(r,z.a,z.b)}
+function gTownZone(r,za,zb){for(let x=za*.55-230;x<zb*.55+60;){const w=rnd(24,40)|0;r.hs.push({x,w,h:rnd(34,74)|0,v:Math.random()*1e4|0});x+=w+rnd(1,9)}
+ for(let x=za+140;x<zb-60;x+=rnd(160,190)){while(r.th.some(t=>Math.abs(t.x-x-35)<60))x+=30;if(x>=zb-60)break;const o={k:'line',town:1,x,ph:0,cd:0,sq:0,h:rnd(96,116),w:rnd(64,78)};r.bz.push(o);
+  for(let i=0;i<4;i++)r.objs.push({k:'coin',x:x+o.w*(i+.5)/4,y:o.h-50})}}
+// Ein Haus der Hintergrund-Siedlung (Dunst schon eingefärbt, Fenster leuchten)
+function townHouse(w,h,v){const k='th'+w+h+v;if(cache[k])return cache[k];return cache[k]=mk(w+4,h+16,()=>{
+ const o='#2a1a1c',wl=['#7a5040','#5a4a5a','#6a5a48','#7a4a3a','#4a5058'][v%5],dk=shade(wl),rf=['#4a2a2a','#3a3040','#5a3a24'][v%3],top=16,cx=(w+4)/2,gab=hash(v)>.4;
+ P(1,top,w+2,h,o);P(2,top+1,w,h-1,wl);for(let y=top+4;y<top+h;y+=4)for(let x=2;x<w+2;x+=2)if(hash(x*7+y+v)>.25)P(x,y,2,1,dk);
+ if(gab){for(let y=0;y<13;y++){const hw=Math.round((w/2+2)*(y+1)/13);P(cx-hw,top-13+y,hw*2,1,y==0?o:rf);px(cx-hw,top-13+y,o);px(cx+hw-1,top-13+y,o)}P(0,top-1,w+4,2,o)}
+ else{P(0,top-3,w+4,3,o);P(1,top-2,w+2,1,rf);if(hash(v*3)>.5){P(w-9,top-11,8,8,o);P(w-8,top-10,6,6,'#8a6224');P(w-8,top-10,6,1,'#d8a845')}}
+ if(hash(v*5)>.35){const chx=gab?w-6:5;P(chx,top-(gab?12:9),5,gab?10:6,o);P(chx+1,top-(gab?11:8),3,gab?9:5,'#6a3a2a')}
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.45;g.fillStyle='#8a5a58';g.fillRect(0,0,w+4,h+16);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ const nc=Math.max(1,Math.floor((w-4)/9)),ox=Math.round((w+4-nc*9+4)/2);
+ for(let y=top+5,j=0;y<top+h-14;y+=12,j++)for(let i=0;i<nc;i++){const x=ox+i*9,lit=hash(v*31+i*7+j*13)>.6;P(x-1,y-1,7,8,o);P(x,y,5,6,lit?'#f2c14e':'#2a1c22');if(lit){P(x,y,5,1,'#fff3b0');P(x+2,y,1,6,'#c8901c')}else P(x,y+3,5,1,'#3a2a32')}
+ const dx=Math.round(cx-3);P(dx-1,top+h-10,8,10,o);P(dx,top+h-9,6,9,'#4a2a18');px(dx+4,top+h-5,'#d8a845')})}
+// Ein Wäschestück an der Leine (Hemd, Socke, Hose, Laken); y = Aufhängepunkt
+function laundry(x,y,k,c,sw){x=Math.round(x+sw);y=Math.round(y);const d=shade(c);
+ if(k==0){P(x-5,y,11,2,c);P(x-3,y+2,7,5,c);P(x-3,y+6,7,1,d);px(x,y,d)}
+ else if(k==1){P(x-1,y,3,5,c);P(x-1,y+4,5,2,c);P(x-1,y+1,3,1,'#efe4c8')}
+ else if(k==2){P(x-4,y,8,2,c);P(x-4,y+2,3,5,c);P(x+1,y+2,3,5,c);P(x-4,y+1,8,1,d)}
+ else{P(x-6,y,12,9,c);P(x-2,y+1,1,8,d);P(x+3,y+1,1,7,d);P(x-6,y+8,12,1,d)}
+ px(x-3,y-1,'#d8a845');px(x+2,y-1,'#d8a845')}
+const WASHC=['#3fbfae','#c83a2a','#f2c14e','#efe4c8','#6a8ad8','#e88ab0'];
+// In der Wäsche verheddert: Tempo weg, ein Wäschestück hängt kurz am Gleiter
+function gTangle(r,o){const f=clamp((r.x-o.x)/o.w,0,1),i=Math.floor(hash(o.x+f*5)*4);r.v*=.72;r.a=Math.min(r.a,.05);r.shake=.3;r.wash={t:2.4,k:i,c:WASHC[(i+Math.floor(o.x))%6]};r.msg={s:'In der Wäsche verheddert!',t:1.4};snd('hit');gpart(r.x+10,r.y+8,'#efe4c8',10,40)}
 const lineY=(o,x)=>{const f=clamp((x-o.x)/o.w,0,1);return o.h-8*Math.sin(f*Math.PI)-(o.dip||0)*Math.sin(f*Math.PI)};
 function gSling(r,dt){const o=r.sling;o.st+=dt;const k=o.st/.35;o.dip=18*Math.sin(Math.min(1,k)*Math.PI*.5);r.x+=r.v*.25*dt;r.y=lineY(o,r.x)+2;r.a=-.25;
  if(k>=1){r.sling=null;o.dip=0;o.cd=1.5;r.v=Math.max(r.v,90)+45;r.a=.5;r.msg={s:'Wäscheleinen-Schleuder!',t:1.2};snd('flip');gpart(r.x,r.y,'#efe4c8',8,40)}}
@@ -117,7 +146,12 @@ function gBoost(r,dt,oy){if(r.lift>0){r.lift-=dt;r.y+=r.liftV*dt}
   else if(o.k=='bal'){if(!o.used){o.y=o.y0+Math.sin(r.t*.8+o.ph)*6;if(Math.hypot(dx,r.y-(o.y-6))<18){o.used=1;o.carry=1.4;r.lift=1.4;r.liftV=75;r.msg={s:'Ballon-Lift!',t:1.2};snd('hook')}}
    else if(o.carry>0){o.carry-=dt;o.x=r.x-4;o.y=r.y+30}else{o.y+=18*dt;o.x+=8*dt}}
   else if(o.k=='fan'){if(dx>4&&dx<150&&r.y>o.h-6&&r.y<o.h+44){r.v+=150*(1-dx/150)*dt;if(o.cd<=0){o.cd=2;r.msg={s:'Rückenwind!',t:1}}}}
-  else if(o.k=='line'){if(!r.sling&&o.cd<=0&&dx>4&&dx<o.w-4){const ly=lineY(o,r.x);if(oy>=ly&&r.y<ly){r.sling=o;o.st=0;snd('hook')}}}
+  else if(o.k=='line'){const ly=lineY(o,r.x),rel=ly-r.y,ins=dx>-30&&dx<o.w+30;
+   if(!r.sling&&o.cd<=0&&dx>4&&dx<o.w-4&&oy>=ly&&r.y<ly){r.sling=o;o.st=0;o.hit=1;snd('hook')}
+   // Leine samt Wäsche hängt auf Höhe von Flügel oder Figur: verheddert. Ganz drunter durch: Bonus
+   if(ins&&!o.hit&&!r.sling&&rel>2&&rel<30){o.hit=1;gTangle(r,o)}
+   if(ins){if(!o.in){o.in=1;o.und=rel>=30}else if(rel<30)o.und=0}
+   else if(o.in&&dx>0){o.in=0;if(o.und&&!o.hit){o.hit=1;r.v+=14;r.msg={s:'Drunter durch!',t:1.2};snd('ok')}}}
   else if(o.k=='pig'&&!o.used&&Math.abs(dx)<24&&Math.abs(r.y-o.y)<18){o.used=1;o.sc=r.t;r.lift=1;r.liftV=38;r.v+=10;r.msg={s:'Gurr! Tauben-Auftrieb',t:1.2};snd('coin');gpart(r.x,r.y,'#d8d8e0',10,40)}}}
 function gBoostDraw(r,SX,SY,t){const gy=SY(0);
  for(const o of r.bz){const x=SX(o.x);if(x<-180||x>W+180)continue;
@@ -131,6 +165,9 @@ function gBoostDraw(r,SX,SY,t){const gy=SY(0);
   else if(o.k=='fan'){const top=SY(o.h);for(let yy=top;yy<gy;yy+=8){L(x-6,yy,x+6,yy+8,'#3a2a22');L(x+6,yy,x-6,yy+8,'#3a2a22')}P(x-7,top,1,gy-top,'#2a1a14');P(x+6,top,1,gy-top,'#2a1a14');
    const fy=SY(o.h+14);P(x-4,fy-2,6,6,'#8a6224');O(x+4,fy,10,'#5a3a22');for(let i=0;i<4;i++){const a=t*14+i*Math.PI/2;L(x+4,fy,x+4+Math.cos(a)*2,fy+Math.sin(a)*9,'#d8a845')}D(x+4,fy,2,'#c8703a');
    g.globalAlpha=.35;for(let i=0;i<5;i++){const p=(t*1.6+i/5)%1,yy=SY(o.h+4+hash(i+o.x)*36);P(x+12+p*120,yy,8-p*6,1,'#fff3d0')}g.globalAlpha=1}
+  else if(o.k=='line'&&o.town){const x2=SX(o.x+o.w),hy=SY(o.h+4);[x,x2].forEach(hx=>{P(hx-2,hy,4,gy-hy,'#2a1a14');P(hx-1,hy,2,gy-hy,'#6a4a2a');P(hx-6,hy,12,2,'#2a1a14');P(hx-5,hy,10,1,'#8a6224');px(hx,SY(o.h),'#d8a845')});
+   let px0=x,py0=SY(lineY(o,o.x));for(let i=1;i<=14;i++){const wx=o.x+o.w*i/14,nx=SX(wx),ny=SY(lineY(o,wx));L(px0,py0,nx,ny,'#efe4c8');px0=nx;py0=ny}
+   for(let i=0;i<5;i++){const wx=o.x+o.w*(.12+i*.19),k=Math.floor(hash(o.x+i)*4);laundry(SX(wx),SY(lineY(o,wx))+1,k,WASHC[(k+i+Math.floor(o.x))%6],Math.sin(t*3+i)*1)}}
   else if(o.k=='line'){const x2=SX(o.x+o.w),hy=SY(o.h+10);[x,x2].forEach((hx,j)=>{P(hx-(j?0:12),hy,12,gy-hy,j?'#4a3a40':'#5a4030');P(hx-(j?0:12),hy-2,12,2,'#2a1a14');P(hx-(j?-4:8),hy+5,4,4,'#f2c14e')});
    let px0=x,py0=SY(lineY(o,o.x));for(let i=1;i<=12;i++){const wx=o.x+o.w*i/12,nx=SX(wx),ny=SY(lineY(o,wx));L(px0,py0,nx,ny,'#efe4c8');px0=nx;py0=ny}
    [.25,.5,.72].forEach((f,i)=>{const wx=o.x+o.w*f,cx=SX(wx),cy=SY(lineY(o,wx)),sw=Math.sin(t*3+i)*1;P(cx-3+sw,cy+1,6,i==1?7:5,['#3fbfae','#c83a2a','#f2c14e'][i]);if(i!=1)P(cx-4+sw,cy+1,8,2,['#3fbfae','#c83a2a','#f2c14e'][i])})}
@@ -161,7 +198,8 @@ function stepGlide(dt){const r=R;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t<=0)r.m
  const sinkB=7.8*(1-.4*(r.p[1]?1:0)),drag=.00075*(r.p[2]?.85:1);
  let dragM=1;for(const o of r.objs)if(o.k=='smog'&&Math.abs(r.x-o.x)<o.w/2&&Math.abs(r.y-o.y)<o.h/2)dragM=3*(1-.4*uv('stab'));
  r.v+=(-120*Math.sin(r.a)-drag*dragM*r.v*r.v+th)*dt;r.v=Math.max(8,r.v);
- let sink=sinkB;if(r.v<48){if(!r.stall){r.msg={s:'Strömungsabriss!',t:1}}r.stall=1;r.a-=(48-r.v)*.6*dt;sink+=(48-r.v)*1.4}else r.stall=0;
+ if(r.wash){r.wash.t-=dt;if(r.wash.t<=0)r.wash=null}
+ let sink=sinkB+(r.wash?5:0);if(r.v<48){if(!r.stall){r.msg={s:'Strömungsabriss!',t:1}}r.stall=1;r.a-=(48-r.v)*.6*dt;sink+=(48-r.v)*1.4}else r.stall=0;
  const oy=r.y;r.x+=r.v*Math.cos(r.a)*dt;r.y+=r.v*Math.sin(r.a)*dt-sink*dt+gTherm(r.x,r.y)*dt;gBoost(r,dt,oy);r.maxY=Math.max(r.maxY,r.y);
  const mr=10+6*uv('magnet');
  for(const o of r.objs){if(o.got)continue;
@@ -203,6 +241,7 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
  const ex=SX(GXE+100),ey=SY(GYE);if(ex>-200&&ex<W+200)elysium(ex,ey-6*3,t,3);else{const dx=GXE+100-r.x;if(dx>0){const q=clamp(1-dx/GXE,0,1),k=.3+.7*q;elysium(Math.min(W-50,110+dx*.03+40),clamp(150-(GYE-camY)*k-6,40,125),t,.7+q*1.3)}}
  // Ferne Skyline und Hügel am Boden
  const gy=SY(0);if(gy<H+60){tile(bgFar(TR[0],0),camX*.06,gy-96);tile(hills('#5a3a30','#4a2f28',1.3,80),camX*.12,gy-62);tile(hills(shade('#6b4630'),'#4a2f28',4.3,60),camX*.3,gy-40);
+  if(r.hs)for(const h of r.hs){const hx=Math.round(h.x-camX*.55);if(hx<-50||hx>W+10)continue;g.drawImage(townHouse(h.w,h.h,h.v),hx,gy-h.h-16);if(hash(h.v*5)>.35)steam(hx+(hash(h.v)>.4?h.w-4:7),gy-h.h-(hash(h.v)>.4?28:25),t*.8,.7,4,h.v)}
   P(0,gy,W,H,'#4a3020');P(0,gy,W,3,'#b0703a');for(let sx=0;sx<W;sx+=2){const c=Math.floor((camX+sx)/8);if(hash(c)>.8)P(sx,gy+4+hash(c*3)*14,2,2,'#6b4630')}
   for(const th of r.th){const x=SX(th.x);if(x<-30||x>W+30)continue;P(x-6,gy-34,12,34,'#3a2a22');P(x-8,gy-36,16,3,'#5a4030');P(x-6,gy-28,12,1,'#c8703a');steam(x,gy-38,t*1.2,1.2,6,th.x);
    g.globalAlpha=.07;P(x-26,SY(220),52,gy-SY(220)-36,'#fff3d0');g.globalAlpha=1}
@@ -221,7 +260,7 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
   if(r.ph=='charge'){P(bx,by,70,6,'#1a1014');P(bx+1,by+1,68*r.q,4,r.q>.9?'#5aff8a':'#f2c14e');TX('Spannung',bx+35,by+8,'#f3e6d0','center')}
   else{const w=Math.abs(r.xs);P(bx,by,70,6,'#1a1014');P(bx+1,by+1,41,4,'#8a3020');P(bx+42,by+1,14,4,'#c8a020');P(bx+56,by+1,13,4,'#3a9a4a');if(r.pull){const p=clamp((r.x-r.xs)/w,0,1);P(bx+p*68,by-2,2,10,'#fff')}TX('Ausklinken',bx+35,by+8,'#f3e6d0','center')}}
  // Gleiter
- g.save();g.translate(Math.round(SX(r.x)),Math.round(SY(r.y)));g.rotate(-r.a);gliderDraw(r.p,r.boosting,t);g.restore();
+ g.save();g.translate(Math.round(SX(r.x)),Math.round(SY(r.y)));g.rotate(-r.a);gliderDraw(r.p,r.boosting,t);if(r.wash){const w=r.wash;g.globalAlpha=Math.min(1,w.t*2);laundry(28,-27,w.k==1?3:w.k,w.c,Math.sin(t*20)*1.5);g.globalAlpha=1}g.restore();
  g.restore();
  // HUD
  const hm=Math.max(0,Math.floor(r.y/10)),dm=Math.max(0,Math.floor(r.x/10));TX(dm+' m',W/2-30,4,'#f3e6d0','center');TX('Höhe '+hm+' m',W/2+40,4,'#f3e6d0','center');
