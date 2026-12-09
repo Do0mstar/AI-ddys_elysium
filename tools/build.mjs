@@ -7,7 +7,10 @@ import {dirname,join} from 'node:path';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const rd=p=>readFileSync(join(root,p),'utf8');
 export function build(){
- const js=readdirSync(join(root,'src/js')).filter(f=>f.endsWith('.js')).sort().map(f=>rd('src/js/'+f)).join('\n');
+ let js=readdirSync(join(root,'src/js')).filter(f=>f.endsWith('.js')).sort().map(f=>rd('src/js/'+f)).join('\n');
+ // Tiled-Karten aus src/welten/ einbetten (eine Zeile, damit die Zeilennummern der Module stimmen)
+ const welt={drohne:JSON.parse(rd('src/welten/drohne.tmj')),objekte:JSON.parse(rd('src/welten/objekte.tsj'))};
+ js=js.replace('/*@WELT@*/null',()=>JSON.stringify(welt));
  return rd('src/shell.html').replace('/*@CSS@*/',()=>rd('src/style.css')).replace('/*@JS@*/',()=>js);
 }
 export function gameScript(html=build()){return html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'))}
