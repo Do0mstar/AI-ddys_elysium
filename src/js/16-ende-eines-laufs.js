@@ -4,7 +4,10 @@ function finish(){const r=R,klee=1+.15*uv('klee');let coins,xp,lines=[],rec=fals
   if(m>S.best[r.tr]){S.best[r.tr]=m;rec=true}lines.push(`Strecke: ${m} m${rec?' <span class="gold rec">Neuer Rekord!</span>':''}`);if(r.flips)lines.push(`Saltos: ${r.flips}`)}
  else if(r.k=='glide'){const dm=Math.floor(Math.max(0,r.x)/10),hm=Math.floor(r.maxY/10);coins=Math.round((r.coins+Math.floor(dm/12)+Math.floor(hm/3))*klee);xp=Math.floor(dm/5)+hm+r.coins;S.found+=r.found;
   if(dm>(S.bestGd||0)){S.bestGd=dm;rec=true}if(hm>(S.bestG||0)){S.bestG=hm;rec=true}lines.push(`Weite: ${dm} m · Höhe: ${hm} m${rec?' <span class="gold rec">Neuer Rekord!</span>':''}`);if(r.found)lines.push(`<span class="teal">Seltene Teile: +${r.found}</span>`);
-  r.after=[];if(r.win&&!S.u.ely){S.u.ely=1;coins+=150;lines.push('<span class="gold">Elysium erreicht! +150 Münzen</span>');r.after.push(4)}}
+  r.after=[];if(r.win&&!S.u.ely){S.u.ely=1;coins+=150;lines.push('<span class="gold">Elysium erreicht! +150 Münzen</span>');r.after.push(4)}
+  if(!r.win&&!S.u.ely){const eh=GYE/10,q=glNext();lines.push(`<span class="dim">Elysium liegt auf ${eh} m Höhe, du warst auf ${hm} m.</span>`);
+   if(hm>=eh)lines.push('<span class="gold">Hoch genug! Jetzt nur noch auf Elysium landen.</span>');
+   else if(q)lines.push(`<span class="gold">Mehr Höhe bringt Gleiter-Teil ${q.k}/5: ${esc(q.n)} (Werkstatt).</span>`)}}
  else if(r.k=='heli'||r.k=='rocket'){const pc=Math.floor(r.alt/r.F.goal*100),key=r.k=='heli'?'bestH':'bestR';coins=Math.round((r.coins+pc*(r.k=='heli'?2:3))*klee);xp=pc*(r.k=='heli'?3:4)+r.coins;S.found+=r.found;
   if(pc>(S[key]||0)){S[key]=pc;rec=true}lines.push(`Geschafft: ${pc} %${rec?' <span class="gold rec">Neuer Rekord!</span>':''}`);if(r.found)lines.push(`<span class="teal">Seltene Teile: +${r.found}</span>`);
   r.after=[];if(r.win&&r.k=='heli'&&!S.u.ely){S.u.ely=1;coins+=150;lines.push('<span class="gold">Elysium erreicht! +150 Münzen</span>');r.after.push(4)}

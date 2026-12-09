@@ -19,7 +19,7 @@ const U=[
  {id:'h1',br:2,n:'1 · Gleiter-Gestell',d:'Rahmen mit Segeltuch. Schaltet den Gleitflug frei.',c:[250],req:()=>[[uv('drohne'),'Drohnen-Bausatz']]},
  {id:'rampe',br:2,n:'Startrampe',d:'Höher und schneller abheben.',c:[120,260,450],req:()=>[[uv('h1'),'Gleiter-Gestell']]},
  {id:'h2',br:2,n:'2 · Lange Flügel',d:'Der Gleiter sinkt viel langsamer.',c:[450],req:()=>[[uv('h1'),'Gleiter-Gestell'],[uv('rampe')>=1,'Startrampe I']]},
- {id:'h3',br:2,n:'3 · Cockpit',d:'Stromlinie: weniger Luftwiderstand. Zeigt deine Rekordhöhe.',c:[600],req:()=>[[uv('h2'),'Lange Flügel'],[uv('greif'),'Greifarm'],[S.found>=5,'5 seltene Teile gefunden']]},
+ {id:'h3',br:2,n:'3 · Cockpit',d:'Stromlinie: weniger Luftwiderstand. Zeigt deine Rekordhöhe.',c:[600],req:()=>[[uv('h2'),'Lange Flügel'],[uv('greif'),'Greifarm'],[S.found>=5,`Seltene Teile ${Math.min(S.found,5)}/5`]]},
  {id:'h4',br:2,n:'4 · Dampf-Booster',d:'Kurzer Schub per Dampf. Halten zum Zünden.',c:[800],req:()=>[[uv('h3'),'Cockpit'],[uv('motor')>=2,'Motoren II']]},
  {id:'h5',br:2,n:'5 · Großer Kessel',d:'Das große Sparziel: genug Dampf für Elysium.',c:[1500],lv:[8],req:()=>[[uv('h4'),'Dampf-Booster']]},
  {id:'stab',br:2,n:'Böen-Dämpfer',d:'Vögel und Smog bremsen dich weniger.',c:[300],req:()=>[[uv('h2'),'Lange Flügel']]},
@@ -40,6 +40,11 @@ const U=[
 const price=(u,st)=>Math.round(u.c[st]*(uv('rabatt')?.9:1));
 function reqs(u,st){const r=[];if(u.lv&&u.lv[st])r.push([S.lvl>=u.lv[st],'Level '+u.lv[st]]);if(u.nd)r.push([uv('drohne')>0,'Drohnen-Bausatz']);if(u.req)r.push(...u.req());return r}
 let shopTab=0;
+// Nächstes fehlendes Gleiter-Teil und was dafür noch fehlt (für Hub-Ziel und Ergebnis)
+const GLP=['h1','h2','h3','h4','h5'];
+function glNext(){const i=GLP.findIndex(id=>!uv(id));if(i<0)return null;const u=U.find(x=>x.id==GLP[i]);
+ const miss=reqs(u,0).filter(r=>!r[0]).map(r=>{const o=U.find(x=>r[1].startsWith(x.n));return r[1]+(o&&o.br!=2?` (${BR[o.br]}-Tab)`:'')});
+ return {u,k:i+1,n:u.n.replace(/^\d · /,''),miss,parts:S.found<5&&u.id=='h3',cost:price(u,0)}}
 const BC=['#e57a33','#3fbfae','#f2c14e','#e9e1d3','#a98bff'];
 const TIER={klingel:1,kette:1,puste:1,feder:2,reifen:2,rahmen:3,korb:3,strecke:4,drohne:0,akku:1,motor:1,winde:2,polster:2,greif:3,navi:3,doppel:4,h1:1,rampe:2,h2:3,stab:4,h3:4,h4:5,ztank:6,h5:6,rtank:1,duese:1,kreisel:1,daempfer:2,rumpf:3,schild:2,radar:2,beine:3,magnet:1,klee:1,rabatt:1};
 const ICO={
