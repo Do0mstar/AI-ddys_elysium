@@ -1,0 +1,411 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "objekte",
+ "tilewidth": 330,
+ "tileheight": 492,
+ "tilecount": 19,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "bottomleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "image": "bilder/halle.png",
+   "imagewidth": 330,
+   "imageheight": 200,
+   "type": "halle",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 4
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -190
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "image": "bilder/kran.png",
+   "imagewidth": 222,
+   "imageheight": 491,
+   "type": "kran",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -491
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "image": "bilder/rohbau.png",
+   "imagewidth": 150,
+   "imageheight": 341,
+   "type": "rohbau",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -320
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "image": "bilder/funken.png",
+   "imagewidth": 24,
+   "imageheight": 147,
+   "type": "funken",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -147
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "image": "bilder/wind.png",
+   "imagewidth": 61,
+   "imageheight": 20,
+   "type": "wind",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 6
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -10
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "image": "bilder/feuer.png",
+   "imagewidth": 8,
+   "imageheight": 16,
+   "type": "feuer",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 4
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "image": "bilder/baum.png",
+   "imagewidth": 40,
+   "imageheight": 58,
+   "type": "baum",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 19
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "h",
+     "type": "int",
+     "value": 50
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "image": "bilder/lampe.png",
+   "imagewidth": 10,
+   "imageheight": 38,
+   "type": "lampe",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "image": "bilder/sonne.png",
+   "imagewidth": 20,
+   "imageheight": 17,
+   "type": "sonne",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": -1
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -17
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "image": "bilder/rakete.png",
+   "imagewidth": 10,
+   "imageheight": 24,
+   "type": "rakete",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -20
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "image": "bilder/schwein.png",
+   "imagewidth": 14,
+   "imageheight": 12,
+   "type": "schwein",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -10
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "image": "bilder/teil.png",
+   "imagewidth": 11,
+   "imageheight": 11,
+   "type": "teil",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -6
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "image": "bilder/kiste.png",
+   "imagewidth": 10,
+   "imageheight": 8,
+   "type": "kiste",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -4
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "image": "bilder/taube.png",
+   "imagewidth": 5,
+   "imageheight": 4,
+   "type": "taube",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "image": "bilder/fassade-brick.png",
+   "imagewidth": 170,
+   "imageheight": 262,
+   "type": "fassade",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -240
+    },
+    {
+     "name": "stil",
+     "type": "string",
+     "value": "brick"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "image": "bilder/fassade-lager.png",
+   "imagewidth": 150,
+   "imageheight": 342,
+   "type": "fassade",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -320
+    },
+    {
+     "name": "stil",
+     "type": "string",
+     "value": "lager"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "image": "bilder/fassade-werk.png",
+   "imagewidth": 240,
+   "imageheight": 302,
+   "type": "fassade",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -280
+    },
+    {
+     "name": "stil",
+     "type": "string",
+     "value": "werk"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "image": "bilder/fassade-turm.png",
+   "imagewidth": 120,
+   "imageheight": 492,
+   "type": "fassade",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -470
+    },
+    {
+     "name": "stil",
+     "type": "string",
+     "value": "turm"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "image": "bilder/fassade-turm2.png",
+   "imagewidth": 130,
+   "imageheight": 392,
+   "type": "fassade",
+   "properties": [
+    {
+     "name": "ax",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "ay",
+     "type": "int",
+     "value": -370
+    },
+    {
+     "name": "stil",
+     "type": "string",
+     "value": "turm2"
+    }
+   ]
+  }
+ ]
+}
