@@ -1575,6 +1575,13 @@ function dLights(ox,oy,t){const r=R,D_=r.D;g.globalCompositeOperation='lighter';
  g.drawImage(sunRays(),Math.round(Math.sin(t*.2)*8),0);
  g.globalCompositeOperation='source-over';g.drawImage(vignette(),0,0)}
 // ---------- Zeichnen ----------
+// Alles, wogegen die Drohne knallt, bekommt einen dunklen Rand (pass 0, vor dem Objekt) und eine helle Oberkante (pass 1, danach).
+// Kulisse (Häuser, Bäume, Laternen, Rohbau-Stützen) bleibt ohne Rand. Weltgrenzen und Bodennahes ohne passende Form fallen raus.
+const DNOEDGE=['hafen','shiba'];
+function dSolidEdge(r,ox,oy,pass){if(!r.cam)return;for(const q of r.rects.filter(q=>q.x<ox+W+10&&q.x+q.w>ox-10).concat([r.hook])){
+ if(!q.t&&!q.k&&q!==r.hook||DNOEDGE.includes(q.k))continue;const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x>W||x+q.w<0||y>H||y+q.h<0)continue;
+ if(pass==0){P(x-1,y-1,q.w+2,1,'#0c0810');P(x-1,y+q.h,q.w+2,1,'#0c0810');P(x-1,y,1,q.h,'#0c0810');P(x+q.w,y,1,q.h,'#0c0810')}
+ else{g.globalAlpha=.75;P(x,y,q.w,1,'#fff3d0');g.globalAlpha=1}}}
 const DGR=['#24401e','#356226','#4a8a34','#62a844'];
 const DPAL={brick:['#5a3028','#4e2a23','#6a3a30'],lager:['#4a3a2e','#40322a','#5a483a'],werk:['#4a403c','#403834','#5a504a'],turm:['#3a4050','#343a48','#4a5262'],turm2:['#44404e','#3c3846','#56506a']};
 function facade(b){const[k,bx,bw,top,st]=b,hh=GYD-top;return cache['fas'+b.join()]||(cache['fas'+b.join()]=mk(bw,hh+24,()=>{const p=DPAL[st];
@@ -1583,16 +1590,16 @@ function facade(b){const[k,bx,bw,top,st]=b,hh=GYD-top;return cache['fas'+b.join(
  P(0,24,bw,hh,p[0]);
  for(let y=24;y<hh+24;y+=4)for(let x=(y/4%2)*6;x<bw;x+=12)P(x,y,1,4,p[1]);
  P(0,24,bw,4,p[2]);P(0,28,bw,1,'#1e1814');P(0,24,2,hh,'#1e1814');P(bw-2,24,2,hh,'#2a221c');
- for(let fy=24+14;fy<hh+24-20;fy+=46){P(0,fy+30,bw,2,p[2]);for(let x=10;x<bw-14;x+=20){const lit=hash(x*1.7+fy*.37+bx)>.5;
+ for(let fy=24+14;fy<hh+24-20;fy+=46){P(0,fy+30,bw,1,p[1]);for(let x=10;x<bw-14;x+=20){const lit=hash(x*1.7+fy*.37+bx)>.5;
   P(x-1,fy-1,12,18,'#1e1814');P(x,fy,10,16,lit?'#c89a52':'#22202c');if(lit){P(x,fy,10,2,'#e8c070');if(hash(x+fy+bx)>.7){P(x+3,fy+7,4,9,'#3a2a20');P(x+4,fy+5,2,2,'#3a2a20')}else P(x+6,fy,4,16,'#a8702a')}else P(x+1,fy+1,3,4,'#34303e');P(x-1,fy+16,12,2,p[2]);if(hash(x*3.1+fy+bx)>.72){P(x-1,fy+14,12,3,'#6a3a20');for(let i=0;i<12;i+=2)P(x-1+i,fy+10+(hash(i+x+fy)*3|0),2,4,DGR[1+(i/2)%3]);if(hash(x+fy*2)>.5)px(x+4,fy+10,'#ff6a8a')}}}
- g.globalAlpha=.18;P(0,24,bw,hh,'#1a1020');g.globalAlpha=1}))}
+ g.globalAlpha=.36;P(0,24,bw,hh,'#1a1020');g.globalAlpha=1}))}
 // Ranken als eigene Ebene, damit Graffitis dahinter liegen
 function facadeV(b){const[k,bx,bw,top]=b,hh=GYD-top;return cache['fasV'+b.join()]||(cache['fasV'+b.join()]=mk(bw,hh+24,()=>{
  // Wildwuchs: Moos am Sims, Efeu von oben und von unten
  for(let x=0;x<bw;x+=3)if(hash(x*.7+bx)>.65)P(x,22+(hash(x+bx)*3|0),3,3+(hash(x*3+bx)*4|0),DGR[(hash(x*5+bx)*3)|0]);
  for(let v=2;v<bw;v+=13){const hv=hash(v*1.3+bx*.11);if(hv<.72)continue;const len=(hv-.5)*hh*.9;let xx=v;for(let y=26;y<26+len;y+=2){xx+=Math.round(Math.sin(y*.15+v)*.6);P(xx,y,1,2,DGR[0]);if(hash(y*.9+v+bx)>.45)P(xx-1+((hash(y+v)*3)|0)-1,y,2,2,DGR[1+((hash(y*2+v)*3)|0)%3])}}
  for(let v=4;v<bw;v+=17){const hv=hash(v*2.1+bx*.7);if(hv<.6)continue;const len=hv*hh*.4;for(let y=hh+24;y>hh+24-len;y-=2){const w_=Math.max(1,Math.round((1-(hh+24-y)/len)*7));for(let i=0;i<w_;i++)if(hash(y*1.1+i+v+bx)>.3)P(v+i-w_/2+Math.round(Math.sin(y*.2+v)*2),y,2,2,DGR[(hash(y+i*7+v)*4)|0])}}
- g.globalCompositeOperation='source-atop';g.globalAlpha=.18;P(0,0,bw,hh+24,'#1a1020');g.globalAlpha=1;g.globalCompositeOperation='source-over'}))}
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.36;P(0,0,bw,hh+24,'#1a1020');g.globalAlpha=1;g.globalCompositeOperation='source-over'}))}
 // Lichtschein der Fenster (wird mit 'lighter' darübergelegt)
 function facadeG(b){const[k,bx,bw,top]=b,hh=GYD-top;return cache['fasG'+b.join()]||(cache['fasG'+b.join()]=mk(bw+40,hh+64,()=>{
  for(let fy=24+14;fy<hh+24-20;fy+=46)for(let x=10;x<bw-14;x+=20)if(hash(x*1.7+fy*.37+bx)>.5){const gr=g.createRadialGradient(x+25,fy+28,1,x+25,fy+28,16);gr.addColorStop(0,'rgba(255,190,90,.32)');gr.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=gr;g.fillRect(x+5,fy+8,40,40);g.fillStyle='rgba(255,200,110,.07)';g.fillRect(x+19,fy+36,12,4)}}))}
@@ -1641,9 +1648,11 @@ function dScene(r,ox,oy,t,boden){
  dGraffiti(ox,oy,t);for(const b of DBG){const x=b[1]-ox,y=b[3]-24-oy;if(x>W||x+b[2]<0)continue;g.drawImage(facadeV(b),x,y)}
  // Halle innen, Rohbau-Stützen
  for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;if(x<W&&x+H_.w>0){P(x,y,H_.w,GYD-H_.y,'#2a201c');for(let i=8;i<H_.w;i+=24)P(x+i,y+10,2,GYD-H_.y-10,'#342824');for(let i=0;i<H_.w;i+=16)L(x+i,y+10,x+i+16,y+20,'#3a2e28');P(x+60,y+120,40,30,'#3a2e28');P(x+64,y+124,32,22,'#4a3a2e')}}
- for(const b of WD.rohbau)for(const xx of[2,74,146])P(b.x+xx-ox,b.y-oy,3,GYD-b.y,'#4a4440');
+ for(const b of WD.rohbau)for(const xx of[2,74,146])P(b.x+xx-ox,b.y-oy,3,GYD-b.y,'#38302e');
  dGraffiti(ox,oy,t,1);
  for(const[tx_,th]of DTREE)if(tx_-ox>-40&&tx_-ox<W+40)dTree(tx_-ox,GYD-oy,th,t);
+ // Feste Teile: dunkler Rand, damit sie sich von der Kulisse abheben
+ dSolidEdge(r,ox,oy,0);
  // Paketklappen und Bewohner
  for(const k in DLOCR)dLedge(k,ox,oy,t);
  for(const q of r.rects)if(q.t&&q.t!='fg')dProtrudeDraw(q,ox,oy,t);
@@ -1658,6 +1667,7 @@ function dScene(r,ox,oy,t,boden){
  // Halle, Kran, Rohbau, Kamine, Mast, Startfeld, Hütte, Steg (vorn)
  for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;P(x-4,y-6,H_.w+8,6,'#5a3a28');for(let i=0;i<H_.w+8;i+=12)P(x-4+i,y-10,6,4,'#5a3a28');P(x,y,H_.w,10,'#7a5236');P(x,y,H_.w,1,'#a8784a');
   P(x,y,8,110,'#6b4630');P(x+H_.w-8,y,8,40,'#6b4630');P(x+H_.w-8,y+110,8,GYD-H_.y-110,'#6b4630');P(x+60,y+20,200,4,'#8a6a3a');
+  if(DLOCR.halle){const bx=DLOCR.halle[0]-ox,by=DLOCR.halle[1]-oy,bw=DLOCR.halle[2],bh=DLOCR.halle[3];P(bx,by,bw,bh,'#6a4a30');for(let i=0;i<bh;i+=8)P(bx,by+i,bw,1,'#4a3020');P(bx+(bw>>1)-1,by,2,bh,'#4a3020');P(bx,by,bw,1,'#a8784a')}// Kistenstapel (Abgabe Halle)
   TX('SCHROTTHALLE',x+H_.w/2,y+12,'#d8a845','center');P(x+H_.w-12,y+40,4,70,'#00000030')}
  for(const k of WD.kran){const hk=r.hook,x=hk.x-ox,y=hk.y-oy,kx=k.x-ox,ky=k.y-oy;P(kx,ky+4,222,6,'#c8a040');for(let i=0;i<222;i+=6)L(kx+i,ky+4,kx+3+i,ky+9,'#7a5a20');P(kx+47,ky,12,GYD-k.y,'#a8822e');for(let yy=k.y+10;yy<GYD;yy+=8)L(kx+47,yy-oy,kx+58,yy+8-oy,'#6a5020');
   P(kx+38,ky+46,30,18,'#5a5f70');P(kx+40,ky+48,10,8,'#9ff');P(kx+38,ky+46,30,1,'#a8aeb8');L(x+4,ky+10,x+4,y,'#2a2a38');P(x,y,8,8,'#c8a040');P(x+2,y+8,4,3,'#3a3a48')}
@@ -1672,6 +1682,7 @@ function dScene(r,ox,oy,t,boden){
  {const gy=GYD-oy;if(boden&&gy<H){P(0,gy,W,H-gy,'#3a2a22');P(0,gy,W,1,'#6a4a36');for(let i=0;i<W+7;i+=7){const q=hash(Math.floor((i+ox)/7));if(q>.6)P(i-((ox%7)+7)%7,gy+2+(q*6|0),3,2,'#5a4030')}
   if(ox<200){P(-ox,gy,200,H-gy,'#2a4a5a');for(let i=0;i<8;i++)P(((t*8+i*25)%200)-ox,gy+2+(i%3)*3,5,1,'#6a9aaa')}}
   if(DLOCR.hafen){const[hx,hy,hw]=DLOCR.hafen,x=hx-ox,y=hy-oy;P(x,y,hw,4,'#7a5236');P(x,y,hw,1,'#a8784a');for(let i=0;i<hw;i+=20)P(x+4+i,y+4,3,16,'#4a3020');P(x+6,y-12,12,12,'#6a5f50');P(x+8,y-20,8,8,'#7a6a58')}}
+ dSolidEdge(r,ox,oy,1);
  dGround(ox,oy,t,boden);for(const f of r.folk)dFolk(f,ox,oy,t);for(const b of r.birds)dBird(b,ox,oy,t);
  // Münzen, Geheimnisse, Pakete, Drohne
  for(const q of r.cs)if(!q.got)coin(q.x-ox,q.y-oy,t);
