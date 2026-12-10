@@ -1578,7 +1578,7 @@ function dLights(ox,oy,t){const r=R,D_=r.D;g.globalCompositeOperation='lighter';
 // Alles, wogegen die Drohne knallt, bekommt einen dunklen Rand (pass 0, vor dem Objekt) und eine helle Oberkante (pass 1, danach).
 // Kulisse (Häuser, Bäume, Laternen, Rohbau-Stützen) bleibt ohne Rand. Weltgrenzen und Bodennahes ohne passende Form fallen raus.
 const DNOEDGE=['hafen','shiba'];
-function dSolidEdge(r,ox,oy,pass){for(const q of nearR(r.rects,r.cam.x+W/2).concat(r.rects.filter(q=>q.x<r.cam.x+W+10&&q.x+q.w>r.cam.x-10),[r.hook])){
+function dSolidEdge(r,ox,oy,pass){if(!r.cam)return;for(const q of r.rects.filter(q=>q.x<ox+W+10&&q.x+q.w>ox-10).concat([r.hook])){
  if(!q.t&&!q.k&&q!==r.hook||DNOEDGE.includes(q.k))continue;const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x>W||x+q.w<0||y>H||y+q.h<0)continue;
  if(pass==0){P(x-1,y-1,q.w+2,1,'#0c0810');P(x-1,y+q.h,q.w+2,1,'#0c0810');P(x-1,y,1,q.h,'#0c0810');P(x+q.w,y,1,q.h,'#0c0810')}
  else{g.globalAlpha=.75;P(x,y,q.w,1,'#fff3d0');g.globalAlpha=1}}}
