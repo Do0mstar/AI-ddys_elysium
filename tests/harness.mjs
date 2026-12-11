@@ -2,7 +2,8 @@
 import {chromium} from 'playwright';
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {build} from '../tools/build.mjs';
-export const OUT=new URL('./out/',import.meta.url).pathname;
+import {fileURLToPath} from 'node:url';
+export const OUT=fileURLToPath(new URL('./out/',import.meta.url));
 // seed: fester Startwert für Math.random, damit Bots bei gleichem Code immer gleich spielen.
 //       Mit SEED=<Zahl> lässt sich ein anderer Würfelverlauf ausprobieren.
 // touch: Handy mit Touchscreen nachstellen (pointer:coarse, Touch-Knöpfe sichtbar).

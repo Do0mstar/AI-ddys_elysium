@@ -6,7 +6,8 @@
 // Nach Änderungen am Aussehen eines Objekts laufen lassen. Neue Arten nur hinten an ARTEN anhängen (die Nummer ist die Kachel-ID).
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {open} from '../tests/harness.mjs';
-const DIR=new URL('../src/welten/',import.meta.url).pathname;
+import {fileURLToPath} from 'node:url';
+const DIR=fileURLToPath(new URL('../src/welten/',import.meta.url));
 // Bildname, Beispielobjekt in Spielkoordinaten (Boden liegt bei y=620), Liste in den Weltdaten, Art (falls anders als der Bildname)
 // Fassaden: ein Bild pro Stil. In Tiled breiter/höher ziehen ändert die Größe, das Spiel zeichnet Fenster dann neu.
 const fas=(stil,x,w,top)=>['fassade-'+stil,{id:'f',x,y:top,w,top,stil},'fassaden','fassade',{stil}];
@@ -30,7 +31,7 @@ const RENDER=`(([k,o,list])=>{const w=weltDrohne({width:244,tilewidth:10,layers:
  // Anker im Spiel relativ zur linken unteren Bildecke (so legt Tiled Bild-Objekte ab)
  const gy=o.y!=null?o.y:${GYD};return{url:out.toDataURL(),w:cw,h:ch,ax:o.x-(ox+x0),ay:gy-(oy+y1+1)}})`;
 const prop=(name,type,value)=>({name,type,value});
-if(process.argv[1]===new URL(import.meta.url).pathname){
+if(process.argv[1]===fileURLToPath(import.meta.url)){
  const {browser,errors,X}=await open({noLoop:true});
  mkdirSync(DIR+'bilder',{recursive:true});
  const oldTs=JSON.parse(readFileSync(DIR+'objekte.tsj','utf8')),old={};for(const t of oldTs.tiles)old[t.id]=t;
