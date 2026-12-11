@@ -260,7 +260,7 @@ function sceneMoonEnd(t){const l=ST?ST.l:0,lt=ST?ST.lt:0,a=S.av,sk=SKIN[a.skin]|
   if(lt>1.2){for(let i=0;i<3;i++){const p=((lt*.8+i/3)%1);TX('!',bx+(i-1)*14,by-80-p*10,'#f3e6d0','center',8)}}return}
  // Abspann
  P(0,0,W,H,'#05061a');stars(60,t,180);
- const C=['AI-ddys elysium','','Hauptrolle',a.name||'Funke','','Idee & Story','AI-ddy','','Pixel & Code','Claude','','Schlafende Katze','die Katze','','Shiba','sehr Hund, much wow','','Freiheitsstatue','war schon da','','Danke fürs Spielen!'];
+ const C=['AI-ddys elysium','','Hauptrolle',a.name||'Funke','','Idee & Story','AI-ddy','','Pixel & Code','Claude','','Ruinen-Grafiken','CraftPix.net (OGA-BY 3.0)','','Schlafende Katze','die Katze','','Shiba','sehr Hund, much wow','','Freiheitsstatue','war schon da','','Danke fürs Spielen!'];
  const sc=lt*16;for(let i=0;i<C.length;i++){const y=H+10+i*14-sc;if(y<-10||y>H+10)continue;const head=i==0||C[i+1]===undefined||['Hauptrolle','Idee & Story','Pixel & Code','Schlafende Katze','Shiba','Freiheitsstatue'].includes(C[i]);TX(C[i],W/2,y,i==0||i==C.length-1?'#f2c14e':head?'#c8a050':'#f3e6d0','center',i==0?16:8)}
  sleepCat(40,170,t);g.save();g.translate(286,152);g.scale(.8,.8);shiba(0,0,1);g.restore();banana(26,44,t)}
 function sceneMoon(t){P(0,0,W,H,'#05061a');stars(90,t,140);D(250,66,16,'#6b4630');D(245,62,5,'#5a3a28');g.globalAlpha=.3;O(250,66,18,'#c8946a');g.globalAlpha=1;

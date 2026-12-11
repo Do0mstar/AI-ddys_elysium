@@ -11,6 +11,9 @@ export function build(){
  // Tiled-Karten aus src/welten/ einbetten (eine Zeile, damit die Zeilennummern der Module stimmen)
  const welt={drohne:JSON.parse(rd('src/welten/drohne.tmj')),objekte:JSON.parse(rd('src/welten/objekte.tsj'))};
  js=js.replace('/*@WELT@*/null',()=>JSON.stringify(welt));
+ // Sprites aus src/sprites/ als data-URLs einbetten (Name ohne .png)
+ const spr={};for(const f of readdirSync(join(root,'src/sprites')).filter(f=>f.endsWith('.png')).sort())spr[f.slice(0,-4)]='data:image/png;base64,'+readFileSync(join(root,'src/sprites',f)).toString('base64');
+ js=js.replace('/*@SPR@*/null',()=>JSON.stringify(spr));
  return rd('src/shell.html').replace('/*@CSS@*/',()=>rd('src/style.css')).replace('/*@JS@*/',()=>js);
 }
 export function gameScript(html=build()){return html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'))}

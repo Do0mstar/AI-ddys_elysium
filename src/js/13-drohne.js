@@ -226,15 +226,22 @@ function dSolidEdge(r,ox,oy,pass){if(!r.cam)return;for(const q of r.rects.filter
  else{g.globalAlpha=.75;P(x,y,q.w,1,'#fff3d0');g.globalAlpha=1}}}
 const DGR=['#24401e','#356226','#4a8a34','#62a844'];
 const DPAL={brick:['#5a3028','#4e2a23','#6a3a30'],lager:['#4a3a2e','#40322a','#5a483a'],werk:['#4a403c','#403834','#5a504a'],turm:['#3a4050','#343a48','#4a5262'],turm2:['#44404e','#3c3846','#56506a']};
-function facade(b){const[k,bx,bw,top,st]=b,hh=GYD-top;return cache['fas'+b.join()]||(cache['fas'+b.join()]=mk(bw,hh+24,()=>{const p=DPAL[st];
- // Dach-Kram
- const rh=hash(bx)>.5;if(rh){P(bw*.2,6,16,18,'#2e2622');P(bw*.2-2,4,20,3,'#3a302a');for(let i=0;i<3;i++)P(bw*.2+2,9+i*5,12,1,'#24201c')}P(bw*.7,2,2,22,'#2a2a30');L(bw*.7-6,10,bw*.7+8,10,'#2a2a30');
- P(0,24,bw,hh,p[0]);
- for(let y=24;y<hh+24;y+=4)for(let x=(y/4%2)*6;x<bw;x+=12)P(x,y,1,4,p[1]);
- P(0,24,bw,4,p[2]);P(0,28,bw,1,'#1e1814');P(0,24,2,hh,'#1e1814');P(bw-2,24,2,hh,'#2a221c');
- for(let fy=24+14;fy<hh+24-20;fy+=46){P(0,fy+30,bw,1,p[1]);for(let x=10;x<bw-14;x+=20){const lit=hash(x*1.7+fy*.37+bx)>.5;
-  P(x-1,fy-1,12,18,'#1e1814');P(x,fy,10,16,lit?'#c89a52':'#22202c');if(lit){P(x,fy,10,2,'#e8c070');if(hash(x+fy+bx)>.7){P(x+3,fy+7,4,9,'#3a2a20');P(x+4,fy+5,2,2,'#3a2a20')}else P(x+6,fy,4,16,'#a8702a')}else P(x+1,fy+1,3,4,'#34303e');P(x-1,fy+16,12,2,p[2]);if(hash(x*3.1+fy+bx)>.72){P(x-1,fy+14,12,3,'#6a3a20');for(let i=0;i<12;i+=2)P(x-1+i,fy+10+(hash(i+x+fy)*3|0),2,4,DGR[1+(i/2)%3]);if(hash(x+fy*2)>.5)px(x+4,fy+10,'#ff6a8a')}}}
- g.globalAlpha=.36;P(0,24,bw,hh,'#1a1020');g.globalAlpha=1}))}
+// Ruinen-Hochhaus aus src/sprites/ruine-hochhaus.png (CraftPix, umgefärbt), in Stücke geschnitten und auf jede Größe gekachelt:
+// oben das kaputte Dach, darunter Etagen (22 px hoch), links/rechts Kanten, dazwischen Fensterspalten (13 px breit).
+const RUI={dach:[40,132],etage:22,links:36,spalte:13,rechts:24,fenster:[39,12,9,10]};
+function rWins(bw,hh,f){const n=Math.floor((hh+24-(RUI.dach[1]-RUI.dach[0]))/RUI.etage)+1,out=[];for(let e=0;e<n;e++){const y=RUI.dach[1]-RUI.dach[0]+e*RUI.etage+RUI.fenster[1];if(y+RUI.fenster[3]>hh+24)break;for(let x=RUI.fenster[0];x+RUI.fenster[2]<bw-RUI.rechts+3;x+=RUI.spalte)f(x,y,e)}}
+function facade(b){const[k,bx,bw,top,st]=b,hh=GYD-top,img=spr('ruine-hochhaus');if(!img)return mk(1,1,()=>0);
+ return cache['fas'+b.join()]||(cache['fas'+b.join()]=mk(bw,hh+24,()=>{const p=DPAL[st],sw=img.width,[d0,d1]=RUI.dach,dh=d1-d0;
+ // ein Streifen der Quelle (Zeilen y0..y0+h) auf volle Breite bw gekachelt
+ const row=(y0,h,dy)=>{g.drawImage(img,0,y0,RUI.links,h,0,dy,RUI.links,h);for(let x=RUI.links;x<bw-RUI.rechts;x+=RUI.spalte){const w=Math.min(RUI.spalte,bw-RUI.rechts-x);g.drawImage(img,RUI.links,y0,w,h,x,dy,w,h)}g.drawImage(img,sw-RUI.rechts,y0,RUI.rechts,h,bw-RUI.rechts,dy,RUI.rechts,h)};
+ g.imageSmoothingEnabled=false;for(let y=dh;y<hh+24;y+=RUI.etage)row(d1,RUI.etage,y);
+ // Dach nicht kacheln: linkes Stück der Quelle plus rechte Kante; ist das Haus breiter, ist der Rest ein flacher Stumpf
+ const dr=Math.min(bw-RUI.rechts,sw-RUI.rechts);g.drawImage(img,0,d0,dr,dh,0,0,dr,dh);g.drawImage(img,sw-RUI.rechts,d0,RUI.rechts,dh,bw-RUI.rechts,0,RUI.rechts,dh);
+ if(dr<bw-RUI.rechts)for(let y=dh-RUI.etage*3;y<dh;y+=RUI.etage)for(let x=dr;x<bw-RUI.rechts;x+=RUI.spalte){const w=Math.min(RUI.spalte,bw-RUI.rechts-x);g.drawImage(img,RUI.links,d1,w,RUI.etage,x,y,w,RUI.etage)}
+ // erleuchtete Fenster (wenige, die Stadt ist verlassen)
+ rWins(bw,hh,(x,y)=>{if(hash(x*1.7+y*.37+bx)>.82){P(x,y,RUI.fenster[2],RUI.fenster[3],'#c89a52');P(x,y,RUI.fenster[2],2,'#e8c070');if(hash(x+y+bx)>.6){P(x+3,y+4,3,6,'#3a2a20');P(x+3,y+2,3,2,'#3a2a20')}}});
+ // jede Fassade bekommt ihren Farbstich
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.22;P(0,0,bw,hh+24,p[2]);g.globalAlpha=.3;P(0,0,bw,hh+24,'#1a1020');g.globalAlpha=1;g.globalCompositeOperation='source-over'}))}
 // Ranken als eigene Ebene, damit Graffitis dahinter liegen
 function facadeV(b){const[k,bx,bw,top]=b,hh=GYD-top;return cache['fasV'+b.join()]||(cache['fasV'+b.join()]=mk(bw,hh+24,()=>{
  // Wildwuchs: Moos am Sims, Efeu von oben und von unten
@@ -244,7 +251,7 @@ function facadeV(b){const[k,bx,bw,top]=b,hh=GYD-top;return cache['fasV'+b.join()
  g.globalCompositeOperation='source-atop';g.globalAlpha=.36;P(0,0,bw,hh+24,'#1a1020');g.globalAlpha=1;g.globalCompositeOperation='source-over'}))}
 // Lichtschein der Fenster (wird mit 'lighter' darübergelegt)
 function facadeG(b){const[k,bx,bw,top]=b,hh=GYD-top;return cache['fasG'+b.join()]||(cache['fasG'+b.join()]=mk(bw+40,hh+64,()=>{
- for(let fy=24+14;fy<hh+24-20;fy+=46)for(let x=10;x<bw-14;x+=20)if(hash(x*1.7+fy*.37+bx)>.5){const gr=g.createRadialGradient(x+25,fy+28,1,x+25,fy+28,16);gr.addColorStop(0,'rgba(255,190,90,.32)');gr.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=gr;g.fillRect(x+5,fy+8,40,40);g.fillStyle='rgba(255,200,110,.07)';g.fillRect(x+19,fy+36,12,4)}}))}
+ rWins(bw,hh,(x,y)=>{if(hash(x*1.7+y*.37+bx)>.82){const cx=x+20+RUI.fenster[2]/2,cy=y+20+RUI.fenster[3]/2,gr=g.createRadialGradient(cx,cy,1,cx,cy,16);gr.addColorStop(0,'rgba(255,190,90,.32)');gr.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=gr;g.fillRect(cx-20,cy-20,40,40)}})}))}
 function dFig(rc,x,y,t,happy){if(rc=='shiba'){shiba(x,y,.5);if(happy)for(let i=0;i<3;i++){const q=(t*1.2+i/3)%1;P(x-6+i*6,y-26-q*12,2,2,'#ff6a8a')}return}
  if(rc=='katze'){if(happy||(S.dmd||[]).includes(6)){P(x-12,y-9,24,9,'#b0703a');P(x-12,y-9,24,2,'#d8a060');sleepCat(x,y-7,t)}else sleepCat(x,y,t);return}
  if(rc=='mast')return;
@@ -275,7 +282,10 @@ function drawDroneRun(){const r=R,t=r.t,D_=r.D;let sx=0,sy=0;if(r.shake>0){sx=Ma
  g.drawImage(grad(['#2a1f3a','#5a3346','#9a5040','#d8844a'],180),0,0);
  const ey0=56+(460-oy)*.05,ex0=96-ox*.03;elysium(ex0,ey0,t,.7);
  if(r.beam>0)for(const m of WD.mast){const mx=m.x+13-ox,my=m.y-2-oy,f=r.beam;g.globalAlpha=.35+.15*Math.sin(t*6);L(mx,my,mx+(ex0-mx)*f,my+(ey0+10-my)*f,'#9ff');L(mx+1,my,mx+1+(ex0-mx)*f,my+(ey0+10-my)*f,'#e8fff8');g.globalAlpha=1}
- {const hy=150+(460-oy)*.22;tile(hills('#4a3036','#3a262c',8,90),-ox*.2,hy-60);P(0,hy+30,W,H,'#3a262c');const hy2=190+(460-oy)*.4;tile(hills('#5a3a3a','#4a2f30',3,70),-ox*.4,hy2-50);if(hy2+20<H)P(0,hy2+20,W,H,'#4a2f30')}
+ // Kulisse: zwei Schichten Ruinen-Silhouetten (CraftPix, flach eingefärbt), weiter hinten langsamer
+ {const hy=150+(460-oy)*.22,hy2=190+(460-oy)*.4,kf=spr('kulisse-fern'),kn=spr('kulisse-nah');
+  if(kf){tile(kf,ox*.2,hy-110);if(hy+109<H)P(0,hy+109,W,H,'#3e2a34')}else{tile(hills('#4a3036','#3a262c',8,90),-ox*.2,hy-60);P(0,hy+30,W,H,'#3a262c')}
+  if(kn){tile(kn,ox*.4,hy2-80);if(hy2+93<H)P(0,hy2+93,W,H,'#4a2f30')}else{tile(hills('#5a3a3a','#4a2f30',3,70),-ox*.4,hy2-50);if(hy2+20<H)P(0,hy2+20,W,H,'#4a2f30')}}
  dScene(r,ox,oy,t,1);
  for(const pk of r.pks){if(pk.att)L(D_.x-ox,D_.y+1-oy,pk.x-ox,pk.y-3-oy,'#1b1208');if(!pk.done)dPk(pk)}
  for(const pk of r.pks)if(!pk.att&&!pk.done&&!pk.broken)TX('!',pk.x-ox,pk.y-oy-18+Math.sin(t*5)*2,'#f2c14e','center');
