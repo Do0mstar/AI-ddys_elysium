@@ -1,0 +1,18 @@
+# Sprites
+
+Fertige Bilder, die das Spiel direkt zeichnet. `tools/build.mjs` bettet jede PNG hier als `SPRITES[name]` ein (Name ohne `.png`), im Code holt man sie mit `spr('name')`.
+
+Fremde Grafiken stehen mit Lizenz in `CREDITS.md`. Neue Bilder nur aus Packs mit freier Lizenz (CC0 bevorzugt, sonst CC-BY oder OGA-BY) und immer dort eintragen.
+
+## Herkunft
+
+`ruine-hochhaus.png`, `kulisse-fern.png` und `kulisse-nah.png` stammen aus „Post Apocalyptic Pixel Art Backgrounds“ von CraftPix (OGA-BY 3.0). Neu erzeugen:
+
+1. `postapocalypse_bg_pixel_png.zip` von https://opengameart.org/content/post-apocalyptic-pixel-art-backgrounds laden und entpacken.
+2. `python3 tools/sprites-umfaerben.py <entpackter Ordner>` (braucht Pillow).
+
+Das Skript verkleinert die 4×-Bilder auf echte Pixelgröße, schneidet das Hochhaus aus und färbt alles in die Rost-Palette des Spiels um.
+
+## Ruinen-Hochhaus
+
+`facade()` in `13-drohne.js` schneidet das Bild in Stücke (`RUI`): oben das kaputte Dach, darunter 22 px hohe Etagen, links und rechts Kanten, dazwischen 13 px breite Fensterspalten. So passt es auf jede Fassadengröße aus der Tiled-Karte.

@@ -14,6 +14,9 @@ function TX(s,x,y,c='#f3e6d0',al='left',sz=8){g.font=sz+'px "Press Start 2P",mon
 function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const p=g;g=c.getContext('2d');fn();g=p;return c}
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 const cache={};
+// Sprites aus src/sprites/ (von tools/build.mjs eingebettet). spr(name) gibt das Bild erst zurück, wenn es geladen ist.
+const SPRITES=(()=>{const d=/*@SPR@*/null,o={};for(const k in d||{}){const i=new Image();i.src=d[k];o[k]=i}return o})();
+function spr(k){const i=SPRITES[k];return i&&i.complete&&i.naturalWidth?i:null}
 function grad(cols,h){const k=cols.join()+h;if(cache[k])return cache[k];return cache[k]=mk(W,h,()=>{const n=cols.length-1;for(let y=0;y<h;y++){const t=y/(h-1)*n,i=Math.min(n-1,Math.floor(t)),f=t-i;for(let x=0;x<W;x++)px(x,y,f*16>BAY[(x&3)+(y&3)*4]?cols[i+1]:cols[i])}})}
 function hills(c1,c2,seed,hgt){const k='h'+c1+c2+seed+hgt;if(cache[k])return cache[k];return cache[k]=mk(W,hgt,()=>{for(let x=0;x<W;x+=2){const h=hgt*.45+hgt*.18*Math.sin(TAU*x/W*2+seed)+hgt*.1*Math.sin(TAU*x/W*5+seed*2)+hash(Math.floor(x/8)+seed)*hgt*.12;P(x,hgt-h,2,h,c1);if(hash(x+seed)>.93)P(x-3,hgt-h-4,6,4,c1)}
  for(let i=0;i<7;i++){const x=hash(i+seed*9)*W,h=hgt*.5+hash(i*3+seed)*hgt*.2;P(x,hgt-h-hgt*.25,2,hgt*.25,c2);P(x-6,hgt-h-hgt*.25,14,2,c2)}})}

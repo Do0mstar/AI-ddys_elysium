@@ -4,7 +4,7 @@
  "tiledversion": "1.11.0",
  "name": "objekte",
  "tilewidth": 330,
- "tileheight": 492,
+ "tileheight": 494,
  "tilecount": 19,
  "columns": 0,
  "margin": 0,
@@ -291,7 +291,7 @@
    "id": 14,
    "image": "bilder/fassade-brick.png",
    "imagewidth": 170,
-   "imageheight": 262,
+   "imageheight": 264,
    "type": "fassade",
    "properties": [
     {
@@ -315,7 +315,7 @@
    "id": 15,
    "image": "bilder/fassade-lager.png",
    "imagewidth": 150,
-   "imageheight": 342,
+   "imageheight": 344,
    "type": "fassade",
    "properties": [
     {
@@ -339,7 +339,7 @@
    "id": 16,
    "image": "bilder/fassade-werk.png",
    "imagewidth": 240,
-   "imageheight": 302,
+   "imageheight": 304,
    "type": "fassade",
    "properties": [
     {
@@ -363,7 +363,7 @@
    "id": 17,
    "image": "bilder/fassade-turm.png",
    "imagewidth": 120,
-   "imageheight": 492,
+   "imageheight": 494,
    "type": "fassade",
    "properties": [
     {
@@ -387,7 +387,7 @@
    "id": 18,
    "image": "bilder/fassade-turm2.png",
    "imagewidth": 130,
-   "imageheight": 392,
+   "imageheight": 394,
    "type": "fassade",
    "properties": [
     {

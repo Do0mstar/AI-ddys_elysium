@@ -41,6 +41,7 @@ Ein 16-Bit-Browserspiel als PWA auf GitHub Pages. Vanilla JS mit Canvas, ohne Fr
   - `16-ende-eines-laufs.js`: Ergebnis und Belohnungen (`finish`)
   - `17-hauptschleife.js`: `frame()` und Rendern je nach `mode`
 - Die Welt des Lieferdienstes ist eine Tiled-Karte: `src/welten/drohne.tmj` mit Kachelsatz `objekte.tsj` (Bilder in `src/welten/bilder/`). `build.mjs` bettet beide als `WELT_TILED` ein, `weltDrohne()` in `13-drohne.js` übersetzt sie, `dWorld()` setzt die Tabellen (`DBG`, `DLOCR`, `WD` …). Positionen von Gebäuden und Deko gehören in die Karte, nicht in den Code. Nach Änderungen am Aussehen eines Kartenobjekts `node tools/welten-tiled.mjs` laufen lassen. Anleitung für den Autor: `src/welten/LIESMICH.md`.
+- Fertige Bilder liegen in `src/sprites/` (Anleitung: `src/sprites/LIESMICH.md`). `build.mjs` bettet sie ein, `spr('name')` liefert das Bild, sobald es geladen ist. Fremde Grafiken immer mit Lizenz in `CREDITS.md` eintragen. Die Fassaden im Lieferdienst sind ein gekacheltes Ruinen-Hochhaus.
 - **Neue Top-Level-Namen müssen eindeutig sein.** Kurze Namen wie `CR`, `BR` und `TR` sind schon vergeben. `npm run lint` meldet doppelte Namen.
 - Der Canvas hat intern 320×180 Pixel und wird hochskaliert.
 - Die Zeichenhelfer aus `00-core.js`:
