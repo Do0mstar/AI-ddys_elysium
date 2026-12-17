@@ -257,19 +257,19 @@ function drawGlide(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(r
  // Katapult-Seil und Anzeigen vor dem Start
  if(!r.launched){const ex=SX(0),ey=SY(r.h0)+7,gx=SX(r.x)+(glSkin()?44:46),gy2=SY(r.y)+(glSkin()?-10:2);if(r.ph=='charge'||r.pull){L(ex,ey,gx,gy2,'#2a1a10');L(ex,ey+1,gx,gy2+1,'#5a3a22')}
   const bx=SX(-200),by=SY(r.h0)+26;
-  if(r.ph=='charge'){P(bx,by,70,6,'#1a1014');P(bx+1,by+1,68*r.q,4,r.q>.9?'#5aff8a':'#f2c14e');TX('Spannung',bx+35,by+8,'#f3e6d0','center')}
-  else{const w=Math.abs(r.xs);P(bx,by,70,6,'#1a1014');P(bx+1,by+1,41,4,'#8a3020');P(bx+42,by+1,14,4,'#c8a020');P(bx+56,by+1,13,4,'#3a9a4a');if(r.pull){const p=clamp((r.x-r.xs)/w,0,1);P(bx+p*68,by-2,2,10,'#fff')}TX('Ausklinken',bx+35,by+8,'#f3e6d0','center')}}
+  if(r.ph=='charge'){P(bx,by,70,6,'#1a1014');P(bx+1,by+1,68*r.q,4,r.q>.9?'#5aff8a':'#f2c14e');g.drawImage(hudIco('kreis'),bx+30,by+8)}
+  else{const w=Math.abs(r.xs);P(bx,by,70,6,'#1a1014');P(bx+1,by+1,41,4,'#8a3020');P(bx+42,by+1,14,4,'#c8a020');P(bx+56,by+1,13,4,'#3a9a4a');if(r.pull){const p=clamp((r.x-r.xs)/w,0,1);P(bx+p*68,by-2,2,10,'#fff')}g.drawImage(hudIco('klink'),bx+30,by+8)}}
  // Gleiter
  g.save();g.translate(Math.round(SX(r.x)),Math.round(SY(r.y)));g.rotate(-r.a);gliderDraw(r.p,r.boosting,t);if(r.wash){const w=r.wash;g.globalAlpha=Math.min(1,w.t*2);laundry(28,-27,w.k==1?3:w.k,w.c,Math.sin(t*20)*1.5);g.globalAlpha=1}g.restore();
  g.restore();
  // HUD
- const hm=Math.max(0,Math.floor(r.y/10)),dm=Math.max(0,Math.floor(r.x/10));TX(dm+' m',W/2-30,4,'#f3e6d0','center');TX('Höhe '+hm+' m',W/2+40,4,'#f3e6d0','center');
+ const hm=Math.max(0,Math.floor(r.y/10)),dm=Math.max(0,Math.floor(r.x/10));TX(dm+' m',W/2-30,4,'#f3e6d0','center');g.drawImage(hudIco('hoch'),W/2+14,2);TX(hm+' m',W/2+27,4,'#f3e6d0');
  hudCoins(r,8,t);
- if(r.p[3])bar(4,4,50,r.steam/Math.max(.1,r.sm),'#e8e0d8','Dampf');
- bar(4,r.p[3]?26:4,50,clamp(r.v/200,0,1),r.stall?'#e04848':'#3fbfae','Tempo');
+ if(r.p[3])bar(4,4,50,r.steam/Math.max(.1,r.sm),'#e8e0d8','dampf');
+ bar(4,r.p[3]?26:4,50,clamp(r.v/200,0,1),r.stall?'#e04848':'#3fbfae','tempo');
  // Höhenleiste mit Elysium-Marke
  P(W-12,26,4,130,'#000');const ty=26+130*(1-GYE/800);P(W-16,ty,12,1,'#f2c14e');TX('E',W-22,ty-4,'#f2c14e','right',8);const my=26+130*(1-clamp(r.y/800,0,1));P(W-13,my-1,6,3,'#fff');
  if(r.p[2]){const bm=S.bestG||0,by=26+130*(1-clamp(bm*10/800,0,1));P(W-14,by,8,1,'#e04848')}
  if(r.msg)TX(r.msg.s,W/2,40,'#f2c14e','center',12);
- const tch=touch.className=='on'&&matchMedia('(pointer:coarse)').matches;if(!r.launched)TX(r.ph=='charge'?(tch?'Links kurbeln zum Spannen, dann loslassen':'← / A halten zum Spannen, dann loslassen'):(tch?'Ausklinken, wenn der Strich im Grünen ist':'↑ ausklinken, wenn der Strich im Grünen ist'),W/2,H-12,'#f3e6d0','center');
- if(r.t<5&&r.launched&&r.t-(r.lt0||(r.lt0=r.t))<4)TX(touch.className=='on'&&matchMedia('(pointer:coarse)').matches?'Rechts hoch/runter ziehen = Nase':'↑ ↓ Nase heben/senken'+(r.p[3]?'  → Dampf':''),W/2,H-12,'#f3e6d0','center')}
+ const tch=touch.className=='on'&&matchMedia('(pointer:coarse)').matches;if(!r.launched&&!tch)keyHint(r.ph=='charge'?['[<]','[A]','=','@kreis']:['[^]','=','@klink'],W/2,H-14);
+ if(r.t<5&&r.launched&&r.t-(r.lt0||(r.lt0=r.t))<4&&!tch)keyHint(['[^]','[v]','@nase'].concat(r.p[3]?[' ',' ','[>]','@dampf']:[]),W/2,H-14)}

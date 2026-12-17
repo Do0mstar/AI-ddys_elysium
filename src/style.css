@@ -72,7 +72,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .up.buy{border-color:var(--acc)}.up.buy .ic{border-color:var(--acc)}
 @media(prefers-reduced-motion:no-preference){.up.buy{animation:gl 1.6s steps(3) infinite}@keyframes gl{50%{box-shadow:.3em .3em 0 #000,0 0 .8em rgba(242,193,78,.45)}}}
 .up.done{border-color:var(--teal);background:#1c2a26}.up.done .ic{border-color:var(--teal)}
-.ok{color:var(--teal)}.ok::before{content:"✔ "}
+.ok{color:var(--teal)}
 .up.lock{filter:saturate(.35);opacity:.75}.up.lock .ic{opacity:.5}
 .miss{grid-column:1/-1;font-size:.8em;color:#ff9a8a}
 .chip{display:inline-flex;align-items:center;gap:.35em;font-size:.8em;padding:.15em .45em;margin:.35em .3em 0 0;background:#000;border-left:.35em solid var(--teal)}
@@ -173,3 +173,35 @@ kbd{border-color:var(--brass2)}
 .rcx{flex:none;width:13em;text-align:center;font-size:.85em}.rcx[hidden]{display:none}
 .rcx canvas{position:static;display:block;width:100%;height:auto;image-rendering:pixelated;border:.2em solid #4a362a;cursor:pointer}
 .rcx p{margin:.4em 0;line-height:1.5}.rcx .row{justify-content:center}
+/* Symbole statt Wörter */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ii{width:1.6em;height:1.6em;image-rendering:pixelated;vertical-align:middle;flex:none}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:.35em;padding:.4em .55em}.ib .ii{width:2em;height:2em}
+.ib.big .ii{width:2.6em;height:2.6em}.ib.big{padding:.6em .8em}
+.pzI{text-align:center}.pzI .row{justify-content:center;gap:.8em}
+.rl{display:flex;align-items:center;gap:.6em;margin:.15em 0}.rl .ii{width:1.9em;height:1.9em}
+.nw{display:inline-flex;align-items:center;background:var(--acc);padding:.05em .25em;margin-left:.3em}.nw .ii{width:1.3em;height:1.3em}
+.dot{display:inline-grid;place-items:center;background:#e04848;color:#fff;border:.15em solid #000;font-size:.8em;min-width:1.7em;height:1.7em;padding:0 .2em;line-height:1}
+.ib .dot{margin-left:-.2em}
+.rrow{display:flex;flex-wrap:wrap;gap:.2em 1.4em;align-items:center}.rl.big{font-size:1.3em;color:var(--acc)}.rl.red{color:#ff9a8a}
+#touch span .hi{width:2.4em;height:2.4em;image-rendering:pixelated;vertical-align:bottom}#touch button .hi{width:65%;height:65%;image-rendering:pixelated;pointer-events:none}
+#touch .brake span,#touch .stick span{top:-2.8em}#touch .crank span{bottom:-3em}
+.ed>span[title]{display:flex;align-items:center}.ed .ii{width:2em;height:2em}
+.tab .ii{width:1.6em;height:1.6em}
+
+/* Hub: Symbole im Bild */
+.inw{position:absolute;inset:0;pointer-events:none}
+.bdg{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:.25em;min-height:0;border:.2em solid #000;display:flex;align-items:center}
+.bdg .ii{width:2.2em;height:2.2em}
+.bdg::after{content:"";position:absolute;left:50%;bottom:-.75em;margin-left:-.45em;border:.45em solid transparent;border-top-color:#000;border-bottom:0}
+.bdg:hover:not(:disabled){transform:translate(-50%,calc(-100% - 2px))}.bdg:active:not(:disabled){transform:translate(-50%,-98%)}
+.bdg .dot{position:absolute;top:-.7em;right:-.7em}
+.bdg.lk{background:#3a2a22;box-shadow:none}.bdg.lk .ii{opacity:.45}.bdg .lock{position:absolute;right:-.4em;bottom:-.4em;width:1.6em;height:1.6em;image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){.bdg:not(:disabled){animation:bob 1.6s steps(2) infinite}@keyframes bob{50%{margin-top:-.25em}}}
+.hudtop{position:absolute;right:2.5%;top:3%;pointer-events:auto;background:rgba(22,14,10,.9);border:.25em solid var(--ink);box-shadow:0 0 0 .25em #000;padding:.5em .7em;display:flex;flex-direction:column;gap:.35em;width:38%}
+.st{display:flex;align-items:center;gap:.9em;flex-wrap:wrap}.st>span{display:inline-flex;align-items:center;gap:.3em}
+.lv{color:var(--acc)}.xpb{display:flex;align-items:center;gap:.4em}.xpb .bar{height:.8em}
+.goalI{display:flex;align-items:center;flex-wrap:wrap;gap:.35em;background:#000;border-left:.35em solid var(--acc);padding:.3em .5em;color:var(--dim)}.goalI .ar{color:var(--acc)}
+.inw .dock{position:absolute;right:2.5%;bottom:4%;pointer-events:auto;display:flex;gap:.4em}
+.dock .ib{padding:.3em}.dock .ib .ii{width:2.2em;height:2.2em}
+.bdg.g{background:#3a2a22;box-shadow:inset 0 0 0 .2em #6b5040}

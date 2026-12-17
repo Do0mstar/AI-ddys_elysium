@@ -9,6 +9,8 @@ const steps=[
  ['titel',''],
  ['editor','showEditor()'],
  ['hub','S.started=true;S.coins=500;S.best=[320,0,0];showHub()'],
+ ['hub-tipp-fahrrad',async()=>{const b=await page.locator('#cv').boundingBox();await page.mouse.click(b.x+60/320*b.width,b.y+143/180*b.height);if(!(await X('!!document.querySelector("[data-a=ride]")')))throw new Error('Tipp aufs Fahrrad im Hub öffnet die Strecken nicht')}],
+ ['hub',()=>click('hub')],
  ['strecken',()=>click('tracks')],
  ['werkstatt','showShop(0)'],
  ['werkstatt-gleiter','showShop(2)'],

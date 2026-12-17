@@ -351,11 +351,11 @@ function dHud(r,ox,oy,t){const D_=r.D;
   else TX(Math.round(Math.hypot(tx-D_.x,ty-D_.y)/10)+' m',W/2+10,12,col,'center')}
  // HUD
  for(let i=0;i<3;i++)heart(4+i*9,3,i<r.hearts);
- bar(34,3,50,r.bat/r.bm,r.bat<10&&(t*4|0)%2?'#e04848':r.charging?'#9ff':'#5aff8a',r.charging?'Lädt':'Akku');
+ bar(34,3,50,r.bat/r.bm,r.bat<10&&(t*4|0)%2?'#e04848':r.charging?'#9ff':'#5aff8a',r.charging?'laden':'akku');
  TX('Lohn '+r.pay,W/2+10,2,'#f2c14e','center');hudCoins(r,7,t);
  if(r.carry){const m=r.carry.m;let info={frag:'Zerbrechlich',eil:'Eilig',schwer:'Schwer',norm:'Paket'}[m.typ];if(m.typ=='eil'){const l=Math.max(0,Math.ceil(eilLim(m)-(r.t-r.carry.t0)));info+=': '+l+' s'}if((r.carry.cond||100)<100)info+=' · '+r.carry.cond+' %';TX(info,4,H-11,'#f3e6d0')}
- else if(r.t<6&&r.jobs==0)TX(touch.className=='on'?'Links: hoch/runter · Rechts: neigen':'Hoch/Runter: W S · Neigen: A D',W/2,H-12,'#f3e6d0','center');
- if(r.bat<r.bm*.25&&!r.charging&&(t*2|0)%2)TX('Akku schwach: zurück zur Werkstatt!',W/2,24,'#ff7a6a','center');
+ else if(r.t<6&&r.jobs==0&&!isTouch())keyHint(['[W]','[S]','@hochrunter',' ',' ','[A]','[D]','@neigen'],W/2,H-14);
+ if(r.bat<r.bm*.25&&!r.charging&&(t*2|0)%2)keyHint(['@akku','!',' ','@heim'],W/2,24);
  msgDraw()}
 dWorld(weltDrohne(WELT_TILED.drohne,WELT_TILED.objekte));
 // Welt-Test: index.html?welt öffnen und eine in Tiled gespeicherte drohne.tmj ins Fenster ziehen

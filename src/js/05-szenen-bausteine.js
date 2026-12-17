@@ -116,3 +116,42 @@ function titleLogo(t){const lt=t-titleT0,ease=q=>{q=clamp(q,0,1);const n=7.5625,
   const yy=Math.round(y-(1-f)*70+sh+(lt>land+.4?Math.sin(t*1.6-k*.5):0)),xx=x0+i*(sz>16?step+1:step)+sh;glyph(c,xx,yy,sz,k);
   if(lt-d>.38&&lt-d<.6){g.globalAlpha=.6*(1-(lt-d-.38)/.22);D(xx+sz/2,y+sz+2,3+(lt-d-.38)*20,'#c8a080');g.globalAlpha=1}}));
  if(lt>land){for(let i=0;i<6;i++){const q=(t*.35+hash(i))%1;g.globalAlpha=(1-q)*.8;px(x0+hash(i*5)*190,56-q*50,i%2?'#ffd27a':'#ff8a3a');g.globalAlpha=1}}}
+
+/* Hub-Texturen: Wellblech-Hütte, Schrottboden, Plakat, Spiegel, Radio (statisch gezeichnet und zwischengespeichert) */
+const dith=(x,y,w,h,c,k=2)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)if((i+j)%k==0)px(x+i,y+j,c)};
+function hubHutTex(){// Wellblech-Hütte
+ const x0=4,y0=106,w=64,h=46;
+ for(let i=0;i<w;i++){const c=i%4<2?'#6a5a50':'#4e4038';P(x0+i,y0,1,h,c)}
+ for(let i=0;i<w;i+=4)P(x0+i,y0,1,h,'#7a6a5e');
+ // Rost-Flecken und Laufspuren
+ for(let k=0;k<9;k++){const rx=x0+hash(k*3.3)*w|0,ry=y0+4+hash(k*7.1)*30|0,rw=3+hash(k)*6|0;dith(rx,ry,rw,3+hash(k*2)*4|0,'#9a5a30');for(let j=0;j<6+hash(k*5)*8;j++)if(j%2==0)px(rx+1,ry+4+j,'#8a4a28')}
+ // Nietenreihen
+ for(const ry of[y0+2,y0+22,y0+h-3])for(let i=2;i<w;i+=6){px(x0+i,ry,'#a89888');px(x0+i,ry+1,'#2a1f19')}
+ P(x0,y0+21,w,1,'#3a2e28');
+ // Fenster mit Rahmen und Licht
+ P(7,112,16,13,'#2a1f19');P(8,113,14,11,'#ffd27a');P(14,113,1,11,'#5a4030');P(8,118,14,1,'#5a4030');px(9,114,'#fff3b0');px(10,114,'#fff3b0');
+ // Bretter-Tür
+ P(27,125,18,27,'#2a1f19');for(let i=0;i<4;i++){P(28+i*4,126,3,26,i%2?'#6a4228':'#7a5030');px(29+i*4,130+i*5,'#4a2a18')}P(28,132,16,2,'#4a2a18');P(28,144,16,2,'#4a2a18');P(41,138,2,2,'#d8a845');
+ // Dach: überstehendes Blech mit Schatten
+ P(0,100,72,7,'#7a3a2a');for(let i=0;i<72;i+=3)P(i,100,1,7,'#8a4a34');P(0,100,72,1,'#b05a40');P(0,107,72,2,'rgba(0,0,0,.35)');dith(10,101,14,4,'#5a2a1a');
+ // Schild neu
+ P(0,86,76,12,'#e8e0c8');P(0,86,76,1,'#fff8e0');P(0,97,76,1,'#a89878');dith(56,88,14,8,'#c8b898',3);px(2,88,'#8a8f98');px(73,88,'#8a8f98');TX('WERKSTATT',38,88,'#7a3a2a','center',8);
+};
+function hubGroundTex(){const y=152;P(0,y,W,H-y,'#4a3020');
+ for(let x=0;x<W;x++){const h=Math.round(2+Math.sin(x*.21)*1.2+hash(x>>2)*2);P(x,y-h,1,h+1,'#7a5030');if(hash(x*1.7)>.8)px(x,y-h,'#9a6a40')}
+ dith(0,y+3,W,3,'#5a3a26');dith(1,y+9,W,2,'#3a2418',3);
+ for(let i=0;i<26;i++){const x=hash(i*9.1)*W|0,yy=y+4+hash(i*4.3)*20|0,k=i%4;
+  if(k==0){P(x,yy,6,2,'#8a8f98');P(x,yy,6,1,'#b8bcc4')}else if(k==1){O(x,yy,2,'#2a2a38');px(x,yy,'#8a8f98')}else if(k==2){P(x,yy,4,1,'#b0703a');px(x+4,yy,'#e57a33')}else{P(x,yy,2,2,'#c8b898')}}};
+function hubPosterTex(){const x=246,y=100;P(x+6,y+30,2,22,'#3a2a22');P(x+46,y+30,2,22,'#3a2a22');P(x,y,56,32,'#2a1f19');P(x+1,y+1,54,30,'#8a5a30');
+ g.drawImage(grad(['#2a2040','#6a3a50','#c8703f'],26),x+3,y+3,50,26);for(let i=0;i<6;i++)px(x+8+hash(i)*40,y+5+hash(i*3)*8,'#fff3b0');
+ P(x+18,y+16,20,4,'#4a3a3a');P(x+22,y+8,3,8,'#e8e0c8');P(x+27,y+5,3,11,'#e8e0c8');P(x+32,y+9,3,7,'#e8e0c8');P(x+17,y+15,22,1,'#d8a845');
+ P(x+3,y+3,50,5,'#1b1208');for(let i=0;i<6;i++)P(x+5+i*8,y+3,4,5,'#e8e0c8');
+ dith(x+40,y+20,10,8,'#5a3a22',3);for(const[a,b]of[[2,2],[52,2],[2,28],[52,28]])px(x+a,y+b,'#cfd3da')};
+function hubMirror(){const x=204,y=124;P(x-1,y-1,14,28,'#2a1f19');P(x,y,12,26,'#a8703a');P(x+2,y+2,8,22,'#9ad8e8');P(x+3,y+3,1,8,'#fff');P(x+4,y+3,1,4,'#fff');P(x+8,y+18,1,3,'#d8f4ff');P(x-3,y+27,18,2,'#5a3a22');
+ // kleines Spiegelbild der Figur
+ g.globalAlpha=.35;P(x+5,y+10,3,3,'#f0c8a0');P(x+4,y+13,5,6,'#e57a33');g.globalAlpha=1};
+function hubRadio(t){const x=226,y=134;P(x,y+8,20,10,'#6a4220');P(x+1,y+9,18,8,'#8a5a30');P(x,y+12,20,1,'#5a3a22');
+ P(x+2,y,16,9,'#2a1f19');P(x+3,y+1,14,7,'#b0703a');P(x+4,y+2,6,5,'#4a3020');for(let i=0;i<3;i++)P(x+4,y+3+i*2,6,1,'#7a5030');D(x+14,y+4,2,'#d8a845');px(x+14,y+4,'#1b1208');L(x+15,y,x+20,y-8,'#8a8f98');px(x+20,y-8,'#e04848');
+ if(!S.mute)for(let i=0;i<3;i++){const q=(t*.7+i/3)%1;g.globalAlpha=1-q;{const nx=Math.round(x+12+Math.sin(q*6+i)*4),ny=Math.round(y-6-q*18);P(nx,ny,1,4,'#f2c14e');P(nx-2,ny+3,2,2,'#f2c14e');P(nx,ny,2,1,'#f2c14e')};g.globalAlpha=1}};
+
+const hubStatic=()=>cache.hubStatic||(cache.hubStatic=mk(W,H,()=>{hubHutTex();hubGroundTex();hubPosterTex();hubMirror()}));
