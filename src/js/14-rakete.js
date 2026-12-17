@@ -113,12 +113,12 @@ function drawFly(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd
   if(r.ph=='launch'){
    // Wackel-Ball: in der Mitte halten
    const bx=236,by=62,br=22,b=r.b,d=Math.hypot(b.x,b.y);D(bx,by,br+2,'#1a1014');D(bx,by,br,'#5a2020');D(bx,by,br*.7,'#6a5a20');D(bx,by,br*.35,'#205a30');O(bx,by,br,'#8a8f98');L(bx-br,by,bx+br,by,'#00000060');L(bx,by-br,bx,by+br,'#00000060');
-   const cx=bx+b.x*br*.92,cy=by+b.y*br*.92;D(cx,cy,3.5,d<.35?'#5aff8a':d<.7?'#f2c14e':'#ff5a3a');px(cx-1,cy-1,'#fff');TX('Balance',bx,by+br+4,'#f3e6d0','center');
+   const cx=bx+b.x*br*.92,cy=by+b.y*br*.92;D(cx,cy,3.5,d<.35?'#5aff8a':d<.7?'#f2c14e':'#ff5a3a');px(cx-1,cy-1,'#fff');g.drawImage(hudIco('ball'),bx-5,by+br+3);
    // Schub, Treibstoff der Stufe, Rumpf, Höhe
-   const tx=84,ty=46,th=34;P(tx,ty,8,th,'#1a1014');P(tx+1,ty+th-th*r.thr,6,th*r.thr,r.thr>.75?'#ff8a2a':'#f2c14e');TX('Schub',tx+4,ty+th+4,'#f3e6d0','center');
+   const tx=84,ty=46,th=34;P(tx,ty,8,th,'#1a1014');P(tx+1,ty+th-th*r.thr,6,th*r.thr,r.thr>.75?'#ff8a2a':'#f2c14e');g.drawImage(hudIco('schub'),tx-1,ty+th+3);
    if(r.h>LQ[0]-80&&r.h<LQ[1]&&(t*4|0)%2)TX('MAX Q',tx+4,ty-12,'#ff7a6a','center');
-   bar(4,3,46,clamp(r.lf/(STG[Math.min(r.stage,1)].fuel*(1+.15*uv('rtank'))),0,1),'#f2c14e',STG[Math.min(r.stage,1)].n);bar(60,3,40,Math.max(0,r.hull),r.hull<.35&&(t*4|0)%2?'#e04848':'#cfd3da','Rumpf');
-   P(W-12,30,4,120,'#000');P(W-11,31+118*(1-Math.min(1,r.h/LH)),2,118*Math.min(1,r.h/LH),'#a98bff');P(W-14,31+118*(1-LQ[1]/LH),8,118*(LQ[1]-LQ[0])/LH,'#ff5a3a40');TX('All',W-10,19,'#f3e6d0','center');
+   bar(4,3,46,clamp(r.lf/(STG[Math.min(r.stage,1)].fuel*(1+.15*uv('rtank'))),0,1),'#f2c14e',r.stage?'stufe2':'stufe1');bar(60,3,40,Math.max(0,r.hull),r.hull<.35&&(t*4|0)%2?'#e04848':'#cfd3da','rumpf');
+   P(W-12,30,4,120,'#000');P(W-11,31+118*(1-Math.min(1,r.h/LH)),2,118*Math.min(1,r.h/LH),'#a98bff');P(W-14,31+118*(1-LQ[1]/LH),8,118*(LQ[1]-LQ[0])/LH,'#ff5a3a40');g.drawImage(hudIco('all'),W-15,17);
    if(r.cnt>0)TX(String(Math.ceil(r.cnt)),160,40,'#f2c14e','center',16)}}
  else{const L_=r.L,cx=Math.round(r.cam.x),cy=Math.round(r.cam.y);
   P(0,0,W,H,'#05061a');for(let i=0;i<80;i++)px((hash(i)*W*1.4-cx*.1)%W,(hash(i+5)*H*1.2-cy*.1)%H,hash(i*3)>.8?'#fff':'#8a86a8');
@@ -140,9 +140,9 @@ function drawFly(){const r=R,t=r.t;let ox=0,oy=0;if(r.shake>0){ox=Math.round(rnd
   TX(Math.round((r.agl||0)/4)+' m',W-36,H-22,'#f3e6d0');
   const mp=MPADS[2],tx=mp.x+mp.w/2-cx;if(tx>W-6||tx<6){const d=tx>W?1:-1;const ax=d>0?W-8:8,ay=H/2;g.fillStyle='#5aff8a';g.beginPath();g.moveTo(ax+d*5,ay);g.lineTo(ax-d*3,ay-5);g.lineTo(ax-d*3,ay+5);g.fill();TX('x3',ax-d*8,ay+7,'#5aff8a','center')}}
  g.restore();
- if(r.ph=='land'){bar(4,3,60,r.fuel/r.fm,r.fuel<3&&(t*4|0)%2?'#e04848':'#f2c14e','Tank');if(uv('schild'))TX(r.shUsed?'Schild weg':'Schild',72,2,r.shUsed?'#8a6a5a':'#9ff')}
+ if(r.ph=='land'){bar(4,3,60,r.fuel/r.fm,r.fuel<3&&(t*4|0)%2?'#e04848':'#f2c14e','tank');if(uv('schild')){g.globalAlpha=r.shUsed?.3:1;g.drawImage(hudIco('schild'),76,3);g.globalAlpha=1;if(r.shUsed)L(76,13,86,3,'#e04848')}}
  TX(r.ph=='land'?'Mond':Math.floor(r.h*2).toLocaleString('de-DE')+' m',W/2+40,2,'#f3e6d0','center');
  hudCoins(r,7,t);
- if(r.ph=='launch'&&r.t<5)TX(touch.className=='on'?'Links: Schub · Rechts: Ball in die Mitte':'W S: Schub · Pfeile: Ball in die Mitte',W/2,H-12,'#f3e6d0','center');
- if(r.ph=='land'&&r.L&&r.t-(r.landT0||(r.landT0=r.t))<5)TX(touch.className=='on'?'Links: Schub · Rechts: drehen':'W: Schub · A D: drehen',W/2,H-12,'#f3e6d0','center');
+ if(r.ph=='launch'&&r.t<5)if(!isTouch())keyHint(['[W]','[S]','@schub',' ',' ','[<]','[>]','[^]','[v]','@ball'],W/2,H-14);
+ if(r.ph=='land'&&r.L&&r.t-(r.landT0||(r.landT0=r.t))<5)if(!isTouch())keyHint(['[W]','@schub',' ',' ','[A]','[D]','@drehen'],W/2,H-14);
  msgDraw()}

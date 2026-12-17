@@ -146,10 +146,10 @@ function drawBike0(){const b=R,T_=b.T,cx=b.cam.x,cy=b.cam.y,yo=clamp(-(cy+20)*.1
  for(const c of b.bars)if(!c.got){const x=c.x-cx,y=gy(c.x)-13-cy+Math.sin(b.t*4)*1.5;P(x-2,y-5,5,10,'#3fbfae');P(x-2,y-2,5,3,'#e8e8ef');px(x-1,y-4,'#9ff')}
  const[Rw,Fw]=b.pts;const rs=(p)=>({x:p.x-cx,y:p.y-cy});const f=bikeFrame(rs(Rw),rs(Fw),b.wa,{fe:uv('feder'),rf:uv('reifen'),sq:b.sq});rider(f,S.av,b.crank,b.t);if(uv('klingel')){const hb=f.Hb,it=wearIt(S.av,'b');bikeBell(f,it,b.t,b.bellT>0);if(b.bellT>0)TX('Kling!',hb[0]+4,hb[1]-18-(.7-b.bellT)*10,'#f2c14e','center')}
  drawParts(cx,cy);
- bar(4,4,60,b.puste/b.pm,b.puste<6&&(b.t*4|0)%2?'#e04848':'#3fbfae','Puste');
+ bar(4,4,60,b.puste/b.pm,b.puste<6&&(b.t*4|0)%2?'#e04848':'#3fbfae','puste');
  TX(b.dist+' m',W/2,4,'#f3e6d0','center');
  hudCoins(b,8,b.t);
- if(b.t<6)TX(b.t<3?(touch.className=='on'&&matchMedia('(pointer:coarse)').matches?'Rechts im Kreis wischen = treten':'Gas: → / D   Bremse: ← / A'):'Gas kippt nach hinten: balancieren!',W/2,H-12,'#f3e6d0','center');
+ if(b.t<6){const tc=isTouch();if(b.t>=3)keyHint(tc?['@kreis','=','@kipp']:['[>]','[D]','=','@kipp'],W/2,H-14);else if(!tc)keyHint(['[>]','[D]','@vor',' ',' ','[<]','[A]','@bremse'],W/2,H-14)}
  if(b.wh>.4)TX('Wheelie '+b.wh.toFixed(1)+' s',W/2,26,'#3fbfae','center');
  if(b.rel<-1.05&&!b.over&&(b.t*6|0)%2)TX('! Zu steil !',W/2,38,'#e04848','center');
  msgDraw()}

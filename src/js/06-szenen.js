@@ -349,7 +349,7 @@ function sceneHub(t){g.drawImage(grad(['#4a3046','#8a4a40','#c8703f','#eaa25a'],
   for(let i=0;i<6;i++){const q=(t*.5+i/6)%1;g.globalAlpha=.5*(1-q);D(dx+2+q*8+Math.sin(q*7+i)*3,dy-6-q*34,1.5+q*4,'#5a5050');}g.globalAlpha=1;
   if(Math.sin(t*7)+Math.sin(t*13.3)>1.1)for(let i=0;i<5;i++){const a=hash(i+Math.floor(t*12))*TAU,r_=2+hash(i*3+Math.floor(t*12))*7;px(dx-3+Math.cos(a)*r_,dy-4+Math.sin(a)*r_*.6,i%2?'#fff3b0':'#9ff')}}
  const hp=['h1','h2','h3','h4','h5'].map(uv);const done=hp.every(Boolean);
- if(hp.some(Boolean)){const gx=93,gy=120;for(const sx of[132,150]){P(sx-4,gy+17,9,2,'#5a3a22');L(sx-3,gy+19,sx-6,152,'#5a3a22');L(sx+3,gy+19,sx+6,152,'#5a3a22')}g.drawImage(gliderSprite(hp.map(Boolean),false,t),62,gy-34)}else{P(118,146,56,6,'#3a2a22');P(126,140,10,6,'#8a8f98');P(140,142,16,4,'#5a5f70');TX('Bauplatz',146,128,'#f3e6d0','center',8)}
+ if(hp.some(Boolean)){const gx=93,gy=120;for(const sx of[132,150]){P(sx-4,gy+17,9,2,'#5a3a22');L(sx-3,gy+19,sx-6,152,'#5a3a22');L(sx+3,gy+19,sx+6,152,'#5a3a22')}g.drawImage(gliderSprite(hp.map(Boolean),false,t),62,gy-34)}else{P(118,146,56,6,'#3a2a22');P(126,140,10,6,'#8a8f98');P(140,142,16,4,'#5a5f70')}
 
  sleepCat(17,152,t);
  hubAv(t);
