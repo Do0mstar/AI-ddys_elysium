@@ -204,3 +204,4 @@ kbd{border-color:var(--brass2)}
 .goalI{display:flex;align-items:center;flex-wrap:wrap;gap:.35em;background:#000;border-left:.35em solid var(--acc);padding:.3em .5em;color:var(--dim)}.goalI .ar{color:var(--acc)}
 .inw .dock{position:absolute;right:2.5%;bottom:4%;pointer-events:auto;display:flex;gap:.4em}
 .dock .ib{padding:.3em}.dock .ib .ii{width:2.2em;height:2.2em}
+.bdg.g{background:#3a2a22;box-shadow:inset 0 0 0 .2em #6b5040}

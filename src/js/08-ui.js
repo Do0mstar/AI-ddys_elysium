@@ -125,7 +125,8 @@ function showHub(){mode='hub';setTouch('');R=null;const n=need(S.lvl),hp=['h1','
   <div class="st"><span class="gold" title="Münzen"><img class="ii" src="${coinIco()}" alt="">${S.coins}</span><span class="teal" title="Seltene Teile">${I('teil')}${S.found}</span>${uv('drohne')?`<span title="Gleiter: ${hp} von 5 Teilen">${I('h3')}<span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span></span>`:''}</div>
   ${hubGoal()}
  </div>
- <div class="dock">${ib('mirror','spiegel','Spiegel')}${ib('slist','story','Story')}${ib('mute',S.mute?'tonaus':'tonan',S.mute?'Ton an':'Ton aus')}${ib('fs','voll','Vollbild')}${ib('reset','muell','Spielstand löschen')}</div></div>`,'')}
+ ${hubBadge('mirror',I('spiegel'),'Spiegel',210,120,'g')}${hubBadge('mute',I(S.mute?'tonaus':'tonan'),S.mute?'Ton an':'Ton aus',236,128,'g')}${hubBadge('slist',I('story'),'Story',274,98,'g')}
+ <div class="dock">${ib('fs','voll','Vollbild')}${ib('reset','muell','Spielstand löschen')}</div></div>`,'')}
 A('mirror',showEditor);A('mute',()=>{S.mute=!S.mute;save();showHub()});
 A('reset',()=>{setUI(`<div class="panel col" style="text-align:center"><h2>Spielstand löschen?</h2><p>Level, Münzen, Upgrades und Figur sind dann weg.</p><div class="row" style="justify-content:center"><button class="b r" data-a="reset2">Ja, löschen</button><button class="b g" data-a="hub" data-f>Abbrechen</button></div></div>`)});
 A('reset2',()=>{S=fresh();save();showTitle()});A('hub',showHub);
@@ -143,6 +144,6 @@ A('tracks',()=>{mode='hub';setUI(`<div class="panel side"><h2>Strecke wählen</h
 
 cv.addEventListener('pointermove',e=>{if(mode!=='hub'){cv.style.cursor='';return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;cv.style.cursor=HUBHIT.some(h=>h.ok()&&x>=h.r[0]&&x<h.r[0]+h.r[2]&&y>=h.r[1]&&y<h.r[1]+h.r[3])?'pointer':''});
 // Tippflächen im Bild: Hütte, Fahrrad, Drohne, Gleiter, Startrampe
-const HUBHIT=[{a:'shop',v:0,r:[0,86,72,40],ok:()=>1},{a:'tracks',r:[44,134,32,18],ok:()=>1},{a:'drone',r:[28,64,26,18],ok:()=>uv('drohne')},{a:'shop',v:1,r:[96,136,26,18],ok:()=>!uv('drohne')},{a:'shop',v:2,r:[116,124,60,30],ok:()=>!uv('h1')},{a:'heli',r:[64,86,96,40],ok:()=>uv('h1')},{a:'rocket',r:[112,60,44,40],ok:()=>uv('ely')}];
+const HUBHIT=[{a:'shop',v:0,r:[0,86,72,40],ok:()=>1},{a:'tracks',r:[44,134,32,18],ok:()=>1},{a:'drone',r:[28,64,26,18],ok:()=>uv('drohne')},{a:'shop',v:1,r:[96,136,26,18],ok:()=>!uv('drohne')},{a:'shop',v:2,r:[116,124,60,30],ok:()=>!uv('h1')},{a:'heli',r:[64,86,96,40],ok:()=>uv('h1')},{a:'rocket',r:[112,60,44,40],ok:()=>uv('ely')},{a:'mirror',r:[200,122,18,32],ok:()=>1},{a:'mute',r:[224,124,24,30],ok:()=>1},{a:'slist',r:[246,100,56,52],ok:()=>1}];
 cv.closest('.scr').addEventListener('pointerdown',e=>{if(mode!=='hub')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const hit=HUBHIT.find(h=>h.ok()&&x>=h.r[0]&&x<h.r[0]+h.r[2]&&y>=h.r[1]&&y<h.r[1]+h.r[3]);if(hit&&!(x<38&&y>134)){snd('click');return uiAct[hit.a](hit.v)}if(x>0&&x<38&&y>134&&y<156){catWob=T;snd('hook');const n=performance.now();catTaps=catTaps.filter(q=>n-q<2500);catTaps.push(n);if(catTaps.length>=5){catTaps=[];showCheats()}}});
 A('ride',v=>startBike(+v));
