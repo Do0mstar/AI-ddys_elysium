@@ -108,6 +108,13 @@ function bgNear(T_,ti){const k='near'+ti;if(cache[k])return cache[k];const c=mix
    else if(r<.8){for(let q=0;q<30;q+=6){P(s+q,by-14,2,15,c)}P(s,by-12,30,1,c);P(s,by-7,30,1,c);for(let q=0;q<30;q+=3)px(s+q,by-12+((q/3)&1),d);x+=36}
    else{P(s,by-4,24,4,c);P(s+3,by-8,18,4,c);P(s+8,by-12,8,4,c);P(s+20,by-22,2,18,c);P(s+14,by-22,14,2,c);x+=30}
    x+=6+hash(i+4)*22}})}
+// Sprite in Graustufen (src/sprites/schrott-*.png) mit einer Farbrampe einfärben, dunkel nach hell
+function tintSpr(k,ramp){const ck='tint'+k+ramp.join();if(cache[ck])return cache[ck];const im=spr(k);if(!im)return null;
+ const c=mk(im.width,im.height,()=>g.drawImage(im,0,0)),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),a=d.data,rgb=ramp.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+ for(let i=0;i<a.length;i+=4)if(a[i+3]){const q=rgb[Math.round(a[i]/255*(rgb.length-1))];a[i]=q[0];a[i+1]=q[1];a[i+2]=q[2]}x.putImageData(d,0,0);return cache[ck]=c}
+// Bodenspalte: Erdkante und Gestein, darunter wiederholt sich das Gestein bis zum Bildrand
+function bodenTex(T_,ti){const k='boden'+ti;if(cache[k])return cache[k];const b=tintSpr('schrott-boden',[shade(T_.gr[2]),T_.gr[2],T_.gr[1],mixC(T_.gr[1],T_.gr[0],.5),T_.gr[0]]);if(!b)return null;
+ return cache[k]=mk(32,64+16*12,()=>{g.drawImage(b,0,0,32,64,0,0,32,64);for(let y=64;y<64+16*12;y+=16)g.drawImage(b,0,64,32,16,0,y,32,16)})}
 function cloud(w,c){const k='cl'+w+c;if(cache[k])return cache[k];return cache[k]=mk(w,14,()=>{for(let x=0;x<w;x+=2){const e=Math.sin(x/w*Math.PI),h=Math.round(4+e*8*(.7+.3*hash(x/2|0)));P(x,14-h,2,h,c)}P(0,12,w,2,shade(c))})}
 function bgSky(T_,ti,cx,yo,t){g.drawImage(grad(T_.sky,150),0,0);P(0,150,W,30,T_.sky[3]);
  if(ti==2){stars(40,t,90)}
@@ -125,10 +132,11 @@ function drawBike0(){const b=R,T_=b.T,cx=b.cam.x,cy=b.cam.y,yo=clamp(-(cy+20)*.1
  const ti=b.tr;bgSky(T_,ti,cx,yo,b.t);elysium(250-(cx*.01%40),46+yo*.3,b.t,.8);
  tile(bgFar(T_,ti),cx*.06,34+yo*.4);
  {const fi=bgFar(T_,ti),o=(((cx*.06)%640)+640)%640;FARCH[ti].forEach(([x,y],i)=>{for(let k=0;k<2;k++){const X=x-o+k*640;if(X>-20&&X<W+20)steam(X,34+yo*.4+y,b.t*.8,.7,4,i)}})}
- tile(hills(T_.hl[0],T_.hl[1],T_.seed,80),cx*.12,72+yo*.5);tile(hills(shade(T_.gr[1]),T_.hl[1],T_.seed+3,60),cx*.3,104+yo);
+ tile(hills(T_.hl[0],T_.hl[1],T_.seed,80),cx*.12,72+yo*.5);
+ {const zk=tintSpr('schrott-zacken',[shade(shade(T_.hl[1])),shade(T_.hl[1]),T_.hl[1],T_.hl[0],mixC(T_.hl[0],'#c8703a',.3)].map(c=>mixC(c,T_.sky[1],.3)));if(zk)tile(zk,cx*.3,50+yo*.8);else tile(hills(shade(T_.gr[1]),T_.hl[1],T_.seed+3,60),cx*.3,104+yo)}
  {const o=(((cx*.55)%640)+640)%640,gc=mixC(mixC(shade(T_.gr[1]),T_.hl[0],.35),'#c8703a',.25);for(let k=0;k<3;k++){const X=k*213+90-o;for(const X2 of[X,X+640])if(X2>-30&&X2<W+30)gear(X2,92+yo*1.2+30,13+(k%2)*5,10+(k%2)*2,b.t*(k%2?-.4:.5),gc,shade(gc))}}
  tile(bgNear(T_,ti),cx*.55,92+yo*1.2);bgAmb(T_,ti,cx,b.t);
- for(let sx=0;sx<W;sx+=2){const wx=cx+sx,y=gy(wx)-cy;if(y>H)continue;P(sx,y,2,H-y,T_.gr[2]);P(sx,y,2,3,T_.gr[0]);P(sx,y+3,2,3,T_.gr[1]);const c=Math.floor(wx/8);if(hash(c)>.78)P(sx,y+8+hash(c*3)*18,2,2,T_.gr[1]);if(hash(c*7)>.95&&(Math.floor(wx/2)%4==0))P(sx-1,y-2,4,3,'#8a8f98')}
+ {const bt=bodenTex(T_,ti);for(let sx=0;sx<W;sx+=2){const wx=cx+sx,y=gy(wx)-cy;if(y>H)continue;if(bt){g.drawImage(bt,((Math.floor(wx)%32)+32)%32&~1,0,2,bt.height,sx,Math.round(y)-1,2,bt.height);if(y+bt.height<H)P(sx,y+bt.height-1,2,H-y,shade(T_.gr[2]));P(sx,y,2,1,T_.gr[0])}else{P(sx,y,2,H-y,T_.gr[2]);P(sx,y,2,3,T_.gr[0]);P(sx,y+3,2,3,T_.gr[1]);const c=Math.floor(wx/8);if(hash(c)>.78)P(sx,y+8+hash(c*3)*18,2,2,T_.gr[1])}if(hash(Math.floor(wx/8)*7)>.95&&(Math.floor(wx/2)%4==0))P(sx-1,y-2,4,3,'#8a8f98')}}
  {const dk=shade(T_.gr[2]),lt=mixC(T_.gr[1],'#c8c0b0',.25),tu=ti==1?'#8a8f98':mixC(T_.gr[0],ti==2?'#9ac050':'#d8b060',.45);
   for(let c=Math.floor(cx/22)-1;c<(cx+W)/22+1;c++){const wx=c*22+hash(c)*12;if(inGap(wx))continue;const x=wx-cx,y=gy(wx)-cy,r=hash(c*5+1);
    if(r<.12){O(x,y+16,4,lt);O(x,y+16,2,dk);for(let k=0;k<6;k++){const a=k/6*TAU;px(x+Math.cos(a)*5,y+16+Math.sin(a)*5,lt)}}

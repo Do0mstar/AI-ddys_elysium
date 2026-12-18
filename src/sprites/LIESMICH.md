@@ -16,3 +16,10 @@ Das Skript verkleinert die 4×-Bilder auf echte Pixelgröße, schneidet das Hoch
 ## Ruinen-Hochhaus
 
 `facade()` in `13-drohne.js` schneidet das Bild in Stücke (`RUI`): oben das kaputte Dach, darunter 22 px hohe Etagen, links und rechts Kanten, dazwischen 13 px breite Fensterspalten. So passt es auf jede Fassadengröße aus der Tiled-Karte.
+
+## Fahrrad-Schrottwüste
+
+`schrott-zacken.png` (zackige Schrottberge hinter der Strecke) und `schrott-boden.png` (Erdkante und Gestein unter der Strecke) stammen aus „Gothicvania Junk Wasteland“ von ansimuz (CC0). Sie sind in 5 Graustufen gespeichert, `tintSpr()` in `12-fahrrad.js` färbt sie je Strecke mit deren Farben ein. Neu erzeugen:
+
+1. `junk_wastelands_files.zip` von https://opengameart.org/content/gothicvania-junk-wasteland-environment laden und entpacken.
+2. `python3 tools/sprites-schrottwueste.py "<entpackt>/Junk Wastelands Files/layers"` (braucht Pillow).
