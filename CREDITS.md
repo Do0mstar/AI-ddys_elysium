@@ -11,4 +11,4 @@ Spiel, Code und eigene Grafiken: AI-ddy
 
 Die Grafiken wurden verkleinert, zugeschnitten und in die Farbpalette des Spiels umgefärbt (`tools/sprites-umfaerben.py`, `tools/sprites-schrottwueste.py`).
 
-Im Abspann (Story-Szene 5) steht der Credit ebenfalls.
+Im Abspann (Story-Szene 5) stehen die Credits ebenfalls.
