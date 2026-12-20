@@ -117,7 +117,7 @@ function showHub(){mode='hub';setTouch('');R=null;const n=need(S.lvl),hp=['h1','
  ${hubBadge('shop',I('werk'),'Werkstatt'+(af?`: ${af} Upgrade${af>1?'s':''} bezahlbar`:''),14,84,'',af?`<span class="dot">${af}</span>`:'').replace('data-a="shop"','data-a="shop" data-v="0"')}
  ${hubBadge('tracks',I('rad'),`Fahrrad fahren (Rekord ${Math.max(...S.best)} m)`,60,133,'r')}
  ${uv('drohne')?hubBadge('drone',I('drohne'),`Lieferdienst (Rekord ${S.bestD||0} Aufträge)`,40,64,'t'):hubLock(I('drohne'),'Drohne kaputt: in der Werkstatt reparieren',108,138,1)}
- ${uv('h1')?hubBadge('heli',I('h3'),uv('ely')?`Gleitflug (Rekord ${S.bestGd||0} m)`:'Gleitflug Richtung Elysium',112,84):hubLock(I('h1'),'Noch kein Gleiter gebaut: Gestell in der Werkstatt bauen',146,138,2)}
+ ${uv('h1')?hubBadge('heli',I('h3'),uv('ely')?`Gleitflug (Rekord ${S.bestGd||0} m)`:'Gleitflug Richtung Elysium',112,88):hubLock(I('h1'),'Noch kein Gleiter gebaut: Gestell in der Werkstatt bauen',168,138,2)}
  ${uv('ely')?hubBadge('rocket',I('rtank'),S.u.mond?'Rakete zum Mond: gelandet!':`Rakete zum Mond (Rekord ${S.bestR||0} %)`,152,62,'r'):''}
  <div class="hudtop">
   <div class="st"><span class="lv" title="Level ${S.lvl}">${I('stern')}${S.lvl}</span><span>${esc(S.av.name)}</span></div>
@@ -144,6 +144,6 @@ A('tracks',()=>{mode='hub';setUI(`<div class="panel side"><h2>Strecke wählen</h
 
 cv.addEventListener('pointermove',e=>{if(mode!=='hub'){cv.style.cursor='';return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;cv.style.cursor=HUBHIT.some(h=>h.ok()&&x>=h.r[0]&&x<h.r[0]+h.r[2]&&y>=h.r[1]&&y<h.r[1]+h.r[3])?'pointer':''});
 // Tippflächen im Bild: Hütte, Fahrrad, Drohne, Gleiter, Startrampe
-const HUBHIT=[{a:'shop',v:0,r:[0,86,72,40],ok:()=>1},{a:'tracks',r:[44,134,32,18],ok:()=>1},{a:'drone',r:[28,64,26,18],ok:()=>uv('drohne')},{a:'shop',v:1,r:[96,136,26,18],ok:()=>!uv('drohne')},{a:'shop',v:2,r:[116,124,60,30],ok:()=>!uv('h1')},{a:'heli',r:[64,86,96,40],ok:()=>uv('h1')},{a:'rocket',r:[112,60,44,40],ok:()=>uv('ely')},{a:'mirror',r:[200,122,18,32],ok:()=>1},{a:'mute',r:[224,124,24,30],ok:()=>1},{a:'slist',r:[246,100,56,52],ok:()=>1}];
+const HUBHIT=[{a:'shop',v:0,r:[0,86,72,40],ok:()=>1},{a:'tracks',r:[44,134,32,18],ok:()=>1},{a:'drone',r:[28,64,26,18],ok:()=>uv('drohne')},{a:'shop',v:1,r:[96,136,26,18],ok:()=>!uv('drohne')},{a:'shop',v:2,r:[138,124,60,30],ok:()=>!uv('h1')},{a:'heli',r:[86,86,96,40],ok:()=>uv('h1')},{a:'rocket',r:[112,60,44,40],ok:()=>uv('ely')},{a:'mirror',r:[200,122,18,32],ok:()=>1},{a:'mute',r:[224,124,24,30],ok:()=>1},{a:'slist',r:[246,100,56,52],ok:()=>1}];
 cv.closest('.scr').addEventListener('pointerdown',e=>{if(mode!=='hub')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const hit=HUBHIT.find(h=>h.ok()&&x>=h.r[0]&&x<h.r[0]+h.r[2]&&y>=h.r[1]&&y<h.r[1]+h.r[3]);if(hit&&!(x<38&&y>134)){snd('click');return uiAct[hit.a](hit.v)}if(x>0&&x<38&&y>134&&y<156){catWob=T;snd('hook');const n=performance.now();catTaps=catTaps.filter(q=>n-q<2500);catTaps.push(n);if(catTaps.length>=5){catTaps=[];showCheats()}}});
 A('ride',v=>startBike(+v));
