@@ -62,13 +62,13 @@ function dProtrude(){const out=[];let n=0;
  return out}
 // Rohbau: Zickzack-Decken [dy, dx0, dx1] relativ zur linken oberen Ecke
 const RBF=[[240,0,120],[160,30,150],[80,0,120],[0,0,150]];
-// Satteldach der Lagerhalle: Höhe über der Traufe an Stelle i (relativ zur Halle), Loch zum Durchfliegen
-const HLOCH=[272,304];
-function halleDachH(i,w){return Math.max(0,46*(1-Math.abs(i-w/2)/(w/2+10)))}
+// Lagerhalle: Das Dach ist eine Fläche, die von der Traufe (vorn) zum First (hinten, HDACH.h höher) in die Tiefe läuft.
+// Die Drohne fliegt in halber Tiefe, deshalb liegt die Landefläche HDACH.mitte über der Traufe. HLOCH: rundes Loch, x relativ zur Halle.
+const HDACH={h:52,ein:26,mitte:24},HLOCH=[268,308];
 function dRects(){const rs=[{x:-40,y:GYD,w:WWD+80,h:40},{x:-40,y:-300,w:40,h:1000},{x:WWD,y:-300,w:40,h:1000},{x:-40,y:-80,w:WWD+80,h:44}];
  for(const k in DLOCR){const[x,y,w,h]=DLOCR[k];rs.push({x,y,w,h,k})}
- // Schrotthalle zum Durchfliegen: Tor links unten, Luke rechts oben, Loch im Dach rechts
- for(const H_ of WD.halle){for(let i=-8;i<H_.w+8;i+=8){if(i+8>HLOCH[0]&&i<HLOCH[1])continue;const h=Math.round(halleDachH(i+4,H_.w));rs.push({x:H_.x+i,y:H_.y-h,w:8,h:h+10,t:'fg'})}}
+ // Schrotthalle zum Durchfliegen: Tor links unten, Luke rechts oben, rundes Loch im Dach (glatt: ohne Kantenlinie, das Dach zeichnet seine Ränder selbst)
+ for(const H_ of WD.halle)for(const[a,b]of[[0,HLOCH[0]],[HLOCH[1],H_.w]])rs.push({x:H_.x+a,y:H_.y-HDACH.mitte,w:b-a,h:HDACH.mitte+10,t:'fg',glatt:1});
  for(const H_ of WD.halle)rs.push({x:H_.x,y:H_.y,w:8,h:110,t:'fg'},{x:H_.x+H_.w-8,y:H_.y,w:8,h:40,t:'fg'},{x:H_.x+H_.w-8,y:H_.y+110,w:8,h:GYD-H_.y-110,t:'fg'},{x:H_.x+60,y:H_.y+20,w:200,h:4,t:'fg'});
  // Kran: Turm, Ausleger
  for(const k of WD.kran)rs.push({x:k.x+47,y:k.y,w:12,h:46,t:'fg'},{x:k.x+47,y:k.y+64,w:12,h:GYD-k.y-64,t:'fg'},{x:k.x,y:k.y+4,w:222,h:6,t:'fg'});
@@ -210,6 +210,7 @@ function dLights(ox,oy,t){const r=R,D_=r.D;g.globalCompositeOperation='lighter';
  for(const b of DBG){const x=b[1]-20-ox,y=b[3]-44-oy;if(x>W||x+b[2]+40<0)continue;g.drawImage(facadeG(b),x,y)}
  for(const l of DLAMP){const x=l.x-ox+6,y=l.y-oy-35;if(x<-50||x>W+50||y>H)continue;if(!dLampOn(l,t))continue;cone(x,y,4,46,36,'rgba(255,210,120,.55)',.5);glow(x,y,10,'rgba(255,230,160,.9)',.8);glow(x,y+36,24,'rgba(255,190,100,.5)',.45)}
  for(const H_ of WD.halle)for(const hx of[60,160,260]){const x=H_.x+hx-ox,y=H_.y+40-oy;if(x<-60||x>W+60)continue;cone(x,y,4,70,150,'rgba(255,220,150,.45)',.45);glow(x,y,8,'rgba(255,240,200,.9)',.9)}
+ for(const H_ of WD.halle){const x=H_.x+(HLOCH[0]+HLOCH[1])/2-ox,y=H_.y+22-oy;if(x>-60&&x<W+60)cone(x,y,26,64,130,'rgba(255,170,130,.4)',.4)}// Abendlicht fällt durchs Dachloch
  for(const q of r.rects)if(q.t=='sign'){const x=q.x-ox+q.w/2,y=q.y-oy+q.h/2;if(x<-30||x>W+30||y<-30||y>H+30)continue;if((t*2+q.x)%4>.4)glow(x,y,16,q.c>.5?'rgba(90,255,200,.5)':'rgba(255,120,90,.5)',.6)}
  for(const{x:bx}of WD.feuer){const x=bx-ox,y=GYD-oy-12;if(x<-60||x>W+60||y>H+60)continue;glow(x,y,30+Math.sin(t*9)*3,'rgba(255,140,50,.6)',.7)}
  for(const[tx_,th]of DTREE){const x=tx_-ox;if(x<-40||x>W+40)continue;for(let i=0;i<3;i++){const q=t*.7+i*2.1+tx_;if(Math.sin(q*1.7)>0)glow(x+Math.sin(q)*th*.4,GYD-oy-th*.6+Math.cos(q*1.3)*th*.3,5,'rgba(220,255,140,.8)',.5+.5*Math.sin(q*5))}}
@@ -226,7 +227,7 @@ function dLights(ox,oy,t){const r=R,D_=r.D;g.globalCompositeOperation='lighter';
 // Kulisse (Häuser, Bäume, Laternen, Rohbau-Stützen) bleibt ohne Rand. Weltgrenzen und Bodennahes ohne passende Form fallen raus.
 const DNOEDGE=['hafen','shiba'];
 function dSolidEdge(r,ox,oy,pass){if(!r.cam)return;for(const q of r.rects.filter(q=>q.x<ox+W+10&&q.x+q.w>ox-10).concat([r.hook])){
- if(!q.t&&!q.k&&q!==r.hook||DNOEDGE.includes(q.k))continue;const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x>W||x+q.w<0||y>H||y+q.h<0)continue;
+ if(!q.t&&!q.k&&q!==r.hook||q.glatt||DNOEDGE.includes(q.k))continue;const x=Math.round(q.x-ox),y=Math.round(q.y-oy);if(x>W||x+q.w<0||y>H||y+q.h<0)continue;
  if(pass==0){P(x-1,y-1,q.w+2,1,'#0c0810');P(x-1,y+q.h,q.w+2,1,'#0c0810');P(x-1,y,1,q.h,'#0c0810');P(x+q.w,y,1,q.h,'#0c0810')}
  else{g.globalAlpha=.75;P(x,y,q.w,1,'#fff3d0');g.globalAlpha=1}}}
 const DGR=['#24401e','#356226','#4a8a34','#62a844'];
@@ -323,14 +324,26 @@ function kranZeichnen(kx,ky,gy_,hx,hy,t){const Y='#d8a845',Yd='#a8782a',Yk='#6a4
  P(hx+3,hy+8,2,4,'#3a3a48');P(hx+1,hy+11,2,3,'#3a3a48');P(hx+5,hy+11,2,2,'#3a3a48');px(hx+1,hy+10,'#3a3a48')}
 // Lagerhalle (Schrotthalle). Kollision (dRects) bleibt: Dach y..y+10, linke Wand bis y+110 (Tor darunter),
 // rechte Wand mit Luke y+40..110, Laufschiene x+60..260 auf y+20.
-function halleHinten(H_,x,y,hb,t){const w=H_.w;P(x,y,w,hb,'#2a201c');
+function halleHinten(H_,x,y,hb){const w=H_.w,k='halleH'+w+hb,mx=(HLOCH[0]+HLOCH[1])/2;
+ if(!cache[k]){const c=mk(w,hb,()=>{halleInnen(w,hb);
+   // Rundes Loch in der Decke: ausgestanzt, man sieht den echten Himmel dahinter
+   halleRund(mx,20,18,7,(X,Y,n)=>P(X-1,Y-1,n+2,3,'#8a5a36'));halleRund(mx,20,17,6,(X,Y,n)=>g.clearRect(X,Y,n,1));
+   L(mx-16,18,mx-9,21,'#5a3a28');L(mx+15,23,mx+9,19,'#5a3a28')});cache[k]=c}
+ g.drawImage(cache[k],x,y)}
+// Pixel-Ellipse mit ausgefranstem Rand, Zeile für Zeile
+function halleRund(mx,my,rx,ry,fn){for(let j=-ry;j<=ry;j++){const q=Math.sqrt(Math.max(0,1-j*j/(ry*ry+.5)))*rx,a=Math.round(q-hash(j*3.1+my)*2.4),b=Math.round(q-hash(j*5.3+my+9)*2.4);if(a+b>0)fn(mx-a,my+j,a+b)}}
+function halleInnen(w,hb){const x=0,y=0;P(x,y,w,hb,'#2a201c');
  // Wellblech-Rückwand mit Paneelfugen
  for(let i=0;i<w;i+=3)P(x+i,y+10,1,hb-10,i%6?'#30241f':'#261c18');for(let yy=y+50;yy<y+hb;yy+=44){P(x,yy,w,1,'#1e1612');for(let i=4;i<w;i+=10)px(x+i,yy+2,'#4a3a2e')}
  // Fensterband unter dem Dach, einige Scheiben kaputt
- for(let i=14;i<w-14;i+=18){P(x+i,y+28,14,9,'#1a1418');const k=hash(i*3.7);P(x+i+1,y+29,12,7,k>.35?'#3a3048':'#5a4a68');if(k>.35){L(x+i+2,y+35,x+i+7,y+30,'#6a5a7a')}else{px(x+i+4,y+31,'#2a2030');L(x+i+6,y+29,x+i+9,y+35,'#2a2030')}P(x+i+7,y+29,1,7,'#1a1418')}
+ for(let i=14;i<w-14;i+=18){P(x+i,y+36,14,9,'#1a1418');const k=hash(i*3.7);P(x+i+1,y+37,12,7,k>.35?'#3a3048':'#5a4a68');if(k>.35){L(x+i+2,y+43,x+i+7,y+38,'#6a5a7a')}else{px(x+i+4,y+39,'#2a2030');L(x+i+6,y+37,x+i+9,y+43,'#2a2030')}P(x+i+7,y+37,1,7,'#1a1418')}
  // Stahlstützen mit Kreuzverband
  for(let i=40;i<w-20;i+=80){P(x+i,y+10,6,hb-10,'#3a2e2a');P(x+i,y+10,1,hb-10,'#4e3e34');P(x+i+5,y+10,1,hb-10,'#1e1612');for(let yy=y+44;yy<y+hb-10;yy+=4)px(x+i+3,yy,'#2a201c')}
  for(let i=40;i<w-100;i+=80){L(x+i+6,y+44,x+i+80,y+hb-4,'#2e2420');L(x+i+80,y+44,x+i+6,y+hb-4,'#2e2420')}
+ // Decke von unten: Bleche und Sparren laufen nach hinten zusammen
+ for(let j=10;j<31;j++){const f=(j-10)/20;for(let i=0;i<w;i++){const u=w/2+(i-w/2)*(1+f*.2);px(i,j,Math.floor(u/5)%2?'#3e2c22':'#35261e')}}
+ for(let i=-40;i<w+40;i+=26){const u=w/2+(i-w/2)/1.2;for(const d of[0,1,2])L(i+d,10,Math.round(u)+d,30,d==2?'#1a1210':'#5a3e2c')}
+ P(0,17,w,1,'#241914');P(0,24,w,1,'#241914');P(0,30,w,2,'#5a3e2c');P(0,32,w,2,'#1a1210');
  // Hochregal mit Kisten, Fässern und Säcken
  const rx=x+110,rw=150,rb=y+hb;g.globalAlpha=.8;for(const ux of[0,50,100,150])P(rx+ux,rb-90,3,90,'#5a3020');
  for(let lv=0;lv<3;lv++){const ly=rb-30-lv*30;P(rx,ly,rw+3,3,'#7a4428');P(rx,ly,rw+3,1,'#9a5a32');
@@ -344,37 +357,55 @@ function halleHinten(H_,x,y,hb,t){const w=H_.w;P(x,y,w,hb,'#2a201c');
  P(fx+22,fy-30,3,26,'#3a3a48');P(fx+25,fy-8,9,2,'#5a5f70');D(fx+5,fy-4,4,'#1b1208');D(fx+18,fy-4,3,'#1b1208');px(fx+5,fy-4,'#5a5f70');px(fx+18,fy-4,'#5a5f70');rostFl(fx,fy-14,22,9,fx*.1);
  // Ölflecken und Schablonenschrift
  g.globalAlpha=.6;P(x+70,y+hb-2,26,2,'#0c0806');P(x+200,y+hb-2,14,2,'#0c0806');g.globalAlpha=1;
- TX('LAGER 7',x+w-50,y+60,'#4a3a2e','center')}
+ TX('LAGER 7',x+w-98,y+58,'#8a7a5e','center')}
+// Dachfläche in die Tiefe: u läuft an der Traufe entlang (0..w+16), v von vorn (0) nach hinten (1). Der First ist kürzer, die Rippen
+// laufen deshalb zusammen; Blechreihen werden nach hinten schmaler. Wird einmal gezeichnet (Bildecke: x-16, y-HDACH.h-8).
+function halleDach(w){const key='halleD'+w;if(cache[key])return cache[key];const dh=HDACH.h,fw=w+16,x0=8,y0=dh+8,reihen=[0,.34,.62,.84,1.01];
+ const BL=[['#7e5236','#6a432e','#4e3022'],['#8a5434','#734328','#542e1e'],['#6e4c3a','#5c3e30','#432c22'],['#686870','#565660','#3e3e48'],['#96603a','#7c4c2e','#5a3420']];
+ const pt=(u,v)=>[x0+HDACH.ein*v+u*(1-2*HDACH.ein*v/fw),y0-v*dh];
+ return cache[key]=mk(fw+16,dh+10,()=>{
+  for(let j=0;j<dh;j++){const v=j/dh,l=x0+HDACH.ein*v,ww=fw-2*HDACH.ein*v;let r=0;while(v>=reihen[r+1])r++;const rv=(v-reihen[r])/(reihen[r+1]-reihen[r]);
+   for(let X=Math.ceil(l);X<l+ww;X++){const u=(X-l)/ww*fw,pan=Math.floor((u+r*11)/28),q=hash(pan*3.7+r*17.3),c=BL[q>.9?3:q>.74?4:q>.5?2:q>.25?1:0],rip=((u%7)+7)%7;
+    let col=c[rip<2?0:rip<5?1:2];
+    if(rv<.07)col='#2a1a14';else if(rv<.16)col=c[0];// Überlappung der Blechreihen
+    const lauf=hash(Math.floor(u/3)*1.9+r*7);if(1-rv<lauf*lauf*.95&&(X+j)%2)col='#33211a';// Schmutz läuft unter der Fuge herunter
+    const ro=hash(Math.floor(u/5)*2.3+Math.floor(j/3)*9.1);if(ro>.965)col=(X+j)%3?'#9a4a22':'#5e2a16';
+    px(X,y0-1-j,col)}}
+  const poly=(u0,u1,v0,v1,c)=>{for(let Y=Math.round(y0-v1*dh);Y<Math.round(y0-v0*dh);Y++){const v=(y0-Y)/dh,a=Math.round(pt(u0,v)[0]);P(a,Y,Math.round(pt(u1,v)[0])-a,1,c)}};
+  // Oberlichter: warmes Licht aus der Halle, Sprossen, eine Scheibe gesprungen
+  for(const[u0,n]of[[34,1],[128,2],[206,3]]){poly(u0-2,u0+34,.36,.64,'#2a1a14');poly(u0,u0+32,.4,.61,'#b8803e');poly(u0,u0+32,.53,.61,'#e0b060');for(const d of[10,21])poly(u0+d,u0+d+2,.4,.61,'#2a1a14');poly(u0-2,u0+34,.33,.37,'#9a8a7a');
+   if(n==2){const[a,b]=pt(u0+13,.58);P(a,b,6,5,'#1a1210');px(a+6,b+2,'#fff3d0');px(a-1,b+4,'#fff3d0')}}
+  // Aufgeschraubtes Flickblech
+  poly(84,112,.08,.3,'#2a1a14');poly(85,111,.1,.29,'#6a7a78');poly(85,111,.26,.29,'#9aaaa4');for(const u of[87,97,108])for(const v of[.13,.24]){const[a,b]=pt(u,v);px(a,b,'#2a3a3a')}
+  // Moospolster in den unteren Fugen und an der Traufe, Laub, Vogelkleckse unter dem Nest
+  for(let i=0;i<70;i++){const u=hash(i*1.3)*fw,v=i%3?hash(i*2.9)*.07:.35+hash(i*2.9)*.04,[a,b]=pt(u,v),n=2+(hash(i*4.1)*5|0);if(hash(Math.floor(u/40)*5.7)<.45)continue;P(a,b-2,n,2,'#35491f');P(a+1,b-3,Math.max(1,n-2),1,'#5e7a30')}
+  for(let i=0;i<14;i++){const[a,b]=pt(176+hash(i*3.3)*36,.7+hash(i*1.7)*.26);P(a,b,1,1+(hash(i)*3|0),'#e0d8c8')}
+  for(let i=0;i<16;i++){const[a,b]=pt(hash(i*7.7)*fw,hash(i*5.1)*.9);px(a,b,i%2?'#b0702e':'#8a8a3a')}
+  // Seitenkanten (Ortgang) und First, leicht durchhängend
+  for(const sgn of[0,1])for(let j=0;j<dh;j++){const a=Math.round(pt(sgn*fw,j/dh)[0]);P(a-(sgn?1:2),y0-1-j,3,1,'#3a2418');px(a-(sgn?-1:2),y0-1-j,'#a8784a')}
+  {const a=Math.round(pt(0,1)[0]),n=fw-2*HDACH.ein;for(let i=-3;i<n+3;i++){const Y=y0-dh-2+Math.round(1.6*Math.sin(i/n*Math.PI));P(a+i,Y,1,4,'#6a4630');px(a+i,Y,'#d09a62');px(a+i,Y+4,'#2a1a14');if(i%22==0)P(a+i,Y,1,4,'#3a2418')}}
+  // Rundes Loch: heller Blechrand, hintere Schnittkante, Blick ins dunkle Innere mit Sparren
+  const mx=(HLOCH[0]+HLOCH[1])/2+16,my=y0-HDACH.mitte;halleRund(mx,my,23,12,(X,Y,n)=>P(X,Y,n,1,'#3a2016'));halleRund(mx,my,21,11,(X,Y,n)=>{P(X,Y,n,1,'#140d0c');P(X,Y,1,1,'#d09a62');P(X+n-1,Y,1,1,'#a8784a')});
+  halleRund(mx,my-1,20,10,(X,Y,n)=>{if(Y<my-6)P(X,Y,n,1,'#6a4630');else if(Y>my+4)P(X+3,Y,Math.max(0,n-6),1,'#3a2a1c')});P(mx-9,my-7,3,15,'#4a3022');P(mx-9,my-7,1,15,'#6e4a32');P(mx+7,my-6,2,7,'#4a3022');
+  // Hochgebogene Blechzacken rundherum und Risse
+  for(let i=0;i<11;i++){const w_=i/11*TAU+.2,a=mx+Math.cos(w_)*21,b=my+Math.sin(w_)*11,n=3+hash(i*2.7)*4;L(a,b,a+Math.cos(w_)*n*.7,b-n,'#9a6a42');L(a+1,b,a+1+Math.cos(w_)*n*.5,b-n+1,'#5a3626')}
+  L(mx-22,my+2,mx-31,my+6,'#241610');L(mx-31,my+6,mx-34,my+4,'#241610');L(mx+10,my+11,mx+14,my+18,'#241610')})}
+// Vor der Drohne-Ebene: Schatten auf dem Dach und das runde Guckloch, solange die Drohne durch das Dachloch taucht
+function halleDurchblick(D_,ox,oy){for(const H_ of WD.halle){const a=H_.x+HLOCH[0],b=H_.x+HLOCH[1],yd=H_.y-HDACH.mitte,im=D_.x>a&&D_.x<b;
+  if(!im&&D_.x>H_.x-4&&D_.x<H_.x+H_.w+4&&D_.y<yd&&D_.y>yd-70){const f=1-(yd-D_.y)/70,n=Math.round(5+6*f);g.globalAlpha=.15+.35*f;P(D_.x-n-ox,yd+1-oy,n*2,2,'#0c0810');P(D_.x-n+2-ox,yd-oy,n*2-4,4,'#0c0810');g.globalAlpha=1}
+  if(!im)continue;const nah=clamp(Math.min(D_.y-(yd-8),H_.y+30-D_.y)/12,0,1),R_=Math.round(17*nah),cx=Math.round(D_.x),cy=Math.round(D_.y);if(R_<3)continue;
+  for(let j=-R_;j<=R_;j++){const Y=cy+j;if(Y<yd+8||Y>H_.y+9)continue;const q=Math.round(Math.sqrt(R_*R_-j*j)),l=Math.max(a-3,cx-q),r_=Math.min(b+3,cx+q);if(r_<=l)continue;
+   P(l-ox,Y-oy,r_-l,1,(Y-H_.y+40)%7?'#1c1412':'#2c201a');P(l-ox,Y-oy,1,1,'#f2c98a');P(r_-1-ox,Y-oy,1,1,'#f2c98a')}}}
 function halleVorn(H_,x,y,hb,t,ox,oy){const w=H_.w,R1='#6b4630',R2='#8a5a36',R3='#4a3020';
- // Satteldach aus Wellblech: Rippen, Überlappungen entlang der Schräge, Schmutz, Moos, Rost
- const dh=i=>halleDachH(i,w),inL=i=>i>=HLOCH[0]&&i<HLOCH[1];
- for(let i=-10;i<w+10;i+=2){if(inL(i))continue;const h=Math.round(dh(i)),top=y-h,X=x+i;if(h<1)continue;
-  P(X,top,2,h,(i>>1)%3?'#5e3e2a':'#6e4a32');
-  for(let s_=10;s_<h;s_+=11)P(X,top+s_,2,1,'#3e2a1e');
-  const d=Math.floor(hash(Math.floor(i/6)*1.7)*h*.8);g.globalAlpha=.35;P(X,y-d,2,d,'#1e1410');g.globalAlpha=1;
-  if(hash(i*.37+1)>.9)P(X,top+3+hash(i)*(h-4),2,3,'#7a3a1e')}
- // Firstkappe und Traufkante
- for(let i=-10;i<w+10;i+=2){if(inL(i))continue;const h=Math.round(dh(i));if(h<1)continue;P(x+i,y-h-1,2,2,'#8a5a36');px(x+i,y-h-1,'#a8784a')}
- P(x-12,y-1,w+24,2,'#3a2a20');P(x-12,y+1,4,3,'#3a2a20');P(x+w+8,y+1,4,3,'#3a2a20');
- // Moos an der Traufe und Vogelkleckse
- for(let i=-6;i<w+6;i+=3){if(inL(i))continue;if(hash(i*.71+5)>.7){const h=dh(i),k=1+Math.floor(hash(i)*3);P(x+i,y-Math.min(h,4)-k+3,3,k,hash(i*3)>.5?'#4a5a2a':'#3a4a22')}}
- for(let k=0;k<9;k++){const i=96+hash(k*3.3)*60;px(x+i,y-dh(i)+2+hash(k)*8,'#d8d0c0')}
- // Oberlichter auf der linken Schräge
- for(const i of[40,70]){const h=dh(i),tp=y-h+6;P(x+i,tp,14,7,'#1a1418');P(x+i+1,tp+1,12,5,'#4a4060');L(x+i+2,tp+5,x+i+6,tp+1,'#6a5a7a');P(x+i+6,tp+1,1,5,'#1a1418')}
- // Lüftungsrohr mit Dampf
- {const i=110,top=y-dh(i);P(x+i,top-14,6,14,'#5a5f70');P(x+i,top-14,1,14,'#8a8f98');P(x+i-2,top-17,10,3,'#3a3f50');rostFl(x+i,top-14,6,14,7);steam(x+i+3,top-18,t*.8,.8,4,2)}
- // Vogelnest am First mit brütendem Vogel
- {const i=w/2+14,ny=y-dh(i)-3,nx=x+i;for(let k=0;k<14;k++)L(nx-7+k,ny+2+((k*5)%3),nx-5+k,ny-1+((k*3)%3),k%2?'#6a4a28':'#8a6a3a');P(nx-6,ny+1,13,3,'#5a3a20');
-  const bob=Math.sin(t*3)>.6?1:0;P(nx-3,ny-5,8,5,'#4a4048');P(nx-3,ny-5,8,1,'#6a6068');P(nx+3,ny-8+bob,4,4,'#4a4048');px(nx+5,ny-7+bob,'#f3e6d0');px(nx+7,ny-6+bob,'#d8a845');P(nx-5,ny-4,3,2,'#3a3038')}
- // Loch im Dach: ausgefranste Kanten, hochgebogenes Blech, Blick in den Schacht
- {const l0=x+HLOCH[0],l1=x+HLOCH[1],hL=dh(HLOCH[0]),hR=dh(HLOCH[1]);
-  for(let i=0;i<l1-l0;i+=2){const h=Math.round(dh(HLOCH[0]+i)),j=Math.round(hash(i*.9+3)*3);P(l0+i,y-h+j,2,h-j,'#120c0a');if(j==0)px(l0+i,y-h,'#8a5a36')}L(l0+2,y-hL+4,l1-3,y-hR+4,'#3a2a20');P(l0+12,y-hL+2,2,hL,'#3a2a20');
-  for(let k=0;k<5;k++){px(l0-1,y-hL+3+k*3,'#3e2a1e');px(l1,y-hR+2+k*2,'#3e2a1e')}
-  L(l0-1,y-hL,l0+5,y-hL-7,'#6e4a32');L(l0,y-hL,l0+6,y-hL-7,'#5e3e2a');L(l0+5,y-hL-7,l0+7,y-hL-6,'#a8784a');
-  L(l1,y-hR,l1-4,y-hR-5,'#6e4a32');px(l1-4,y-hR-5,'#a8784a');P(l0,y+4,3,2,'#7a5236');P(l1-3,y+3,3,2,'#7a5236')}
+ g.drawImage(halleDach(w),x-16,y-HDACH.h-8);
+ // Lüftungsrohr steht hinten auf der Fläche und dampft
+ {const X=x+96,Y=y-38;g.globalAlpha=.3;P(X+6,Y-1,16,3,'#120c0a');g.globalAlpha=1;P(X,Y-24,7,25,'#5a5f70');P(X,Y-24,2,25,'#8a8f98');P(X+6,Y-24,1,25,'#3a3f50');P(X-1,Y,9,2,'#3a2a20');P(X-2,Y-27,11,3,'#3a3f50');P(X-2,Y-27,11,1,'#8a8f98');P(X,Y-14,7,1,'#7a3a1e');steam(X+3,Y-29,t*.8,.8,4,2)}
+ // Vogelnest auf dem First mit brütendem Vogel
+ {const X=x+186,Y=y-HDACH.h-1;for(let k=0;k<16;k++)L(X-9+k,Y+((k*5)%3),X-6+k,Y-3+((k*3)%3),k%2?'#6a4a28':'#a8844a');P(X-8,Y,17,2,'#4a3018');
+  const bob=Math.sin(t*3)>.6?1:0;P(X-4,Y-8,9,5,'#5a5868');P(X-4,Y-8,9,1,'#8a8898');P(X-7,Y-7,4,2,'#3a3848');P(X+3,Y-11+bob,5,4,'#6a6878');px(X+6,Y-10+bob,'#fff3d0');P(X+8,Y-9+bob,2,1,'#d8a845')}
  // Fachwerkträger unter dem Dach
  P(x,y,w,10,'#7a5236');P(x,y,w,1,'#a8784a');P(x,y+9,w,1,R3);for(let i=0;i<w;i+=10){L(x+i,y+9,x+i+5,y+1,R2);L(x+i+5,y+1,x+i+10,y+9,R2)}rostFl(x,y,w,10,x*.02);
- P(x+HLOCH[0],y,HLOCH[1]-HLOCH[0],10,'#1a1210');P(x+HLOCH[0]-1,y,1,10,R3);P(x+HLOCH[1],y,1,10,R3);
+ P(x-9,y-1,w+18,3,'#4a4e5a');P(x-9,y-1,w+18,1,'#8a8f98');P(x-9,y+2,w+18,1,'#1b1208');for(let i=-4;i<w+8;i+=28)P(x+i,y-1,1,3,'#2a2a38');// Regenrinne
  // Schmutzfahnen an den Wänden unter der Rinne
  g.globalAlpha=.3;for(const i of[2,w-6])for(let k=0;k<3;k++)P(x+i+k*2,y+10,1,20+hash(i+k)*30,'#1e1410');g.globalAlpha=1;
  // Schild mit Schrauben, leicht schief
@@ -404,6 +435,7 @@ function drawDroneRun(){const r=R,t=r.t,D_=r.D;let sx=0,sy=0;if(r.shake>0){sx=Ma
   if(kf){tile(kf,ox*.2,hy-110);if(hy+109<H)P(0,hy+109,W,H,'#3e2a34')}else{tile(hills('#4a3036','#3a262c',8,90),-ox*.2,hy-60);P(0,hy+30,W,H,'#3a262c')}
   if(kn){tile(kn,ox*.4,hy2-80);if(hy2+93<H)P(0,hy2+93,W,H,'#4a2f30')}else{tile(hills('#5a3a3a','#4a2f30',3,70),-ox*.4,hy2-50);if(hy2+20<H)P(0,hy2+20,W,H,'#4a2f30')}}
  dScene(r,ox,oy,t,1);
+ halleDurchblick(D_,ox,oy);
  for(const pk of r.pks){if(pk.att)L(D_.x-ox,D_.y+1-oy,pk.x-ox,pk.y-3-oy,'#1b1208');if(!pk.done)dPk(pk)}
  for(const pk of r.pks)if(!pk.att&&!pk.done&&!pk.broken)TX('!',pk.x-ox,pk.y-oy-18+Math.sin(t*5)*2,'#f2c14e','center');
  if(!(r.inv>0&&(t*20|0)%2)){dMini(D_.x-ox,D_.y-oy,r.tilt,t);dBlink(r,D_.x-ox,D_.y-oy,t)}
@@ -416,7 +448,7 @@ function dScene(r,ox,oy,t,boden){
  for(const b of DBG){const x=b[1]-ox,y=b[3]-24-oy;if(x>W||x+b[2]<0)continue;g.drawImage(facade(b),x,y)}
  dGraffiti(ox,oy,t);for(const b of DBG){const x=b[1]-ox,y=b[3]-24-oy;if(x>W||x+b[2]<0)continue;g.drawImage(facadeV(b),x,y)}
  // Halle innen, Rohbau-Stützen
- for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;if(x<W&&x+H_.w>0)halleHinten(H_,x,y,GYD-H_.y,t)}
+ for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;if(x<W&&x+H_.w>0)halleHinten(H_,x,y,GYD-H_.y)}
  for(const b of WD.rohbau)for(const xx of[2,74,146])P(b.x+xx-ox,b.y-oy,3,GYD-b.y,'#38302e');
  dGraffiti(ox,oy,t,1);
  for(const[tx_,th]of DTREE)if(tx_-ox>-40&&tx_-ox<W+40)dTree(tx_-ox,GYD-oy,th,t);
