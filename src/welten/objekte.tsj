@@ -3,8 +3,8 @@
  "version": "1.10",
  "tiledversion": "1.11.0",
  "name": "objekte",
- "tilewidth": 330,
- "tileheight": 494,
+ "tilewidth": 340,
+ "tileheight": 513,
  "tilecount": 19,
  "columns": 0,
  "margin": 0,
@@ -19,14 +19,14 @@
   {
    "id": 0,
    "image": "bilder/halle.png",
-   "imagewidth": 330,
-   "imageheight": 200,
+   "imagewidth": 340,
+   "imageheight": 250,
    "type": "halle",
    "properties": [
     {
      "name": "ax",
      "type": "int",
-     "value": 4
+     "value": 10
     },
     {
      "name": "ay",
@@ -38,8 +38,8 @@
   {
    "id": 1,
    "image": "bilder/kran.png",
-   "imagewidth": 222,
-   "imageheight": 491,
+   "imagewidth": 223,
+   "imageheight": 513,
    "type": "kran",
    "properties": [
     {
@@ -50,7 +50,7 @@
     {
      "name": "ay",
      "type": "int",
-     "value": -491
+     "value": -490
     }
    ]
   },
