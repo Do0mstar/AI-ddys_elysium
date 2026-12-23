@@ -23,3 +23,7 @@ Das Skript verkleinert die 4×-Bilder auf echte Pixelgröße, schneidet das Hoch
 
 1. `junk_wastelands_files.zip` von https://opengameart.org/content/gothicvania-junk-wasteland-environment laden und entpacken.
 2. `python3 tools/sprites-schrottwueste.py "<entpackt>/Junk Wastelands Files/layers"` (braucht Pillow).
+
+## Deko nur für eine Strecke
+
+`deko-*.png` erscheinen jeweils nur auf einer Fahrrad-Strecke (`lvlDeko()` in `12-fahrrad.js`): Schrottautos und Greifvogel im Schrotthügel, Stahlpfeiler und Industrie-Teile im Schrottwerk, Ölquellen und Giftfässer am Ölsee. Quellen und Lizenzen stehen in `CREDITS.md`. Neu erzeugen: die Originaldateien von den dort verlinkten Seiten in einen Ordner laden, dann `python3 tools/sprites-level-deko.py <Ordner>` (Dateinamen stehen oben im Skript).
