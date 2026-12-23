@@ -25,6 +25,7 @@ const steps=[
  ['strecke-2','startBike(2);K.right=true'],
  ['drohne','K.right=false;startDrone();K.up=true'],
  ['drohne-karte','for(const m of DMIS)for(const o of[m.f,m.to])if(!DLOC[o])throw new Error("Auftrag braucht Ort "+o+", die Tiled-Karte hat ihn nicht")'],
+ ['drohne-scheinwerfer','K.up=false;{const L=(x,y)=>dLampAim({D:{x:0,y:0},carry:null,pks:[{x,y}]});if(!(L(300,0)<-.5&&L(-300,0)>.5&&Math.abs(L(0,200))<.01&&Math.abs(L(0,-200))<.01))throw new Error("Scheinwerfer zeigt nicht zum Ziel")}'],
  ['drohne-halle','K.up=false;Object.assign(R.D,{x:400,y:500,px:400,py:500});Object.assign(R.cam,{x:400-W/2,y:500-H/2})'],
  ['drohne-rohbau','Object.assign(R.D,{x:2035,y:330,px:2035,py:330});Object.assign(R.cam,{x:2035-W/2,y:330-H/2})'],
  ['gleiter-spannen','K.up=false;startGlide();K.left=true',1200],

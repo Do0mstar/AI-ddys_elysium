@@ -89,7 +89,7 @@ function spawnPk(r,m){const L_=DLOC[m.f],x=L_.x+(m.f=='pad'?30:m.f=='hafen'?-30:
 const eilLim=m=>18+Math.hypot(DLOC[m.f].x-DLOC[m.to].x,DLOC[m.f].y-DLOC[m.to].y)/40+6*uv('navi');
 function startDrone(){dWorld(WD);const pad=DLOC.pad;
  R={k:'drone',t:0,over:0,endMsg:'',coins:0,pay:0,jobs:0,found:0,hearts:3,inv:0,bat:bMax(),bm:bMax(),msg:{s:'Lieferdienst',t:2},parts:[],tilt:0,shake:0,fails:0,
-  D:{x:pad.x-20,y:pad.y-4,px:pad.x-20,py:pad.y-4},cam:{x:pad.x-W/2,y:pad.y-H/2},rects:dRects(),soft:dSoft(),hook:{x:(WD.kran[0]||{x:-999}).x+140,y:(WD.kran[0]||{y:-999}).y+70,w:8,h:8},
+  lamp:0,D:{x:pad.x-20,y:pad.y-4,px:pad.x-20,py:pad.y-4},cam:{x:pad.x-W/2,y:pad.y-H/2},rects:dRects(),soft:dSoft(),hook:{x:(WD.kran[0]||{x:-999}).x+140,y:(WD.kran[0]||{y:-999}).y+70,w:8,h:8},
   cs:[],secs:DSEC.filter(s=>!(S.dsec||[]).includes(s.id)),react:null,beam:(S.dmd||[]).includes(9)?1:0,charging:false};
  const r=R;r.offers=newMission(r);r.pks=r.offers.map(m=>spawnPk(r,m));r.carry=null;dLifeInit(r);
  const trail=(x0,y0,x1,y1,n,arc=10)=>{for(let i=0;i<n;i++){const f=i/(n-1);r.cs.push({x:x0+(x1-x0)*f,y:y0+(y1-y0)*f-Math.sin(f*Math.PI)*arc,got:0})}};
@@ -153,6 +153,7 @@ function stepDrone(dt){const r=R,D_=r.D;r.t+=dt;if(r.msg){r.msg.t-=dt;if(r.msg.t
  for(const s of r.secs)if(!s.got&&Math.hypot(s.x-D_.x,s.y-D_.y)<10){s.got=1;S.dsec=S.dsec||[];S.dsec.push(s.id);if(s.k=='crate'){S.crates=(S.crates||0)+1;r.msg={s:'Rostige Kiste gefunden!',t:2}}else{r.found++;r.msg={s:'Seltenes Teil!',t:1.5}}save();snd('flip');part(D_.x,D_.y,'#9ff',10,50)}
  // Kamera
  const cx=clamp(D_.x-W/2+r.tilt*24,0,WWD-W),cy=clamp(D_.y-H*.5,-40,WHD-H);r.cam.x+=(cx-r.cam.x)*Math.min(1,dt*4);r.cam.y+=(cy-r.cam.y)*Math.min(1,dt*4);
+ r.lamp+=(dLampAim(r)-r.lamp)*Math.min(1,dt*5);
  dLife(dt);stepParts(dt);if(r.over){r.over-=dt;if(r.over<=0)finish()}}
 // Straßenleben: Passanten, Tauben, Glühwürmchen
 function dLifeInit(r){r.folk=WD.leute.map(({x:a,w,art},i)=>{const b=a+w;return{x:a+hash(i*5.1)*(b-a),a,b,dir:hash(i)>.5?1:-1,sp:10+hash(i*3)*12,kind:art,c:['#c84a3a','#3f8f7e','#8a5ad0','#f2c14e','#e07a2a'][i%5],ph:hash(i*9)*9,wait:0}});
@@ -213,7 +214,7 @@ function dLights(ox,oy,t){const r=R,D_=r.D;g.globalCompositeOperation='lighter';
  if(r.beam>0)for(const m of WD.mast)glow(m.x+13-ox,m.y-2-oy,20,'rgba(150,255,255,.8)',.7);
  if(r.blk&&!r.over){const b=r.blk,x=D_.x-ox,y=D_.y-oy,c=b.c=='#3fbfae'?'rgba(80,255,230,.8)':'rgba(255,200,80,.8)';if(Math.abs(b.dx)>10)glow(x+Math.sign(b.dx)*8,y-1,13,c,1);if(Math.abs(b.dy)>24&&Math.abs(b.dy)>Math.abs(b.dx)*.4)glow(x,y+(b.dy<0?-5:2),6,c,.7)}
  // Scheinwerfer der Drohne
- if(!r.over){const x=D_.x-ox,y=D_.y-oy+1;g.save();g.translate(x,y);g.rotate(-r.tilt*.5);cone(0,0,3,40,60,'rgba(255,245,200,.5)',.35);g.restore();glow(x+2,y-1,4,(t*4|0)%2?'rgba(90,255,140,.9)':'rgba(0,0,0,0)',1)}
+ if(!r.over){const x=D_.x-ox,y=D_.y-oy+1;g.save();g.translate(x,y);g.rotate(r.lamp-r.tilt*.2);cone(0,0,3,38,84,'rgba(255,240,180,.75)',.7);g.restore();glow(x+2,y-1,4,(t*4|0)%2?'rgba(90,255,140,.9)':'rgba(0,0,0,0)',1)}
  g.drawImage(sunRays(),Math.round(Math.sin(t*.2)*8),0);
  g.globalCompositeOperation='source-over';g.drawImage(vignette(),0,0)}
 // ---------- Zeichnen ----------
@@ -259,6 +260,8 @@ function dFig(rc,x,y,t,happy){if(rc=='shiba'){shiba(x,y,.5);if(happy)for(let i=0
  if(happy)for(let i=0;i<2;i++){const q=(t+i/2)%1;P(x-6+i*12,y-18-q*10,2,2,'#ff6a8a')}}
 // Blinker: Die Drohne blinkt zur Seite des Ziels, je näher, desto schneller
 function dGoal(r){const D_=r.D;if(r.carry){const L_=DLOC[r.carry.m.to];return{x:L_.x,y:L_.y-8,c:'#3fbfae'}}let best=null;for(const pk of r.pks)if(!pk.done&&!pk.broken&&!pk.att){const d=Math.hypot(pk.x-D_.x,pk.y-D_.y);if(!best||d<best.d)best={d,pk}}return best?{x:best.pk.x,y:best.pk.y-8,c:'#f2c14e'}:null}
+// Scheinwerfer: Winkel zum Ziel (0 = senkrecht nach unten, + = links). Liegt das Ziel höher, neigt er sich nur zur Seite und leuchtet nie nach oben.
+function dLampAim(r){const G=dGoal(r);if(!G)return 0;return clamp(Math.atan2(r.D.x-G.x,Math.max(G.y-r.D.y,40)),-1.1,1.1)}
 function dBlink(r,x,y,t){const G=dGoal(r);if(!G)return;const dx=G.x-r.D.x,dy=G.y-r.D.y,d=Math.hypot(dx,dy);if(d<14)return;
  const per=clamp(d/500,.14,.7),on=(t%per)<per*.5;r.blk=on?{dx,dy,c:G.c}:null;if(!on)return;x=Math.round(x);y=Math.round(y);
  if(Math.abs(dx)>10){const s=Math.sign(dx),bx=x+s*8-(s<0?2:0);P(bx-1,y-3,4,3,'#1b1208');P(bx,y-2,2,2,G.c);px(bx+(s>0?2:-1),y-2,G.c)}
