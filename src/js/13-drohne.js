@@ -62,10 +62,14 @@ function dProtrude(){const out=[];let n=0;
  return out}
 // Rohbau: Zickzack-Decken [dy, dx0, dx1] relativ zur linken oberen Ecke
 const RBF=[[240,0,120],[160,30,150],[80,0,120],[0,0,150]];
+// Satteldach der Lagerhalle: Höhe über der Traufe an Stelle i (relativ zur Halle), Loch zum Durchfliegen
+const HLOCH=[272,304];
+function halleDachH(i,w){return Math.max(0,46*(1-Math.abs(i-w/2)/(w/2+10)))}
 function dRects(){const rs=[{x:-40,y:GYD,w:WWD+80,h:40},{x:-40,y:-300,w:40,h:1000},{x:WWD,y:-300,w:40,h:1000},{x:-40,y:-80,w:WWD+80,h:44}];
  for(const k in DLOCR){const[x,y,w,h]=DLOCR[k];rs.push({x,y,w,h,k})}
- // Schrotthalle zum Durchfliegen: Tor links unten, Luke rechts oben
- for(const H_ of WD.halle)rs.push({x:H_.x,y:H_.y,w:H_.w,h:10,t:'fg'},{x:H_.x,y:H_.y,w:8,h:110,t:'fg'},{x:H_.x+H_.w-8,y:H_.y,w:8,h:40,t:'fg'},{x:H_.x+H_.w-8,y:H_.y+110,w:8,h:GYD-H_.y-110,t:'fg'},{x:H_.x+60,y:H_.y+20,w:200,h:4,t:'fg'});
+ // Schrotthalle zum Durchfliegen: Tor links unten, Luke rechts oben, Loch im Dach rechts
+ for(const H_ of WD.halle){for(let i=-8;i<H_.w+8;i+=8){if(i+8>HLOCH[0]&&i<HLOCH[1])continue;const h=Math.round(halleDachH(i+4,H_.w));rs.push({x:H_.x+i,y:H_.y-h,w:8,h:h+10,t:'fg'})}}
+ for(const H_ of WD.halle)rs.push({x:H_.x,y:H_.y,w:8,h:110,t:'fg'},{x:H_.x+H_.w-8,y:H_.y,w:8,h:40,t:'fg'},{x:H_.x+H_.w-8,y:H_.y+110,w:8,h:GYD-H_.y-110,t:'fg'},{x:H_.x+60,y:H_.y+20,w:200,h:4,t:'fg'});
  // Kran: Turm, Ausleger
  for(const k of WD.kran)rs.push({x:k.x+47,y:k.y,w:12,h:46,t:'fg'},{x:k.x+47,y:k.y+64,w:12,h:GYD-k.y-64,t:'fg'},{x:k.x,y:k.y+4,w:222,h:6,t:'fg'});
  for(const b of WD.rohbau)for(const[y,x0,x1]of RBF)rs.push({x:b.x+x0,y:b.y+y,w:x1-x0,h:6,t:'fg'});
@@ -342,10 +346,37 @@ function halleHinten(H_,x,y,hb,t){const w=H_.w;P(x,y,w,hb,'#2a201c');
  g.globalAlpha=.6;P(x+70,y+hb-2,26,2,'#0c0806');P(x+200,y+hb-2,14,2,'#0c0806');g.globalAlpha=1;
  TX('LAGER 7',x+w-50,y+60,'#4a3a2e','center')}
 function halleVorn(H_,x,y,hb,t,ox,oy){const w=H_.w,R1='#6b4630',R2='#8a5a36',R3='#4a3020';
- // Dach: Wellblech mit Rinne, darunter Fachwerkträger
- for(let i=-4;i<w+4;i+=2)P(x+i,y-8+((i>>1)&1),2,8-((i>>1)&1),i%4?'#5a3a28':'#6a4630');P(x-6,y-1,w+12,2,'#3a2a20');
- for(let i=-4;i<w+4;i+=37)if(hash(i)>.6){P(x+i,y-8,9,3,'#2a201c');px(x+i+3,y-9,'#6a4630')}
+ // Satteldach aus Wellblech: Rippen, Überlappungen entlang der Schräge, Schmutz, Moos, Rost
+ const dh=i=>halleDachH(i,w),inL=i=>i>=HLOCH[0]&&i<HLOCH[1];
+ for(let i=-10;i<w+10;i+=2){if(inL(i))continue;const h=Math.round(dh(i)),top=y-h,X=x+i;if(h<1)continue;
+  P(X,top,2,h,(i>>1)%3?'#5e3e2a':'#6e4a32');
+  for(let s_=10;s_<h;s_+=11)P(X,top+s_,2,1,'#3e2a1e');
+  const d=Math.floor(hash(Math.floor(i/6)*1.7)*h*.8);g.globalAlpha=.35;P(X,y-d,2,d,'#1e1410');g.globalAlpha=1;
+  if(hash(i*.37+1)>.9)P(X,top+3+hash(i)*(h-4),2,3,'#7a3a1e')}
+ // Firstkappe und Traufkante
+ for(let i=-10;i<w+10;i+=2){if(inL(i))continue;const h=Math.round(dh(i));if(h<1)continue;P(x+i,y-h-1,2,2,'#8a5a36');px(x+i,y-h-1,'#a8784a')}
+ P(x-12,y-1,w+24,2,'#3a2a20');P(x-12,y+1,4,3,'#3a2a20');P(x+w+8,y+1,4,3,'#3a2a20');
+ // Moos an der Traufe und Vogelkleckse
+ for(let i=-6;i<w+6;i+=3){if(inL(i))continue;if(hash(i*.71+5)>.7){const h=dh(i),k=1+Math.floor(hash(i)*3);P(x+i,y-Math.min(h,4)-k+3,3,k,hash(i*3)>.5?'#4a5a2a':'#3a4a22')}}
+ for(let k=0;k<9;k++){const i=96+hash(k*3.3)*60;px(x+i,y-dh(i)+2+hash(k)*8,'#d8d0c0')}
+ // Oberlichter auf der linken Schräge
+ for(const i of[40,70]){const h=dh(i),tp=y-h+6;P(x+i,tp,14,7,'#1a1418');P(x+i+1,tp+1,12,5,'#4a4060');L(x+i+2,tp+5,x+i+6,tp+1,'#6a5a7a');P(x+i+6,tp+1,1,5,'#1a1418')}
+ // Lüftungsrohr mit Dampf
+ {const i=110,top=y-dh(i);P(x+i,top-14,6,14,'#5a5f70');P(x+i,top-14,1,14,'#8a8f98');P(x+i-2,top-17,10,3,'#3a3f50');rostFl(x+i,top-14,6,14,7);steam(x+i+3,top-18,t*.8,.8,4,2)}
+ // Vogelnest am First mit brütendem Vogel
+ {const i=w/2+14,ny=y-dh(i)-3,nx=x+i;for(let k=0;k<14;k++)L(nx-7+k,ny+2+((k*5)%3),nx-5+k,ny-1+((k*3)%3),k%2?'#6a4a28':'#8a6a3a');P(nx-6,ny+1,13,3,'#5a3a20');
+  const bob=Math.sin(t*3)>.6?1:0;P(nx-3,ny-5,8,5,'#4a4048');P(nx-3,ny-5,8,1,'#6a6068');P(nx+3,ny-8+bob,4,4,'#4a4048');px(nx+5,ny-7+bob,'#f3e6d0');px(nx+7,ny-6+bob,'#d8a845');P(nx-5,ny-4,3,2,'#3a3038')}
+ // Loch im Dach: ausgefranste Kanten, hochgebogenes Blech, Blick in den Schacht
+ {const l0=x+HLOCH[0],l1=x+HLOCH[1],hL=dh(HLOCH[0]),hR=dh(HLOCH[1]);
+  for(let i=0;i<l1-l0;i+=2){const h=Math.round(dh(HLOCH[0]+i)),j=Math.round(hash(i*.9+3)*3);P(l0+i,y-h+j,2,h-j,'#120c0a');if(j==0)px(l0+i,y-h,'#8a5a36')}L(l0+2,y-hL+4,l1-3,y-hR+4,'#3a2a20');P(l0+12,y-hL+2,2,hL,'#3a2a20');
+  for(let k=0;k<5;k++){px(l0-1,y-hL+3+k*3,'#3e2a1e');px(l1,y-hR+2+k*2,'#3e2a1e')}
+  L(l0-1,y-hL,l0+5,y-hL-7,'#6e4a32');L(l0,y-hL,l0+6,y-hL-7,'#5e3e2a');L(l0+5,y-hL-7,l0+7,y-hL-6,'#a8784a');
+  L(l1,y-hR,l1-4,y-hR-5,'#6e4a32');px(l1-4,y-hR-5,'#a8784a');P(l0,y+4,3,2,'#7a5236');P(l1-3,y+3,3,2,'#7a5236')}
+ // Fachwerkträger unter dem Dach
  P(x,y,w,10,'#7a5236');P(x,y,w,1,'#a8784a');P(x,y+9,w,1,R3);for(let i=0;i<w;i+=10){L(x+i,y+9,x+i+5,y+1,R2);L(x+i+5,y+1,x+i+10,y+9,R2)}rostFl(x,y,w,10,x*.02);
+ P(x+HLOCH[0],y,HLOCH[1]-HLOCH[0],10,'#1a1210');P(x+HLOCH[0]-1,y,1,10,R3);P(x+HLOCH[1],y,1,10,R3);
+ // Schmutzfahnen an den Wänden unter der Rinne
+ g.globalAlpha=.3;for(const i of[2,w-6])for(let k=0;k<3;k++)P(x+i+k*2,y+10,1,20+hash(i+k)*30,'#1e1410');g.globalAlpha=1;
  // Schild mit Schrauben, leicht schief
  const sx=x+w/2-40,sy=y+11;L(sx+8,y+9,sx+8,sy+1,'#2a2a38');L(sx+72,y+9,sx+72,sy+3,'#2a2a38');
  g.save();g.translate(sx+40,sy+6);g.rotate(.025);P(-40,-5,80,11,'#2a1a14');P(-39,-4,78,9,'#5a3a28');P(-39,-4,78,1,'#8a5a36');px(-37,-3,'#a8aeb8');px(36,-3,'#a8aeb8');TX('SCHROTTHALLE',0,-4,'#d8a845','center');g.restore();

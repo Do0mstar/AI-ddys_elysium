@@ -3,7 +3,7 @@
  "version": "1.10",
  "tiledversion": "1.11.0",
  "name": "objekte",
- "tilewidth": 332,
+ "tilewidth": 344,
  "tileheight": 513,
  "tilecount": 19,
  "columns": 0,
@@ -19,14 +19,14 @@
   {
    "id": 0,
    "image": "bilder/halle.png",
-   "imagewidth": 332,
-   "imageheight": 200,
+   "imagewidth": 344,
+   "imageheight": 251,
    "type": "halle",
    "properties": [
     {
      "name": "ax",
      "type": "int",
-     "value": 6
+     "value": 12
     },
     {
      "name": "ay",
