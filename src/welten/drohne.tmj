@@ -310,9 +310,9 @@
      "name": "Schrotthalle",
      "type": "",
      "gid": 1,
-     "x": 236,
-     "y": 620,
-     "width": 330,
+     "x": 234,
+     "y": 621,
+     "width": 332,
      "height": 200,
      "rotation": 0,
      "visible": true

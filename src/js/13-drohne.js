@@ -280,9 +280,11 @@ function dProtrudeDraw(q,ox,oy,t){const x=q.x-ox,y=q.y-oy;if(x>W||x+q.w<0||y>H+1
 function dLedge(k,ox,oy,t){const[x0,y0,w]=DLOCR[k],x=x0-ox,y=y0-oy;if(x>W||x+w<0)return;
  if(['robo','lager','katze','turmA','balkon','turmC','haus'].includes(k)){P(x,y,w,4,'#8a6a3a');P(x,y,w,1,'#d8a845');L(x+2,y+4,x+8,y+10,'#5a4030');L(x+w-3,y+4,x+w-9,y+10,'#5a4030');P(x+w/2-6,y-18,12,14,'#1e1814');P(x+w/2-5,y-17,10,12,'#3a2e28');P(x+w/2-5,y-17,10,2,'#6a5040');
   if(k!='katze')dFig('bot',x+w-5,y,t,R.react&&R.react.rc=='bot'&&R.react.k==k);else dFig('katze',x+w-11,y,t,R.react&&R.react.rc=='katze')}}
+// Rostflecken: verstreute dunkle Pixel, deterministisch über hash()
+function rostFl(x,y,w,h,sd){for(let i=0;i<w*h/10;i++){const q=hash(sd+i*7.3);if(q>.55)px(x+Math.floor(hash(sd+i)*w),y+Math.floor(hash(sd+i*3.1)*h),q>.85?'#4a2614':'#7a3a1e')}}
 // Turmdrehkran. Die Kollision (dRects) bleibt: Turm kx+47..59, Ausleger ky+4..10 über 222 px, Kabine kx+38/ky+46 (30x18).
 function kranZeichnen(kx,ky,gy_,hx,hy,t){const Y='#d8a845',Yd='#a8782a',Yk='#6a4a1c',Gr='#5a5f70',Gl='#8a8f98',Rs='#7a3a1e';
- const rost=(x,y,w,h,sd)=>{for(let i=0;i<w*h/10;i++){const q=hash(sd+i*7.3);if(q>.55)px(x+Math.floor(hash(sd+i)*w),y+Math.floor(hash(sd+i*3.1)*h),q>.85?'#4a2614':Rs)}};
+ const rost=rostFl;
  // Turmspitze mit Abspannseilen zu Ausleger und Gegenausleger
  const ax=kx+53,ay=ky-20;L(kx+47,ky+4,ax-1,ay,Yd);L(kx+58,ky+4,ax+1,ay,Yd);L(kx+49,ky-4,kx+57,ky-4,Yd);L(kx+50,ky-11,kx+56,ky-11,Yd);
  L(ax,ay+1,kx+150,ky+4,'#2a2a38');L(ax,ay+1,kx+216,ky+4,'#2a2a38');L(ax,ay+1,kx+3,ky+2,'#2a2a38');
@@ -315,6 +317,52 @@ function kranZeichnen(kx,ky,gy_,hx,hy,t){const Y='#d8a845',Yd='#a8782a',Yk='#6a4
  L(tx_+2,ky+14,hx+2,hy,'#2a2a38');L(tx_+6,ky+14,hx+6,hy,'#2a2a38');
  P(hx-1,hy-3,10,4,'#4a4f60');D(hx+4,hy-2,2,Gl);P(hx,hy,8,8,'#d8a845');for(let i=0;i<8;i+=4){P(hx+i,hy+2,2,4,'#1b1208')}P(hx,hy,8,1,'#f2d070');P(hx,hy+7,8,1,Yk);
  P(hx+3,hy+8,2,4,'#3a3a48');P(hx+1,hy+11,2,3,'#3a3a48');P(hx+5,hy+11,2,2,'#3a3a48');px(hx+1,hy+10,'#3a3a48')}
+// Lagerhalle (Schrotthalle). Kollision (dRects) bleibt: Dach y..y+10, linke Wand bis y+110 (Tor darunter),
+// rechte Wand mit Luke y+40..110, Laufschiene x+60..260 auf y+20.
+function halleHinten(H_,x,y,hb,t){const w=H_.w;P(x,y,w,hb,'#2a201c');
+ // Wellblech-Rückwand mit Paneelfugen
+ for(let i=0;i<w;i+=3)P(x+i,y+10,1,hb-10,i%6?'#30241f':'#261c18');for(let yy=y+50;yy<y+hb;yy+=44){P(x,yy,w,1,'#1e1612');for(let i=4;i<w;i+=10)px(x+i,yy+2,'#4a3a2e')}
+ // Fensterband unter dem Dach, einige Scheiben kaputt
+ for(let i=14;i<w-14;i+=18){P(x+i,y+28,14,9,'#1a1418');const k=hash(i*3.7);P(x+i+1,y+29,12,7,k>.35?'#3a3048':'#5a4a68');if(k>.35){L(x+i+2,y+35,x+i+7,y+30,'#6a5a7a')}else{px(x+i+4,y+31,'#2a2030');L(x+i+6,y+29,x+i+9,y+35,'#2a2030')}P(x+i+7,y+29,1,7,'#1a1418')}
+ // Stahlstützen mit Kreuzverband
+ for(let i=40;i<w-20;i+=80){P(x+i,y+10,6,hb-10,'#3a2e2a');P(x+i,y+10,1,hb-10,'#4e3e34');P(x+i+5,y+10,1,hb-10,'#1e1612');for(let yy=y+44;yy<y+hb-10;yy+=4)px(x+i+3,yy,'#2a201c')}
+ for(let i=40;i<w-100;i+=80){L(x+i+6,y+44,x+i+80,y+hb-4,'#2e2420');L(x+i+80,y+44,x+i+6,y+hb-4,'#2e2420')}
+ // Hochregal mit Kisten, Fässern und Säcken
+ const rx=x+110,rw=150,rb=y+hb;g.globalAlpha=.8;for(const ux of[0,50,100,150])P(rx+ux,rb-90,3,90,'#5a3020');
+ for(let lv=0;lv<3;lv++){const ly=rb-30-lv*30;P(rx,ly,rw+3,3,'#7a4428');P(rx,ly,rw+3,1,'#9a5a32');
+  for(let f=0;f<3;f++){const fx=rx+4+f*50,k=hash(lv*7+f*3+1);
+   if(k<.4){for(let n=0;n<3;n++){const bw=12+((n+f)%2)*2,bh=10+(n%2)*6;P(fx+n*15,ly-bh,bw,bh,'#6a4a30');P(fx+n*15,ly-bh,bw,1,'#8a6a42');L(fx+n*15,ly-bh,fx+n*15+bw-1,ly-1,'#4a3020')}}
+   else if(k<.7){for(let n=0;n<4;n++){P(fx+n*11,ly-14,9,14,n%2?'#4a5a6a':'#5a3a30');P(fx+n*11,ly-11,9,1,'#00000050');P(fx+n*11,ly-5,9,1,'#00000050');px(fx+n*11+2,ly-13,'#a8aeb8')}}
+   else if(k<.85){for(let n=0;n<3;n++){D(fx+7+n*13,ly-5,6,'#8a7a5a');D(fx+7+n*13,ly-7,4,'#a8946a')}}}}
+ g.globalAlpha=1;
+ // Gabelstapler, abgestellt
+ const fx=x+28,fy=y+hb;P(fx,fy-14,22,9,'#d8a845');P(fx,fy-14,22,1,'#f2d070');P(fx+4,fy-28,1,14,'#3a3a48');P(fx+14,fy-28,1,14,'#3a3a48');P(fx+4,fy-28,11,1,'#3a3a48');
+ P(fx+22,fy-30,3,26,'#3a3a48');P(fx+25,fy-8,9,2,'#5a5f70');D(fx+5,fy-4,4,'#1b1208');D(fx+18,fy-4,3,'#1b1208');px(fx+5,fy-4,'#5a5f70');px(fx+18,fy-4,'#5a5f70');rostFl(fx,fy-14,22,9,fx*.1);
+ // Ölflecken und Schablonenschrift
+ g.globalAlpha=.6;P(x+70,y+hb-2,26,2,'#0c0806');P(x+200,y+hb-2,14,2,'#0c0806');g.globalAlpha=1;
+ TX('LAGER 7',x+w-50,y+60,'#4a3a2e','center')}
+function halleVorn(H_,x,y,hb,t,ox,oy){const w=H_.w,R1='#6b4630',R2='#8a5a36',R3='#4a3020';
+ // Dach: Wellblech mit Rinne, darunter Fachwerkträger
+ for(let i=-4;i<w+4;i+=2)P(x+i,y-8+((i>>1)&1),2,8-((i>>1)&1),i%4?'#5a3a28':'#6a4630');P(x-6,y-1,w+12,2,'#3a2a20');
+ for(let i=-4;i<w+4;i+=37)if(hash(i)>.6){P(x+i,y-8,9,3,'#2a201c');px(x+i+3,y-9,'#6a4630')}
+ P(x,y,w,10,'#7a5236');P(x,y,w,1,'#a8784a');P(x,y+9,w,1,R3);for(let i=0;i<w;i+=10){L(x+i,y+9,x+i+5,y+1,R2);L(x+i+5,y+1,x+i+10,y+9,R2)}rostFl(x,y,w,10,x*.02);
+ // Schild mit Schrauben, leicht schief
+ const sx=x+w/2-40,sy=y+11;L(sx+8,y+9,sx+8,sy+1,'#2a2a38');L(sx+72,y+9,sx+72,sy+3,'#2a2a38');
+ g.save();g.translate(sx+40,sy+6);g.rotate(.025);P(-40,-5,80,11,'#2a1a14');P(-39,-4,78,9,'#5a3a28');P(-39,-4,78,1,'#8a5a36');px(-37,-3,'#a8aeb8');px(36,-3,'#a8aeb8');TX('SCHROTTHALLE',0,-4,'#d8a845','center');g.restore();
+ // Wände: genietete Stahlstützen
+ const wand=(wx,wy,wh)=>{P(wx,wy,8,wh,R1);P(wx,wy,1,wh,R2);P(wx+7,wy,1,wh,R3);for(let yy=wy+4;yy<wy+wh;yy+=6){px(wx+2,yy,'#a8784a');px(wx+5,yy,'#a8784a')}rostFl(wx,wy,8,wh,wx*.1+wy)};
+ wand(x,y,110);wand(x+w-8,y,40);wand(x+w-8,y+110,hb-110);
+ // Tor links unten: hochgerolltes Rolltor mit Warnstreifen
+ P(x-2,y+104,12,8,'#5a5f70');P(x-2,y+104,12,1,'#8a8f98');for(let i=0;i<12;i+=4)P(x-2+i,y+110,2,2,'#d8a845');
+ // Luke rechts: Rahmen mit Warnstreifen
+ for(let yy=y+40;yy<y+110;yy+=6){P(x+w-8,yy,2,3,'#d8a845');P(x+w-8,yy+3,2,3,'#1b1208')}P(x+w-10,y+38,12,2,'#d8a845');P(x+w-10,y+110,12,2,'#d8a845');
+ // Laufschiene mit kleiner Laufkatze
+ P(x+60,y+20,200,4,'#8a6a3a');P(x+60,y+20,200,1,'#b88a4a');P(x+60,y+23,200,1,'#4a3020');for(let i=4;i<200;i+=12)px(x+60+i,y+21,'#5a3a20');
+ const lk=x+150+Math.sin(t*.3)*80;P(lk-5,y+24,10,4,'#4a4f60');L(lk,y+28,lk,y+38,'#2a2a38');P(lk-2,y+38,5,3,'#d8a845');
+ // Kistenstapel als Abgabeort
+ if(DLOCR.halle){const bx=DLOCR.halle[0]-ox,by=DLOCR.halle[1]-oy,bw=DLOCR.halle[2],bh=DLOCR.halle[3];
+  for(let yy=0;yy<bh;yy+=16)for(let xx=0;xx<bw;xx+=20){const cw=Math.min(20,bw-xx),ch=Math.min(16,bh-yy);P(bx+xx,by+yy,cw,ch,'#6a4a30');P(bx+xx,by+yy,cw,1,'#a8784a');P(bx+xx,by+yy+ch-1,cw,1,R3);P(bx+xx,by+yy,1,ch,'#8a6a42');P(bx+xx+cw-1,by+yy,1,ch,R3);L(bx+xx+1,by+yy+1,bx+xx+cw-2,by+yy+ch-2,'#5a3a24');if(ch>8)for(let q=4;q<cw-3;q+=5)px(bx+xx+q,by+yy+ch/2,'#3a2414')}}
+ P(x+w-12,y+40,4,70,'#00000030')}
 function drawDroneRun(){const r=R,t=r.t,D_=r.D;let sx=0,sy=0;if(r.shake>0){sx=Math.round(rnd(-2,2));sy=Math.round(rnd(-2,2))}
  const ox=Math.round(r.cam.x)-sx,oy=Math.round(r.cam.y)-sy;
  g.drawImage(grad(['#2a1f3a','#5a3346','#9a5040','#d8844a'],180),0,0);
@@ -337,7 +385,7 @@ function dScene(r,ox,oy,t,boden){
  for(const b of DBG){const x=b[1]-ox,y=b[3]-24-oy;if(x>W||x+b[2]<0)continue;g.drawImage(facade(b),x,y)}
  dGraffiti(ox,oy,t);for(const b of DBG){const x=b[1]-ox,y=b[3]-24-oy;if(x>W||x+b[2]<0)continue;g.drawImage(facadeV(b),x,y)}
  // Halle innen, Rohbau-Stützen
- for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;if(x<W&&x+H_.w>0){P(x,y,H_.w,GYD-H_.y,'#2a201c');for(let i=8;i<H_.w;i+=24)P(x+i,y+10,2,GYD-H_.y-10,'#342824');for(let i=0;i<H_.w;i+=16)L(x+i,y+10,x+i+16,y+20,'#3a2e28');P(x+60,y+120,40,30,'#3a2e28');P(x+64,y+124,32,22,'#4a3a2e')}}
+ for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;if(x<W&&x+H_.w>0)halleHinten(H_,x,y,GYD-H_.y,t)}
  for(const b of WD.rohbau)for(const xx of[2,74,146])P(b.x+xx-ox,b.y-oy,3,GYD-b.y,'#38302e');
  dGraffiti(ox,oy,t,1);
  for(const[tx_,th]of DTREE)if(tx_-ox>-40&&tx_-ox<W+40)dTree(tx_-ox,GYD-oy,th,t);
@@ -355,10 +403,7 @@ function dScene(r,ox,oy,t,boden){
   else if(s.k=='k'){for(let j=0;j<s.h;j+=3){const f=j/s.h;P(x+1-s.o+s.o*f,y+j,2,2,j%6?'#5a5f70':'#8a8f98')}P(x-s.o+s.o-1,y+s.h,4,4,'#3a3a48')}
   else{P(s.x-1-ox,y-2,1,s.h+16,'#2a2a30');const wv=Math.sin(t*6+s.x)*1.5+s.o*.5;for(let i=0;i<s.w;i+=2)P(s.x-ox+i,y+Math.round(wv*i/s.w),2,s.h,s.c)}}
  // Halle, Kran, Rohbau, Kamine, Mast, Startfeld, Hütte, Steg (vorn)
- for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;P(x-4,y-6,H_.w+8,6,'#5a3a28');for(let i=0;i<H_.w+8;i+=12)P(x-4+i,y-10,6,4,'#5a3a28');P(x,y,H_.w,10,'#7a5236');P(x,y,H_.w,1,'#a8784a');
-  P(x,y,8,110,'#6b4630');P(x+H_.w-8,y,8,40,'#6b4630');P(x+H_.w-8,y+110,8,GYD-H_.y-110,'#6b4630');P(x+60,y+20,200,4,'#8a6a3a');
-  if(DLOCR.halle){const bx=DLOCR.halle[0]-ox,by=DLOCR.halle[1]-oy,bw=DLOCR.halle[2],bh=DLOCR.halle[3];P(bx,by,bw,bh,'#6a4a30');for(let i=0;i<bh;i+=8)P(bx,by+i,bw,1,'#4a3020');P(bx+(bw>>1)-1,by,2,bh,'#4a3020');P(bx,by,bw,1,'#a8784a')}// Kistenstapel (Abgabe Halle)
-  TX('SCHROTTHALLE',x+H_.w/2,y+12,'#d8a845','center');P(x+H_.w-12,y+40,4,70,'#00000030')}
+ for(const H_ of WD.halle){const x=H_.x-ox,y=H_.y-oy;if(x<W+12&&x+H_.w>-12)halleVorn(H_,x,y,GYD-H_.y,t,ox,oy)}
  for(const k of WD.kran)kranZeichnen(k.x-ox,k.y-oy,GYD-oy,r.hook.x-ox,r.hook.y-oy,t);
  for(const b of WD.rohbau){const bx=b.x-ox,by=b.y-oy;for(const[yy,x0,x1]of RBF){P(bx+x0,by+yy,x1-x0,6,'#8a8480');P(bx+x0,by+yy,x1-x0,1,'#b8b0a8');for(let i=0;i<x1-x0;i+=10)px(bx+x0+i,by+yy+3,'#6a6460')}
   TX('ROHBAU',bx+75,by-20,'#b8b0a8','center')}
